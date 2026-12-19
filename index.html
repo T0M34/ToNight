@@ -289,7 +289,21 @@
   .profile-box .match{font-size:2.7rem;font-weight:700;color:var(--blue);line-height:1}
   .profile-box p{flex:1;min-width:230px;line-height:1.6}
   .profile-box p strong{color:var(--ink)}
-  .filters-foot{display:flex;align-items:center;gap:13px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:17px}
+  .filters-foot{display:flex;align-items:center;gap:13px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:17px;margin-top:4px}
+  .filters-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .filters-head .filters-title{font-weight:700;font-size:1.05rem;color:var(--ink)}
+  .filters-toggle{margin-left:auto}
+  .filters-toggle .chev{display:inline-block;transition:transform .18s ease}
+  .filters-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .filters-count{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--blue);color:#fff;font-size:.8rem;font-weight:800}
+  .active-filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .active-filters:empty{display:none}
+  .active-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(10,132,255,.55);background:rgba(10,132,255,.14);color:var(--ink);border-radius:999px;padding:7px 8px 7px 14px;font-weight:700;font-size:.86rem;min-height:36px}
+  .active-chip .x{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);font-size:.8rem;line-height:1}
+  .active-chip:hover{border-color:var(--blue)}
+  .filters-body[hidden]{display:none}
+  .chip-btn .note-stars{color:#ffd60a;letter-spacing:1px}
+  .chip-btn[aria-pressed="true"] .note-stars{color:#b8860b}
   .count{font-weight:700;color:var(--ink)}
   .count .n{color:var(--blue)}
   .filters-foot .spacer{flex:1}
@@ -708,9 +722,16 @@
   <section class="page" id="page-catalogue" aria-labelledby="catalogue-title" hidden>
     <div class="page-head">
       <h1 id="catalogue-title">Films</h1>
-      <p>Plus de 1 500 films, que ceux dispo sur tes plateformes, avec tes genres bannis déjà retirés. Empile les critères autant que tu veux — genre, ambiance, durée, niveau d’attention, avec qui, année, origine… il restera toujours des films. Et si ta combinaison est vraiment unique, on te montre les plus proches au lieu d’un écran vide.</p>
+      <p>Plus de 1 500 films, que ceux dispo sur tes plateformes, avec tes genres bannis déjà retirés. Empile les critères autant que tu veux — plusieurs genres à la fois, décennie précise, durée au quart d’heure, ta note en étoiles, ambiance, niveau d’attention, avec qui, origine… il restera toujours des films. Et si ta combinaison est vraiment unique, on te montre les plus proches au lieu d’un écran vide.</p>
     </div>
     <div class="panel">
+      <div class="filters-head">
+        <p class="filters-title">Filtres</p>
+        <span class="filters-count" id="filters-count" hidden>0</span>
+        <button class="btn btn-ghost btn-small filters-toggle" id="filters-toggle" type="button" aria-expanded="true" aria-controls="filters-body"><span class="toggle-label">Masquer les filtres</span> <span class="chev" aria-hidden="true">▾</span></button>
+      </div>
+      <div class="active-filters" id="active-filters" aria-label="Filtres actifs"></div>
+      <div class="filters-body" id="filters-body">
       <div class="filter-row">
         <p class="filter-label">Tu as quelles plateformes ? <span>(coche « J’ai… », plusieurs possibles)</span></p>
         <p class="filter-hint">Seuls les films dispo sur les plateformes cochées s’affichent. Sur Apple TV, ces films sont en location ou à l’achat à l’unité — ils ne sont pas inclus dans l’abonnement Apple TV+.</p>
@@ -725,26 +746,32 @@
         </div>
       </div>
       <div class="filter-row">
-        <p class="filter-label">Genre</p>
-        <div class="chips" id="genre-chips" role="group" aria-label="Filtrer par genre" style="margin-top:11px"></div>
+        <p class="filter-label">Genres <span>(plusieurs possibles)</span></p>
+        <p class="filter-hint">Coche plusieurs genres : le film doit les avoir tous. Exemple : Thriller + Drame = que des thrillers dramatiques.</p>
+        <div class="chips" id="genre-chips" role="group" aria-label="Filtrer par genres" style="margin-top:11px"></div>
       </div>
       <div class="filter-row">
-        <p class="filter-label">Année de sortie</p>
-        <div class="chips" id="year-chips" role="group" aria-label="Filtrer par année de sortie" style="margin-top:11px">
-          <button class="chip-btn" type="button" data-year="toutes" aria-pressed="true">Toutes les années</button>
-          <button class="chip-btn" type="button" data-year="avant2000" aria-pressed="false">Avant 2000</button>
-          <button class="chip-btn" type="button" data-year="2000" aria-pressed="false">2000 – 2009</button>
-          <button class="chip-btn" type="button" data-year="2010" aria-pressed="false">2010 – 2019</button>
-          <button class="chip-btn" type="button" data-year="2020" aria-pressed="false">2020 et après</button>
+        <p class="filter-label">Décennie</p>
+        <div class="chips" id="year-chips" role="group" aria-label="Filtrer par décennie" style="margin-top:11px">
+          <button class="chip-btn" type="button" data-year="toutes" aria-pressed="true">Toutes les décennies</button>
+          <button class="chip-btn" type="button" data-year="avant1960" aria-pressed="false">Avant 1960</button>
+          <button class="chip-btn" type="button" data-year="1960" aria-pressed="false">Années 60</button>
+          <button class="chip-btn" type="button" data-year="1970" aria-pressed="false">Années 70</button>
+          <button class="chip-btn" type="button" data-year="1980" aria-pressed="false">Années 80</button>
+          <button class="chip-btn" type="button" data-year="1990" aria-pressed="false">Années 90</button>
+          <button class="chip-btn" type="button" data-year="2000" aria-pressed="false">Années 2000</button>
+          <button class="chip-btn" type="button" data-year="2010" aria-pressed="false">Années 2010</button>
+          <button class="chip-btn" type="button" data-year="2020" aria-pressed="false">Années 2020</button>
         </div>
       </div>
       <div class="filter-row">
-        <p class="filter-label">Durée</p>
-        <div class="chips" id="duration-chips" role="group" aria-label="Filtrer par durée" style="margin-top:11px">
+        <p class="filter-label">Durée précise</p>
+        <div class="chips" id="duration-chips" role="group" aria-label="Filtrer par durée précise" style="margin-top:11px">
           <button class="chip-btn" type="button" data-duration="toutes" aria-pressed="true">Toutes durées</button>
-          <button class="chip-btn" type="button" data-duration="court" aria-pressed="false">Court · moins d’1 h 45</button>
-          <button class="chip-btn" type="button" data-duration="moyen" aria-pressed="false">Environ 2 heures</button>
-          <button class="chip-btn" type="button" data-duration="long" aria-pressed="false">Long · 2 h et +</button>
+          <button class="chip-btn" type="button" data-duration="d90" aria-pressed="false">Moins d’1 h 30</button>
+          <button class="chip-btn" type="button" data-duration="d120" aria-pressed="false">1 h 30 – 2 h</button>
+          <button class="chip-btn" type="button" data-duration="d150" aria-pressed="false">2 h – 2 h 30</button>
+          <button class="chip-btn" type="button" data-duration="dlong" aria-pressed="false">Plus de 2 h 30</button>
         </div>
       </div>
       <div class="filter-row">
@@ -794,6 +821,16 @@
         </div>
       </div>
       <div class="filter-row">
+        <p class="filter-label">Ma note minimale</p>
+        <p class="filter-hint">Tes étoiles à toi : seuls les films que t’as déjà notés au moins ça s’affichent.</p>
+        <div class="chips" id="rating-chips" role="group" aria-label="Filtrer par ma note minimale" style="margin-top:11px">
+          <button class="chip-btn" type="button" data-rating="0" aria-pressed="true">Toutes les notes</button>
+          <button class="chip-btn" type="button" data-rating="3" aria-pressed="false"><span class="note-stars" aria-hidden="true">★★★</span> 3 étoiles et +</button>
+          <button class="chip-btn" type="button" data-rating="4" aria-pressed="false"><span class="note-stars" aria-hidden="true">★★★★</span> 4 étoiles et +</button>
+          <button class="chip-btn" type="button" data-rating="5" aria-pressed="false"><span class="note-stars" aria-hidden="true">★★★★★</span> 5 étoiles seulement</button>
+        </div>
+      </div>
+      <div class="filter-row">
         <p class="filter-label">Mon statut</p>
         <div class="chips" id="status-chips" role="group" aria-label="Filtrer par statut" style="margin-top:11px">
           <button class="chip-btn" type="button" data-status="tous" aria-pressed="true">Tous les films</button>
@@ -802,6 +839,7 @@
           <button class="chip-btn" type="button" data-status="watchlist" aria-pressed="false">Ma watchlist</button>
           <button class="chip-btn" type="button" data-status="aimes" aria-pressed="false">Mes favoris</button>
         </div>
+      </div>
       </div>
       <div class="filters-foot">
         <p class="count" id="count" aria-live="polite"></p>
@@ -813,14 +851,15 @@
         <label class="sort-wrap">Trier
           <select id="sort-select" aria-label="Trier les films">
             <option value="defaut">Pour toi d’abord</option>
-            <option value="recent">Plus récents</option>
-            <option value="ancien">Plus anciens</option>
-            <option value="court">Plus courts</option>
-            <option value="long">Plus longs</option>
+            <option value="note">Ma note d’abord ★</option>
+            <option value="recent">Année : plus récents</option>
+            <option value="ancien">Année : plus anciens</option>
+            <option value="court">Durée : plus courts</option>
+            <option value="long">Durée : plus longs</option>
             <option value="titre">Titre de A à Z</option>
           </select>
         </label>
-        <button class="btn btn-ghost btn-small" id="reset-btn" type="button">Réinitialiser</button>
+        <button class="btn btn-ghost btn-small" id="reset-btn" type="button">Tout réinitialiser</button>
       </div>
     </div>
     <div class="catalog-notice" id="catalog-notice" hidden></div>
@@ -1171,7 +1210,8 @@
     { id:"thriller", label:"Thriller" }, { id:"horreur", label:"Horreur" },
     { id:"drame", label:"Drame" }, { id:"romance", label:"Romance" },
     { id:"fantastique", label:"Fantastique" }, { id:"reflexion", label:"Réflexion" },
-    { id:"aventure", label:"Aventure" }, { id:"sf", label:"Science-fiction" }
+    { id:"aventure", label:"Aventure" }, { id:"sf", label:"Science-fiction" },
+    { id:"western", label:"Western" }, { id:"guerre", label:"Guerre" }
   ];
   var genreLabel = {};
   GENRES.forEach(function(g){ genreLabel[g.id] = g.label; });
@@ -2922,7 +2962,7 @@
   var DEFAULT_PLATFORMS = ["netflix","prime","canal"];
   var state = {
     platforms: new Set(DEFAULT_PLATFORMS),
-    access:"tout", genre:"tous", year:"toutes", duration:"toutes", status:"tous",
+    access:"tout", genres:new Set(), year:"toutes", duration:"toutes", status:"tous", minRating:0,
     vibe:"toutes", context:"tous", attention:"toutes", public:"tous", origin:"toutes",
     query:"", sort:"defaut",
     liked: new Set(["humour","aventure"]), banned: new Set()
@@ -2961,20 +3001,35 @@
     });
   }
   function isBanned(movie){ return movie.tags.some(function(t){ return state.banned.has(t); }); }
+  var DECADE_LABELS = { avant1960:"avant 1960", "1960":"années 60", "1970":"années 70",
+    "1980":"années 80", "1990":"années 90", "2000":"années 2000", "2010":"années 2010", "2020":"années 2020" };
   function yearMatches(movie){
-    if (state.year === "avant2000") return movie.year < 2000;
-    if (state.year === "2000") return movie.year >= 2000 && movie.year <= 2009;
-    if (state.year === "2010") return movie.year >= 2010 && movie.year <= 2019;
-    if (state.year === "2020") return movie.year >= 2020;
-    return true;
+    if (state.year === "toutes") return true;
+    if (state.year === "avant1960") return movie.year < 1960;
+    var start = parseInt(state.year, 10);
+    return movie.year >= start && movie.year <= start + 9;
   }
+  var DURATION_LABELS = { d90:"moins d’1 h 30", d120:"1 h 30 à 2 h", d150:"2 h à 2 h 30", dlong:"plus de 2 h 30" };
   function durationBucket(minutes){
     if (minutes < 105) return "court";        /* moins d'1 h 45 */
     if (minutes < 120) return "moyen";        /* 1 h 45 à 1 h 59 */
     return "long";                            /* 2 heures et plus */
   }
   function durationMatches(movie){
-    return state.duration === "toutes" || durationBucket(movie.minutes) === state.duration;
+    if (state.duration === "d90") return movie.minutes < 90;
+    if (state.duration === "d120") return movie.minutes >= 90 && movie.minutes < 120;
+    if (state.duration === "d150") return movie.minutes >= 120 && movie.minutes <= 150;
+    if (state.duration === "dlong") return movie.minutes > 150;
+    return true;
+  }
+  function ratingMatches(movie){
+    if (!state.minRating) return true;
+    var note = seen.get(movie.id);
+    return typeof note === "number" && note >= state.minRating;
+  }
+  function starsText(n){ var out = ""; for (var i = 0; i < n; i++) out += "★"; return out; }
+  function ratingLabel(){
+    return state.minRating >= 5 ? "★★★★★ seulement" : starsText(state.minRating) + " et +";
   }
   function statusMatches(movie){
     if (state.status === "pasvus") return !seen.has(movie.id);
@@ -2987,7 +3042,8 @@
     return movies.filter(function(movie){
       if (isBanned(movie)) return false;
       if (!matchingOffers(movie).length) return false;
-      if (state.genre !== "tous" && movie.tags.indexOf(state.genre) === -1) return false;
+      if (state.genres.size && !Array.from(state.genres).every(function(g){ return movie.tags.indexOf(g) !== -1; })) return false;
+      if (!ratingMatches(movie)) return false;
       if (!yearMatches(movie)) return false;
       if (!durationMatches(movie)) return false;
       if (!statusMatches(movie)) return false;
@@ -3069,8 +3125,8 @@
         kid: movie.tags.indexOf("animation") !== -1 || movie.public === "toutpublic"
       };
     });
-    var animWanted = state.liked.has("animation") || state.genre === "animation";
-    var familleWanted = state.liked.has("famille") || state.genre === "famille";
+    var animWanted = state.liked.has("animation") || state.genres.has("animation");
+    var familleWanted = state.liked.has("famille") || state.genres.has("famille");
     var selected = [], genreCounts = {}, eraCounts = {};
     var animCount = 0, kidCount = 0, prevGenre = "", prev2Genre = "", prevEra = "";
     var total = Math.min(limit || 240, entries.length);
@@ -3119,12 +3175,15 @@
         offersOnMyPlatforms(movie).some(function(o){
           return state.access === "inclus" ? o.access === "inclus" : o.access !== "inclus";
         }));
-    if (state.genre !== "tous")
-      add("genre", "genre " + genreLabel[state.genre].toLowerCase(), movie.tags.indexOf(state.genre) !== -1);
+    state.genres.forEach(function(g){
+      add("genre-" + g, "genre " + genreLabel[g].toLowerCase(), movie.tags.indexOf(g) !== -1);
+    });
     if (state.year !== "toutes")
-      add("year", "année : " + { avant2000:"avant 2000", "2000":"2000 – 2009", "2010":"2010 – 2019", "2020":"2020 et après" }[state.year], yearMatches(movie));
+      add("year", "décennie : " + DECADE_LABELS[state.year], yearMatches(movie));
     if (state.duration !== "toutes")
-      add("duration", "durée : " + QUIZ_DURATION_LABELS[state.duration], durationMatches(movie));
+      add("duration", "durée : " + DURATION_LABELS[state.duration], durationMatches(movie));
+    if (state.minRating)
+      add("rating", "ma note : " + ratingLabel(), ratingMatches(movie));
     if (state.vibe !== "toutes")
       add("vibe", "ambiance " + MOOD_LABELS[state.vibe], movie.moods.indexOf(state.vibe) !== -1);
     if (state.context !== "tous")
@@ -4319,14 +4378,18 @@
   }
   var catalogShown = 60, catalogSignature = "";
   function renderCatalog(){
-    var signature = [state.query, state.sort, state.genre, state.year, state.duration,
-      state.status, state.vibe, state.context, state.attention, state.public, state.origin,
+    renderActiveFilters();
+    var signature = [state.query, state.sort, Array.from(state.genres).sort().join(","), state.year, state.duration,
+      state.status, state.minRating, state.vibe, state.context, state.attention, state.public, state.origin,
       state.access, Array.from(state.platforms).sort().join(","),
       Array.from(state.banned).sort().join(",")].join("|");
     if (signature !== catalogSignature){ catalogSignature = signature; catalogShown = 60; }
     if (state.query && renderSearch()) return;
     var visible = pool(true).slice();
-    if (state.sort === "recent") visible.sort(function(a,b){ return b.year - a.year; });
+    if (state.sort === "note") visible.sort(function(a,b){
+      return (seen.get(b.id) || 0) - (seen.get(a.id) || 0) || matchPct(b) - matchPct(a);
+    });
+    else if (state.sort === "recent") visible.sort(function(a,b){ return b.year - a.year; });
     else if (state.sort === "ancien") visible.sort(function(a,b){ return a.year - b.year; });
     else if (state.sort === "court") visible.sort(function(a,b){ return a.minutes - b.minutes; });
     else if (state.sort === "long") visible.sort(function(a,b){ return b.minutes - a.minutes; });
@@ -4421,9 +4484,16 @@
     var container = $("genre-chips"); container.innerHTML = "";
     GENRES.forEach(function(g){
       var button = document.createElement("button");
-      button.className = "chip-btn"; button.type = "button"; button.textContent = g.label;
-      button.setAttribute("aria-pressed", state.genre === g.id ? "true" : "false");
-      button.addEventListener("click", function(){ state.genre = g.id; refresh(); });
+      button.className = "chip-btn"; button.type = "button";
+      var on = g.id === "tous" ? state.genres.size === 0 : state.genres.has(g.id);
+      button.innerHTML = '<span class="check">✓</span>' + esc(g.label);
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+      button.addEventListener("click", function(){
+        if (g.id === "tous") state.genres.clear();
+        else if (state.genres.has(g.id)) state.genres.delete(g.id);
+        else state.genres.add(g.id);
+        refresh();
+      });
       container.appendChild(button);
     });
   }
@@ -4447,6 +4517,7 @@
   singleChoice("attention-chips", "data-attention", function(v){ state.attention = v; });
   singleChoice("public-chips", "data-public", function(v){ state.public = v; });
   singleChoice("origin-chips", "data-origin", function(v){ state.origin = v; });
+  singleChoice("rating-chips", "data-rating", function(v){ state.minRating = parseInt(v, 10) || 0; });
 
   var searchInput = $("search-input"), topSearch = $("top-search-input");
   function setQuery(value, source){
@@ -4477,8 +4548,8 @@
   }
   function resetFilters(){
     state.platforms = new Set(DEFAULT_PLATFORMS);
-    state.access = "tout"; state.genre = "tous"; state.year = "toutes";
-    state.duration = "toutes"; state.status = "tous"; state.query = ""; state.sort = "defaut";
+    state.access = "tout"; state.genres = new Set(); state.year = "toutes";
+    state.duration = "toutes"; state.status = "tous"; state.minRating = 0; state.query = ""; state.sort = "defaut";
     state.vibe = "toutes"; state.context = "tous"; state.attention = "toutes";
     state.public = "tous"; state.origin = "toutes";
     searchInput.value = ""; topSearch.value = ""; $("sort-select").value = "defaut";
@@ -4491,10 +4562,95 @@
     resetChips("attention-chips", "data-attention", "toutes");
     resetChips("public-chips", "data-public", "tous");
     resetChips("origin-chips", "data-origin", "toutes");
+    resetChips("rating-chips", "data-rating", "0");
     refresh();
   }
   $("reset-btn").addEventListener("click", resetFilters);
   $("empty-reset").addEventListener("click", resetFilters);
+
+  /* Filtres actifs : visibles même panneau replié, retirables un par un. */
+  function activeFilterList(){
+    var list = [];
+    function single(label, containerId, attr, fallback, apply){
+      list.push({ label:label, clear:function(){ apply(); resetChips(containerId, attr, fallback); refresh(); } });
+    }
+    var platformsDiffer = state.platforms.size !== DEFAULT_PLATFORMS.length ||
+      DEFAULT_PLATFORMS.some(function(id){ return !state.platforms.has(id); });
+    if (platformsDiffer) PLATFORMS.forEach(function(pl){
+      if (!state.platforms.has(pl.id)) return;
+      list.push({ label:"J’ai " + pl.label, clear:function(){ state.platforms.delete(pl.id); refresh(); } });
+    });
+    if (state.access !== "tout")
+      single(state.access === "inclus" ? "Inclus seulement" : "Location / achat seulement",
+        "access-chips", "data-access", "tout", function(){ state.access = "tout"; });
+    state.genres.forEach(function(g){
+      list.push({ label:"Genre : " + genreLabel[g], clear:function(){ state.genres.delete(g); refresh(); } });
+    });
+    if (state.year !== "toutes")
+      single("Décennie : " + DECADE_LABELS[state.year], "year-chips", "data-year", "toutes", function(){ state.year = "toutes"; });
+    if (state.duration !== "toutes")
+      single("Durée : " + DURATION_LABELS[state.duration], "duration-chips", "data-duration", "toutes", function(){ state.duration = "toutes"; });
+    if (state.minRating)
+      single("Ma note : " + ratingLabel(), "rating-chips", "data-rating", "0", function(){ state.minRating = 0; });
+    if (state.vibe !== "toutes")
+      single("Ambiance : " + MOOD_LABELS[state.vibe], "vibe-chips", "data-vibe", "toutes", function(){ state.vibe = "toutes"; });
+    if (state.context !== "tous")
+      single("Avec : " + CONTEXT_LABELS[state.context], "context-chips", "data-context", "tous", function(){ state.context = "tous"; });
+    if (state.attention !== "toutes")
+      single("Attention : " + ATTENTION_LABELS[state.attention].toLowerCase(), "attention-chips", "data-attention", "toutes", function(){ state.attention = "toutes"; });
+    if (state.public !== "tous")
+      single("Public : " + { toutpublic:"tout public", famille:"famille", ados:"ados et adultes" }[state.public],
+        "public-chips", "data-public", "tous", function(){ state.public = "tous"; });
+    if (state.origin !== "toutes")
+      single(state.origin === "francais" ? "Films français" : "International",
+        "origin-chips", "data-origin", "toutes", function(){ state.origin = "toutes"; });
+    if (state.status !== "tous")
+      single({ pasvus:"Pas encore vus", vus:"Déjà vus", watchlist:"Ma watchlist", aimes:"Mes favoris" }[state.status],
+        "status-chips", "data-status", "tous", function(){ state.status = "tous"; });
+    if (state.query)
+      list.push({ label:"Recherche : « " + (searchInput.value || state.query) + " »",
+        clear:function(){ setQuery("", null); } });
+    if (state.sort !== "defaut")
+      list.push({ label:"Tri : " + { note:"ma note d’abord ★", recent:"année, plus récents", ancien:"année, plus anciens",
+          court:"durée, plus courts", long:"durée, plus longs", titre:"titre de A à Z" }[state.sort],
+        clear:function(){ state.sort = "defaut"; $("sort-select").value = "defaut"; renderCatalog(); } });
+    return list;
+  }
+  function renderActiveFilters(){
+    var container = $("active-filters");
+    if (!container) return;
+    var list = activeFilterList();
+    var badge = $("filters-count");
+    badge.textContent = list.length;
+    badge.hidden = list.length === 0;
+    container.innerHTML = "";
+    list.forEach(function(item){
+      var button = document.createElement("button");
+      button.className = "active-chip"; button.type = "button";
+      button.setAttribute("aria-label", "Retirer le filtre " + item.label);
+      button.innerHTML = esc(item.label) + '<span class="x" aria-hidden="true">✕</span>';
+      button.addEventListener("click", item.clear);
+      container.appendChild(button);
+    });
+    if (list.length > 1){
+      var all = document.createElement("button");
+      all.className = "btn btn-ghost btn-small"; all.type = "button";
+      all.textContent = "Tout réinitialiser";
+      all.addEventListener("click", resetFilters);
+      container.appendChild(all);
+    }
+  }
+
+  /* Panneau de filtres repliable : fermé d’office sur téléphone pour
+     laisser la grille d’affiches respirer, ouvert sur grand écran. */
+  var filtersBody = $("filters-body"), filtersToggle = $("filters-toggle");
+  function setFiltersOpen(open){
+    filtersBody.hidden = !open;
+    filtersToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    filtersToggle.querySelector(".toggle-label").textContent = open ? "Masquer les filtres" : "Afficher les filtres";
+  }
+  filtersToggle.addEventListener("click", function(){ setFiltersOpen(filtersBody.hidden); });
+  setFiltersOpen(!(window.matchMedia && window.matchMedia("(max-width: 860px)").matches));
 
   /* ---------- Quiz suggestions ---------- */
   var answers = { mood:"rire", context:"famille", duration:"moyen", attention:"equilibre" };
@@ -4529,9 +4685,10 @@
     var parts = [];
     if (state.access === "inclus") parts.push("inclus seulement");
     if (state.access === "payant") parts.push("location / achat seulement");
-    if (state.genre !== "tous") parts.push("genre " + genreLabel[state.genre].toLowerCase());
-    if (state.year !== "toutes") parts.push("année : " + { avant2000:"avant 2000", "2000":"2000 – 2009", "2010":"2010 – 2019", "2020":"2020 et après" }[state.year]);
-    if (state.duration !== "toutes") parts.push("durée (page Films) : " + QUIZ_DURATION_LABELS[state.duration]);
+    if (state.genres.size) parts.push("genres : " + Array.from(state.genres).map(function(g){ return genreLabel[g].toLowerCase(); }).join(" + "));
+    if (state.year !== "toutes") parts.push("décennie : " + DECADE_LABELS[state.year]);
+    if (state.duration !== "toutes") parts.push("durée (page Films) : " + DURATION_LABELS[state.duration]);
+    if (state.minRating) parts.push("ma note : " + ratingLabel());
     if (state.vibe !== "toutes") parts.push("ambiance " + MOOD_LABELS[state.vibe]);
     if (state.context !== "tous") parts.push("contexte " + CONTEXT_LABELS[state.context]);
     if (state.attention !== "toutes") parts.push("attention (page Films) : " + ATTENTION_LABELS[state.attention].toLowerCase());
