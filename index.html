@@ -345,6 +345,32 @@
   .quiz-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
   .question h3{font-size:1.02rem;margin-bottom:12px}
   .question h3 span{color:var(--faint)}
+  /* Quiz guidé en étapes : progression, retour, compte en direct */
+  .quiz-progress{margin-bottom:22px}
+  .quiz-progress-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .quiz-step-label{font-weight:700;color:var(--ink)}
+  .quiz-live-count{color:var(--muted);font-weight:600;font-size:.92rem}
+  .quiz-live-count b{color:var(--blue)}
+  .quiz-live-count.zero b{color:var(--orange)}
+  .quiz-segments{display:flex;gap:5px}
+  .quiz-segments button{flex:1;min-height:22px;height:22px;border:0;border-radius:999px;background:transparent;padding:0;position:relative}
+  .quiz-segments button::after{content:"";position:absolute;inset:8px 0;border-radius:999px;background:var(--panel-2)}
+  .quiz-segments button.done::after{background:rgba(100,210,255,.45)}
+  .quiz-segments button.current::after{background:var(--blue)}
+  .quiz-step[hidden]{display:none}
+  .quiz-step h3{font-size:clamp(1.25rem,4vw,1.6rem);letter-spacing:-.02em;margin-bottom:6px}
+  .quiz-step .step-hint{color:var(--muted);margin-bottom:16px;line-height:1.55}
+  .quiz-step .chips{gap:9px}
+  .quiz-step .chip-btn{padding:11px 18px;font-size:.97rem}
+  .quiz-step .chip-btn.any{border-style:dashed;color:var(--muted)}
+  .quiz-step .chip-btn.any[aria-pressed="true"]{background:var(--panel-2);border-color:var(--faint);color:var(--ink)}
+  .quiz-sub{margin-top:22px}
+  .quiz-sub h4{margin:0 0 11px;font-size:1rem;color:var(--ink)}
+  .quiz-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:19px;border-top:1px solid var(--line)}
+  .quiz-nav .spacer{flex:1}
+  .quiz-recap{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .quiz-recap:empty{display:none}
+  .quiz-recap span{background:rgba(10,132,255,.14);border:1px solid rgba(10,132,255,.4);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.84rem;font-weight:600}
   .quiz-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:27px}
   .quiz-actions .hint{color:var(--muted);font-size:.92rem}
   .result{display:none;margin-top:25px;background:var(--bg-2);border:1px solid transparent;border-radius:18px;padding:clamp(20px,4vw,28px)}
@@ -875,62 +901,166 @@
   <section class="page" id="page-choisir" aria-labelledby="choisir-title" hidden>
     <div class="page-head">
       <h1 id="choisir-title">Suggère-moi <em>un film</em></h1>
-      <p>C’est l’option qui change tout : au lieu de scroller des affiches pendant 40 minutes, tu réponds à quatre questions simples et on te propose <strong>un</strong> film, dispo sur tes plateformes, dans tes goûts. Ou alors, pile ou face.</p>
+      <p>Au lieu de scroller des affiches pendant 40 minutes, tu dis ton envie du moment — vibrer, être abasourdi, pleurer, rire aux éclats… — puis tu précises autant que tu veux : avec qui, durée au quart d’heure, genres, époque, plateformes. <strong>Chaque question a son « je m’en fous »</strong> pour ne jamais rester bloqué, et on te propose <strong>un</strong> film qui coche tout. Ou alors, pile ou face.</p>
     </div>
 
     <div class="section-head" style="margin-top:6px">
-      <h2>Le quiz en 30 secondes</h2>
-      <p>On pioche uniquement dans tes plateformes, avec tes filtres</p>
+      <h2>Le quiz qui trouve ton film</h2>
+      <p>10 petites questions, tu peux revenir en arrière quand tu veux</p>
     </div>
-    <div class="panel">
-      <div class="quiz-platforms">
-        <p class="filter-label">Tu as quelles plateformes ?</p>
-        <p class="filter-hint">Coche celles que t’as : la suggestion viendra uniquement de celles-là.</p>
+    <div class="panel" id="quiz-panel">
+      <div class="quiz-progress">
+        <div class="quiz-progress-top">
+          <p class="quiz-step-label" id="quiz-step-label">Question 1 sur 10</p>
+          <p class="quiz-live-count" id="quiz-live-count" aria-live="polite"></p>
+        </div>
+        <div class="quiz-segments" id="quiz-segments" role="group" aria-label="Aller à une question du quiz"></div>
+        <div class="quiz-recap" id="quiz-recap" aria-label="Tes choix jusqu’ici"></div>
+      </div>
+
+      <div class="quiz-step" data-step="0">
+        <h3>Tu veux ressentir quoi, là, maintenant ?</h3>
+        <p class="step-hint">C’est LE choix principal : on pioche dans les films dont l’ambiance et le genre correspondent vraiment à cette envie.</p>
+        <div class="chips" data-question="emotion">
+          <button class="chip-btn option" type="button" data-value="vibrer" aria-pressed="true">Je veux vibrer</button>
+          <button class="chip-btn option" type="button" data-value="abasourdi" aria-pressed="false">Je veux être abasourdi</button>
+          <button class="chip-btn option" type="button" data-value="retournement" aria-pressed="false">Être scotché par un retournement</button>
+          <button class="chip-btn option" type="button" data-value="rire" aria-pressed="false">Rire aux éclats</button>
+          <button class="chip-btn option" type="button" data-value="pleurer" aria-pressed="false">Pleurer un bon coup</button>
+          <button class="chip-btn option" type="button" data-value="peur" aria-pressed="false">Avoir peur, frissonner</button>
+          <button class="chip-btn option" type="button" data-value="adrenaline" aria-pressed="false">Adrénaline, cœur qui bat</button>
+          <button class="chip-btn option" type="button" data-value="reflechir" aria-pressed="false">Réfléchir, débattre après</button>
+          <button class="chip-btn option" type="button" data-value="rever" aria-pressed="false">Rêver, m’évader</button>
+          <button class="chip-btn option" type="button" data-value="enqueter" aria-pressed="false">Mener l’enquête</button>
+          <button class="chip-btn option" type="button" data-value="bien" aria-pressed="false">Me sentir bien</button>
+          <button class="chip-btn option" type="button" data-value="cocooning" aria-pressed="false">Douceur, cocooning</button>
+          <button class="chip-btn option" type="button" data-value="amour" aria-pressed="false">Une histoire d’amour</button>
+          <button class="chip-btn option" type="button" data-value="voyager" aria-pressed="false">Partir à l’aventure</button>
+          <button class="chip-btn option any" type="button" data-value="tous" aria-pressed="false">Tous, je m’en fous, surprends-moi</button>
+        </div>
+      </div>
+
+      <div class="quiz-step" data-step="1" hidden>
+        <h3>Tu regardes avec qui ?</h3>
+        <p class="step-hint">Ça évite le film d’horreur en famille ou le dessin animé entre potes… sauf si c’est ce que tu veux.</p>
+        <div class="chips" data-question="context">
+          <button class="chip-btn option" type="button" data-value="famille" aria-pressed="false">En famille</button>
+          <button class="chip-btn option" type="button" data-value="amis" aria-pressed="false">Entre amis</button>
+          <button class="chip-btn option" type="button" data-value="solo" aria-pressed="false">Tout seul</button>
+          <button class="chip-btn option" type="button" data-value="duo" aria-pressed="false">À deux</button>
+          <button class="chip-btn option any" type="button" data-value="tous" aria-pressed="true">N’importe, je m’en fous</button>
+        </div>
+      </div>
+
+      <div class="quiz-step" data-step="2" hidden>
+        <h3>Tu as combien de temps devant toi ?</h3>
+        <p class="step-hint">Durée précise, au quart d’heure près. Un film de 2 h 30 ne sortira jamais si t’as dit « moins d’1 h 30 ».</p>
+        <div class="chips" data-question="duration">
+          <button class="chip-btn option" type="button" data-value="d90" aria-pressed="false">Moins d’1 h 30, vite fait</button>
+          <button class="chip-btn option" type="button" data-value="d105" aria-pressed="false">1 h 30 – 1 h 45</button>
+          <button class="chip-btn option" type="button" data-value="d120" aria-pressed="false">1 h 45 – 2 h</button>
+          <button class="chip-btn option" type="button" data-value="d150" aria-pressed="false">2 h – 2 h 30, je suis posé</button>
+          <button class="chip-btn option" type="button" data-value="dlong" aria-pressed="false">Plus de 2 h 30, le gros morceau</button>
+          <button class="chip-btn option any" type="button" data-value="toutes" aria-pressed="true">Toutes les durées, je m’en fous</button>
+        </div>
+      </div>
+
+      <div class="quiz-step" data-step="3" hidden>
+        <h3>Ton cerveau, il est en quel mode ?</h3>
+        <p class="step-hint">Film facile à suivre en scrollant, ou film compliqué où chaque détail compte ?</p>
+        <div class="chips" data-question="attention">
+          <button class="chip-btn option" type="button" data-value="detente" aria-pressed="false">Détente, facile à suivre</button>
+          <button class="chip-btn option" type="button" data-value="equilibre" aria-pressed="false">Équilibré, je suis mais tranquille</button>
+          <button class="chip-btn option" type="button" data-value="concentre" aria-pressed="false">Compliqué, je suis à fond dedans</button>
+          <button class="chip-btn option any" type="button" data-value="toutes" aria-pressed="true">N’importe, je m’en fous</button>
+        </div>
+      </div>
+
+      <div class="quiz-step" data-step="4" hidden>
+        <h3>Des genres que tu veux absolument ?</h3>
+        <p class="step-hint">Plusieurs possibles : le film devra les avoir <strong>tous</strong>. Exemple : Thriller + Drame = que des thrillers dramatiques. Touche « Suivant » quand t’as fini.</p>
+        <div class="chips" id="quiz-genres-include" role="group" aria-label="Genres à inclure"></div>
+      </div>
+
+      <div class="quiz-step" data-step="5" hidden>
+        <h3>Et des genres à éviter ce soir ?</h3>
+        <p class="step-hint">Ceux-là ne sortiront pas, même s’ils cochent tout le reste. Plusieurs possibles, puis « Suivant ».</p>
+        <div class="chips" id="quiz-genres-avoid" role="group" aria-label="Genres à éviter"></div>
+      </div>
+
+      <div class="quiz-step" data-step="6" hidden>
+        <h3>Une époque en tête ?</h3>
+        <p class="step-hint">Du noir et blanc d’avant 1960 aux sorties des années 2020.</p>
+        <div class="chips" data-question="decade">
+          <button class="chip-btn option" type="button" data-value="avant1960" aria-pressed="false">Avant 1960, noir et blanc</button>
+          <button class="chip-btn option" type="button" data-value="1960" aria-pressed="false">Années 60</button>
+          <button class="chip-btn option" type="button" data-value="1970" aria-pressed="false">Années 70</button>
+          <button class="chip-btn option" type="button" data-value="1980" aria-pressed="false">Années 80</button>
+          <button class="chip-btn option" type="button" data-value="1990" aria-pressed="false">Années 90</button>
+          <button class="chip-btn option" type="button" data-value="2000" aria-pressed="false">Années 2000</button>
+          <button class="chip-btn option" type="button" data-value="2010" aria-pressed="false">Années 2010</button>
+          <button class="chip-btn option" type="button" data-value="2020" aria-pressed="false">Années 2020, du récent</button>
+          <button class="chip-btn option any" type="button" data-value="toutes" aria-pressed="true">Toutes les époques, je m’en fous</button>
+        </div>
+      </div>
+
+      <div class="quiz-step" data-step="7" hidden>
+        <h3>Pour quel public, et d’où ?</h3>
+        <p class="step-hint">Deux mini-choix, chacun avec son « je m’en fous ».</p>
+        <div class="chips" data-question="public">
+          <button class="chip-btn option" type="button" data-value="toutpublic" aria-pressed="false">Tout public</button>
+          <button class="chip-btn option" type="button" data-value="famille" aria-pressed="false">Famille</button>
+          <button class="chip-btn option" type="button" data-value="ados" aria-pressed="false">Ados et adultes</button>
+          <button class="chip-btn option any" type="button" data-value="tous" aria-pressed="true">Tous les publics, je m’en fous</button>
+        </div>
+        <div class="quiz-sub">
+          <h4>Origine du film</h4>
+          <div class="chips" data-question="origin">
+            <button class="chip-btn option" type="button" data-value="francais" aria-pressed="false">Film français</button>
+            <button class="chip-btn option" type="button" data-value="international" aria-pressed="false">International</button>
+            <button class="chip-btn option any" type="button" data-value="toutes" aria-pressed="true">Toutes origines, je m’en fous</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-step" data-step="8" hidden>
+        <h3>Tu as quelles plateformes ?</h3>
+        <p class="step-hint">Coche celles que t’as : la suggestion viendra <strong>uniquement</strong> de celles-là, jamais d’une plateforme que t’as pas.</p>
         <div class="chips" id="platform-chips-choisir" role="group" aria-label="Choisir tes plateformes"></div>
-      </div>
-      <div class="quiz-grid">
-        <div class="question">
-          <h3><span>1.</span> Ton humeur du moment ?</h3>
-          <div class="chips" data-question="mood">
-            <button class="chip-btn option" type="button" data-value="rire" aria-pressed="true">Je veux rire</button>
-            <button class="chip-btn option" type="button" data-value="vibrer" aria-pressed="false">Je veux vibrer</button>
-            <button class="chip-btn option" type="button" data-value="reflechir" aria-pressed="false">Je veux réfléchir</button>
-            <button class="chip-btn option" type="button" data-value="douceur" aria-pressed="false">Douceur et émotions</button>
-            <button class="chip-btn option" type="button" data-value="enqueter" aria-pressed="false">Mystère et enquête</button>
-            <button class="chip-btn option" type="button" data-value="frissonner" aria-pressed="false">Je veux frissonner</button>
-          </div>
+        <div class="chips" style="margin-top:10px">
+          <button class="chip-btn any" id="quiz-platforms-all" type="button">J’ai tout, peu importe la plateforme</button>
         </div>
-        <div class="question">
-          <h3><span>2.</span> Tu regardes avec qui ?</h3>
-          <div class="chips" data-question="context">
-            <button class="chip-btn option" type="button" data-value="famille" aria-pressed="true">En famille</button>
-            <button class="chip-btn option" type="button" data-value="amis" aria-pressed="false">Entre amis</button>
-            <button class="chip-btn option" type="button" data-value="solo" aria-pressed="false">Tout seul</button>
-            <button class="chip-btn option" type="button" data-value="duo" aria-pressed="false">À deux</button>
-          </div>
-        </div>
-        <div class="question">
-          <h3><span>3.</span> Tu as combien de temps ?</h3>
-          <div class="chips" data-question="duration">
-            <button class="chip-btn option" type="button" data-value="court" aria-pressed="false">Moins d’1 h 45</button>
-            <button class="chip-btn option" type="button" data-value="moyen" aria-pressed="true">Environ 2 heures</button>
-            <button class="chip-btn option" type="button" data-value="long" aria-pressed="false">Long, ça me va</button>
-          </div>
-        </div>
-        <div class="question">
-          <h3><span>4.</span> Niveau d’attention ?</h3>
-          <div class="chips" data-question="attention">
-            <button class="chip-btn option" type="button" data-value="detente" aria-pressed="false">Détente, facile à suivre</button>
-            <button class="chip-btn option" type="button" data-value="equilibre" aria-pressed="true">Équilibré</button>
-            <button class="chip-btn option" type="button" data-value="concentre" aria-pressed="false">Compliqué, je suis concentré</button>
+        <div class="quiz-sub">
+          <h4>Gratuit ou payant ?</h4>
+          <div class="chips" data-question="access">
+            <button class="chip-btn option" type="button" data-value="inclus" aria-pressed="false">Inclus seulement, sans payer en plus</button>
+            <button class="chip-btn option" type="button" data-value="payant" aria-pressed="false">Location / achat seulement</button>
+            <button class="chip-btn option any" type="button" data-value="tout" aria-pressed="true">Tout me va, je m’en fous</button>
           </div>
         </div>
       </div>
-      <div class="quiz-actions">
-        <button class="btn btn-green" id="recommend-btn" type="button">+ Suggère-moi un film</button>
-        <button class="btn" id="surprise-btn" type="button">Choisis pour moi, au hasard</button>
-        <span class="hint">D’abord les films qui cochent 100 % de tes critères — plateformes, durée, niveau d’attention, tout. Si ta combinaison est introuvable, on te propose le film le plus proche en te disant exactement quel critère a été relâché. Jamais d’écran vide.</span>
+
+      <div class="quiz-step" data-step="9" hidden>
+        <h3>Découverte ou valeur sûre ?</h3>
+        <p class="step-hint">Dernier choix : un film que t’as jamais vu, ou un de ceux que t’as déjà gardés.</p>
+        <div class="chips" data-question="discovery">
+          <button class="chip-btn option" type="button" data-value="decouverte" aria-pressed="false">Découverte seulement, jamais vu</button>
+          <button class="chip-btn option" type="button" data-value="watchlist" aria-pressed="false">Dans ma watchlist</button>
+          <button class="chip-btn option" type="button" data-value="favoris" aria-pressed="false">Dans mes favoris</button>
+          <button class="chip-btn option" type="button" data-value="vus" aria-pressed="false">Déjà vu, je veux le revoir</button>
+          <button class="chip-btn option any" type="button" data-value="tous" aria-pressed="true">Tous, je m’en fous</button>
+        </div>
       </div>
+
+      <div class="quiz-nav">
+        <button class="btn btn-ghost btn-small" id="quiz-back" type="button">← Retour</button>
+        <button class="btn btn-ghost btn-small" id="quiz-reset" type="button">Tout réinitialiser</button>
+        <span class="spacer"></span>
+        <button class="btn btn-small" id="surprise-btn" type="button">Choisis pour moi, au hasard</button>
+        <button class="btn btn-green" id="quiz-next" type="button">Suivant →</button>
+        <button class="btn btn-green" id="recommend-btn" type="button" hidden>+ Suggère-moi un film</button>
+      </div>
+      <p class="hint" style="color:var(--muted);font-size:.92rem;margin-top:14px">D’abord les films qui cochent 100 % de tes réponses — envie, durée, genres, époque, plateformes, tout. Si ta combinaison est introuvable, on te propose le film le plus proche en te disant exactement quel critère a été relâché. Jamais d’écran vide, jamais un film hors critères présenté comme parfait.</p>
       <div class="result" id="result" aria-live="polite"></div>
     </div>
 
@@ -3164,6 +3294,10 @@
 
   /* ---------- Films les plus proches (jamais d'écran vide) ---------- */
   function criteriaChecks(movie, includeQuiz){
+    /* Quiz : seuls les critères répondus dans le quiz comptent (plateformes
+       cochées et genres bannis du profil restent stricts via relaxedPool),
+       pas les filtres cachés de la page Films. */
+    if (includeQuiz) return quizChecks(movie);
     var checks = [], seenKeys = {};
     function add(key, label, ok){
       if (seenKeys[key]) return;
@@ -3196,12 +3330,6 @@
       add("origin", state.origin === "francais" ? "films français" : "international", movie.origin === state.origin);
     if (state.status !== "tous")
       add("status", { pasvus:"pas encore vus", vus:"déjà vus", watchlist:"ma watchlist", aimes:"mes favoris" }[state.status], statusMatches(movie));
-    if (includeQuiz){
-      add("quiz-mood", "ambiance " + MOOD_LABELS[answers.mood], movie.moods.indexOf(answers.mood) !== -1);
-      add("quiz-context", CONTEXT_LABELS[answers.context], movie.contexts.indexOf(answers.context) !== -1);
-      add("quiz-duration", "durée : " + QUIZ_DURATION_LABELS[answers.duration], durationBucket(movie.minutes) === answers.duration);
-      add("quiz-attention", "attention : " + ATTENTION_LABELS[answers.attention].toLowerCase(), movie.attention === answers.attention);
-    }
     return checks;
   }
   function closestFilms(includeQuiz, limit){
@@ -4652,8 +4780,198 @@
   filtersToggle.addEventListener("click", function(){ setFiltersOpen(filtersBody.hidden); });
   setFiltersOpen(!(window.matchMedia && window.matchMedia("(max-width: 860px)").matches));
 
-  /* ---------- Quiz suggestions ---------- */
-  var answers = { mood:"rire", context:"famille", duration:"moyen", attention:"equilibre" };
+  /* ---------- Quiz suggestions ----------
+     10 questions courtes, chacune avec une sortie « je m’en fous ».
+     Les réponses sont des critères éliminatoires, pas de simples points :
+     envie + durée + genres + époque + plateformes doivent tous matcher,
+     sinon on affiche le film le plus proche avec le critère relâché. */
+  var MOOD_LABELS = { rire:"pour rire", vibrer:"pour vibrer", reflechir:"pour réfléchir", douceur:"douceur et émotions", enqueter:"mystère et enquête", frissonner:"pour frissonner" };
+  var CONTEXT_LABELS = { famille:"en famille", amis:"entre amis", solo:"tout seul", duo:"à deux" };
+  function hasAny(list, values){ return values.some(function(v){ return list.indexOf(v) !== -1; }); }
+  /* Envies reliées aux vraies données du catalogue (ambiance, genres,
+     niveau d’attention) — aucun tag inventé film par film. */
+  var EMOTIONS = {
+    vibrer:{ label:"je veux vibrer", test:function(m){ return m.moods.indexOf("vibrer") !== -1; } },
+    abasourdi:{ label:"être abasourdi", test:function(m){ return hasAny(m.moods,["reflechir","enqueter"]) && m.attention === "concentre"; } },
+    retournement:{ label:"scotché par un retournement", test:function(m){ return m.moods.indexOf("enqueter") !== -1 && hasAny(m.tags,["mystere","thriller"]); } },
+    rire:{ label:"rire aux éclats", test:function(m){ return m.moods.indexOf("rire") !== -1 && m.tags.indexOf("humour") !== -1; } },
+    pleurer:{ label:"pleurer un bon coup", test:function(m){ return m.moods.indexOf("douceur") !== -1 && m.tags.indexOf("drame") !== -1; } },
+    peur:{ label:"avoir peur, frissonner", test:function(m){ return m.moods.indexOf("frissonner") !== -1 && hasAny(m.tags,["horreur","thriller"]); } },
+    adrenaline:{ label:"adrénaline, cœur qui bat", test:function(m){ return hasAny(m.moods,["vibrer","frissonner"]) && hasAny(m.tags,["action","thriller","guerre"]); } },
+    reflechir:{ label:"réfléchir, débattre après", test:function(m){ return m.moods.indexOf("reflechir") !== -1; } },
+    rever:{ label:"rêver, m’évader", test:function(m){ return hasAny(m.moods,["douceur","vibrer"]) && hasAny(m.tags,["fantastique","sf","animation","aventure"]); } },
+    enqueter:{ label:"mener l’enquête", test:function(m){ return m.moods.indexOf("enqueter") !== -1; } },
+    bien:{ label:"me sentir bien", test:function(m){ return m.moods.indexOf("douceur") !== -1 && hasAny(m.tags,["famille","humour","romance","animation"]); } },
+    cocooning:{ label:"douceur, cocooning", test:function(m){ return m.moods.indexOf("douceur") !== -1 && m.attention === "detente"; } },
+    amour:{ label:"une histoire d’amour", test:function(m){ return m.tags.indexOf("romance") !== -1; } },
+    voyager:{ label:"partir à l’aventure", test:function(m){ return m.tags.indexOf("aventure") !== -1 && m.moods.indexOf("vibrer") !== -1; } }
+  };
+  var QUIZ_DURATIONS = {
+    d90:{ label:"moins d’1 h 30", test:function(min){ return min < 90; } },
+    d105:{ label:"1 h 30 – 1 h 45", test:function(min){ return min >= 90 && min < 105; } },
+    d120:{ label:"1 h 45 – 2 h", test:function(min){ return min >= 105 && min < 120; } },
+    d150:{ label:"2 h – 2 h 30", test:function(min){ return min >= 120 && min <= 150; } },
+    dlong:{ label:"plus de 2 h 30", test:function(min){ return min > 150; } }
+  };
+  var answers = {
+    emotion:"vibrer", context:"tous", duration:"toutes", attention:"toutes",
+    genresInclude:new Set(), genresAvoid:new Set(), decade:"toutes",
+    public:"tous", origin:"toutes", access:"tout", discovery:"tous"
+  };
+  var QUIZ_STEPS = 10, quizStep = 0;
+  function quizDecadeMatches(movie){
+    if (answers.decade === "avant1960") return movie.year < 1960;
+    var start = parseInt(answers.decade, 10);
+    return movie.year >= start && movie.year <= start + 9;
+  }
+  function quizOffers(movie){
+    return offersOnMyPlatforms(movie).filter(function(o){
+      if (answers.access === "inclus") return o.access === "inclus";
+      if (answers.access === "payant") return o.access !== "inclus";
+      return true;
+    });
+  }
+  function quizDiscoveryMatches(movie){
+    if (answers.discovery === "decouverte") return !seen.has(movie.id);
+    if (answers.discovery === "watchlist") return saved.has(movie.id);
+    if (answers.discovery === "favoris") return likedFilms.has(movie.id);
+    if (answers.discovery === "vus") return seen.has(movie.id);
+    return true;
+  }
+  /* Chaque critère répondu, un par un : sert au pool exact ET à dire
+     précisément ce qui manque sur les films les plus proches. */
+  function quizChecks(movie){
+    var checks = [];
+    function add(label, ok){ checks.push({ label:label, ok:!!ok }); }
+    if (answers.emotion !== "tous")
+      add("envie : " + EMOTIONS[answers.emotion].label, EMOTIONS[answers.emotion].test(movie));
+    if (answers.context !== "tous")
+      add(CONTEXT_LABELS[answers.context], movie.contexts.indexOf(answers.context) !== -1);
+    if (answers.duration !== "toutes")
+      add("durée : " + QUIZ_DURATIONS[answers.duration].label, QUIZ_DURATIONS[answers.duration].test(movie.minutes));
+    if (answers.attention !== "toutes")
+      add("attention : " + ATTENTION_LABELS[answers.attention].toLowerCase(), movie.attention === answers.attention);
+    answers.genresInclude.forEach(function(g){
+      add("genre " + genreLabel[g].toLowerCase(), movie.tags.indexOf(g) !== -1);
+    });
+    answers.genresAvoid.forEach(function(g){
+      add("sans " + genreLabel[g].toLowerCase(), movie.tags.indexOf(g) === -1);
+    });
+    if (answers.decade !== "toutes")
+      add("époque : " + DECADE_LABELS[answers.decade], quizDecadeMatches(movie));
+    if (answers.public !== "tous")
+      add("public : " + { toutpublic:"tout public", famille:"famille", ados:"ados et adultes" }[answers.public],
+        movie.public === answers.public);
+    if (answers.origin !== "toutes")
+      add(answers.origin === "francais" ? "film français" : "international", movie.origin === answers.origin);
+    if (answers.access !== "tout")
+      add(answers.access === "inclus" ? "inclus seulement" : "location / achat seulement",
+        quizOffers(movie).length > 0);
+    if (answers.discovery !== "tous")
+      add({ decouverte:"découverte, jamais vu", watchlist:"dans ta watchlist",
+            favoris:"dans tes favoris", vus:"déjà vu" }[answers.discovery],
+        quizDiscoveryMatches(movie));
+    return checks;
+  }
+  function quizMatches(movie){
+    return quizChecks(movie).every(function(c){ return c.ok; });
+  }
+  function quizPool(){
+    /* Plateformes cochées + genres bannis du profil : stricts, jamais relâchés. */
+    return relaxedPool().filter(quizMatches);
+  }
+  function quizCriteriaParts(){
+    var parts = [];
+    if (answers.emotion !== "tous") parts.push(EMOTIONS[answers.emotion].label);
+    if (answers.context !== "tous") parts.push(CONTEXT_LABELS[answers.context]);
+    if (answers.duration !== "toutes") parts.push(QUIZ_DURATIONS[answers.duration].label);
+    if (answers.attention !== "toutes") parts.push("attention : " + ATTENTION_LABELS[answers.attention].toLowerCase());
+    if (answers.genresInclude.size)
+      parts.push("genres : " + Array.from(answers.genresInclude).map(function(g){ return genreLabel[g].toLowerCase(); }).join(" + "));
+    if (answers.genresAvoid.size)
+      parts.push("sans : " + Array.from(answers.genresAvoid).map(function(g){ return genreLabel[g].toLowerCase(); }).join(", "));
+    if (answers.decade !== "toutes") parts.push(DECADE_LABELS[answers.decade]);
+    if (answers.public !== "tous")
+      parts.push({ toutpublic:"tout public", famille:"famille", ados:"ados et adultes" }[answers.public]);
+    if (answers.origin !== "toutes") parts.push(answers.origin === "francais" ? "film français" : "international");
+    if (answers.access !== "tout") parts.push(answers.access === "inclus" ? "inclus seulement" : "location / achat seulement");
+    if (answers.discovery !== "tous")
+      parts.push({ decouverte:"découverte seulement", watchlist:"ma watchlist", favoris:"mes favoris", vus:"déjà vu" }[answers.discovery]);
+    return parts;
+  }
+  function quizCriteriaText(){
+    var platformNames = PLATFORMS.filter(function(pl){ return state.platforms.has(pl.id); })
+      .map(function(pl){ return pl.label; }).join(", ") || "aucune plateforme cochée";
+    var parts = quizCriteriaParts();
+    if (!parts.length) parts.push("tout, je m’en fous");
+    parts.push("plateformes : " + platformNames);
+    if (state.banned.size)
+      parts.push("genres bannis du profil : " + Array.from(state.banned).map(function(id){ return genreLabel[id].toLowerCase(); }).join(", "));
+    return parts.join(" · ");
+  }
+  function scoreMovie(movie){
+    var score = Math.random() * 0.6 + likedOverlap(movie) * 2;
+    if (answers.emotion !== "tous" && EMOTIONS[answers.emotion].test(movie)) score += 6;
+    if (answers.context !== "tous" && movie.contexts.indexOf(answers.context) !== -1) score += 2;
+    if (answers.attention !== "toutes" && movie.attention === answers.attention) score += 2;
+    if (answers.duration !== "toutes" && QUIZ_DURATIONS[answers.duration].test(movie.minutes)) score += 3;
+    score += movie.tags.filter(function(t){ return answers.genresInclude.has(t); }).length * 2;
+    if (quizOffers(movie).some(function(o){ return o.access === "inclus"; })) score += 1.5;
+    if (seen.has(movie.id) && answers.discovery === "tous") score -= 8;
+    return score;
+  }
+
+  /* ----- Navigation du quiz : progression, retour, compte en direct ----- */
+  var STEP_NAMES = ["ton envie","avec qui","la durée","ton attention","les genres que tu veux",
+    "les genres à éviter","l’époque","public et origine","tes plateformes","découverte ou valeur sûre"];
+  function renderQuizChrome(){
+    document.querySelectorAll(".quiz-step").forEach(function(stepEl){
+      stepEl.hidden = parseInt(stepEl.getAttribute("data-step"), 10) !== quizStep;
+    });
+    $("quiz-step-label").textContent = "Question " + (quizStep + 1) + " sur " + QUIZ_STEPS + " — " + STEP_NAMES[quizStep];
+    var segments = $("quiz-segments");
+    if (!segments.children.length){
+      for (var i = 0; i < QUIZ_STEPS; i++){
+        (function(index){
+          var seg = document.createElement("button");
+          seg.type = "button";
+          seg.setAttribute("aria-label", "Aller à la question " + (index + 1) + " : " + STEP_NAMES[index]);
+          seg.addEventListener("click", function(){ goQuizStep(index); });
+          segments.appendChild(seg);
+        })(i);
+      }
+    }
+    Array.prototype.forEach.call(segments.children, function(seg, index){
+      seg.className = index === quizStep ? "current" : (index < quizStep ? "done" : "");
+      if (index === quizStep) seg.setAttribute("aria-current", "step"); else seg.removeAttribute("aria-current");
+    });
+    $("quiz-back").disabled = quizStep === 0;
+    $("quiz-next").hidden = quizStep === QUIZ_STEPS - 1;
+    $("recommend-btn").hidden = quizStep !== QUIZ_STEPS - 1;
+    var count = state.platforms.size ? quizPool().length : 0;
+    var live = $("quiz-live-count");
+    live.className = "quiz-live-count" + (count ? "" : " zero");
+    live.innerHTML = !state.platforms.size
+      ? "Coche au moins une plateforme (question 9)"
+      : count
+        ? "<b>" + count + "</b> film" + (count > 1 ? "s cochent" : " coche") + " 100 % de tes réponses"
+        : "<b>0</b> film exact — on te montrera le plus proche, critère relâché affiché";
+    $("quiz-recap").innerHTML = quizCriteriaParts()
+      .map(function(part){ return "<span>" + esc(part) + "</span>"; }).join("");
+  }
+  function goQuizStep(index){
+    quizStep = Math.max(0, Math.min(QUIZ_STEPS - 1, index));
+    renderQuizChrome();
+  }
+  function quizChanged(advance){
+    renderQuizChrome();
+    validateResult();
+    if (advance && quizStep < QUIZ_STEPS - 1) goQuizStep(quizStep + 1);
+  }
+  /* Questions à choix unique : un tap = réponse + question suivante.
+     Les étapes à deux mini-choix (public/origine, plateformes) n’avancent
+     pas toutes seules, on passe avec « Suivant ». */
+  var AUTO_ADVANCE = { emotion:true, context:true, duration:true, attention:true, decade:true, discovery:true };
   document.querySelectorAll("[data-question]").forEach(function(group){
     var question = group.getAttribute("data-question");
     group.querySelectorAll(".option").forEach(function(button){
@@ -4661,74 +4979,69 @@
         group.querySelectorAll(".option").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
         button.setAttribute("aria-pressed","true");
         answers[question] = button.getAttribute("data-value");
-        validateResult();
+        quizChanged(!!AUTO_ADVANCE[question]);
       });
     });
   });
-  /* Les réponses du quiz sont des critères éliminatoires, pas de simples points :
-     long + compliqué ne peut jamais donner un film court et facile. */
-  function quizMatches(movie){
-    return movie.moods.indexOf(answers.mood) !== -1 &&
-      movie.contexts.indexOf(answers.context) !== -1 &&
-      movie.attention === answers.attention &&
-      durationBucket(movie.minutes) === answers.duration;
+  /* Genres à inclure / à éviter : multi-choix, avec sortie « je m’en fous ». */
+  function renderQuizGenreChips(containerId, set, otherSet, anyLabel){
+    var container = $(containerId);
+    container.innerHTML = "";
+    var anyBtn = document.createElement("button");
+    anyBtn.className = "chip-btn any"; anyBtn.type = "button";
+    anyBtn.textContent = anyLabel;
+    anyBtn.setAttribute("aria-pressed", set.size === 0 ? "true" : "false");
+    anyBtn.addEventListener("click", function(){
+      set.clear();
+      renderQuizGenreChips(containerId, set, otherSet, anyLabel);
+      quizChanged(false);
+    });
+    container.appendChild(anyBtn);
+    GENRES.filter(function(g){ return g.id !== "tous"; }).forEach(function(g){
+      var button = document.createElement("button");
+      button.className = "chip-btn"; button.type = "button";
+      button.innerHTML = '<span class="check">✓</span>' + esc(g.label);
+      button.setAttribute("aria-pressed", set.has(g.id) ? "true" : "false");
+      button.addEventListener("click", function(){
+        if (set.has(g.id)) set.delete(g.id);
+        else { set.add(g.id); otherSet.delete(g.id); }
+        renderQuizGenreChips("quiz-genres-include", answers.genresInclude, answers.genresAvoid, "Tous les genres, je m’en fous");
+        renderQuizGenreChips("quiz-genres-avoid", answers.genresAvoid, answers.genresInclude, "Aucun, je m’en fous");
+        quizChanged(false);
+      });
+      container.appendChild(button);
+    });
   }
-  function quizPool(){
-    /* pool() applique déjà plateformes cochées, inclus/location, genres bannis
-       et tous les filtres actifs de la page Films. */
-    return pool(false).filter(quizMatches);
+  function renderAllQuizGenres(){
+    renderQuizGenreChips("quiz-genres-include", answers.genresInclude, answers.genresAvoid, "Tous les genres, je m’en fous");
+    renderQuizGenreChips("quiz-genres-avoid", answers.genresAvoid, answers.genresInclude, "Aucun, je m’en fous");
   }
-  var MOOD_LABELS = { rire:"pour rire", vibrer:"pour vibrer", reflechir:"pour réfléchir", douceur:"douceur et émotions", enqueter:"mystère et enquête", frissonner:"pour frissonner" };
-  var CONTEXT_LABELS = { famille:"en famille", amis:"entre amis", solo:"tout seul", duo:"à deux" };
-  var QUIZ_DURATION_LABELS = { court:"court, moins d’1 h 45", moyen:"environ 2 heures (1 h 45 à 1 h 59)", long:"long, 2 heures et plus" };
-  function activeCatalogueFiltersText(){
-    var parts = [];
-    if (state.access === "inclus") parts.push("inclus seulement");
-    if (state.access === "payant") parts.push("location / achat seulement");
-    if (state.genres.size) parts.push("genres : " + Array.from(state.genres).map(function(g){ return genreLabel[g].toLowerCase(); }).join(" + "));
-    if (state.year !== "toutes") parts.push("décennie : " + DECADE_LABELS[state.year]);
-    if (state.duration !== "toutes") parts.push("durée (page Films) : " + DURATION_LABELS[state.duration]);
-    if (state.minRating) parts.push("ma note : " + ratingLabel());
-    if (state.vibe !== "toutes") parts.push("ambiance " + MOOD_LABELS[state.vibe]);
-    if (state.context !== "tous") parts.push("contexte " + CONTEXT_LABELS[state.context]);
-    if (state.attention !== "toutes") parts.push("attention (page Films) : " + ATTENTION_LABELS[state.attention].toLowerCase());
-    if (state.public !== "tous") parts.push("public : " + { toutpublic:"tout public", famille:"famille", ados:"ados et adultes" }[state.public]);
-    if (state.origin !== "toutes") parts.push(state.origin === "francais" ? "films français" : "international");
-    if (state.status !== "tous") parts.push({ pasvus:"pas encore vus", vus:"déjà vus", watchlist:"ma watchlist", aimes:"mes favoris" }[state.status]);
-    if (state.banned.size) parts.push("genres bannis : " + Array.from(state.banned).map(function(id){ return genreLabel[id].toLowerCase(); }).join(", "));
-    return parts;
-  }
-  function quizCriteriaText(){
-    var platformNames = PLATFORMS.filter(function(pl){ return state.platforms.has(pl.id); })
-      .map(function(pl){ return pl.label; }).join(", ") || "aucune plateforme cochée";
-    var parts = [MOOD_LABELS[answers.mood], CONTEXT_LABELS[answers.context],
-      QUIZ_DURATION_LABELS[answers.duration],
-      "attention : " + ATTENTION_LABELS[answers.attention].toLowerCase(),
-      "plateformes : " + platformNames].concat(activeCatalogueFiltersText());
-    return parts.join(" · ");
-  }
-  function quizDurationScore(movie){
-    if (answers.duration === "court"){
-      if (movie.minutes <= 105) return 4;
-      if (movie.minutes <= 117) return 1;
-      return -3;
-    }
-    if (answers.duration === "long"){
-      if (movie.minutes >= 120) return 4;
-      if (movie.minutes >= 105) return 1;
-      return -1;
-    }
-    return (movie.minutes >= 100 && movie.minutes <= 130) ? 4 : 0;
-  }
-  function scoreMovie(movie){
-    var score = Math.random() * 0.6 + likedOverlap(movie) * 2;
-    if (movie.moods.indexOf(answers.mood) !== -1) score += 6;
-    if (movie.contexts.indexOf(answers.context) !== -1) score += 3;
-    if (movie.attention === answers.attention) score += 3;
-    if (matchingOffers(movie).some(function(o){ return o.access === "inclus"; })) score += 1.5;
-    if (seen.has(movie.id)) score -= 8;
-    return score + quizDurationScore(movie);
-  }
+  renderAllQuizGenres();
+  $("quiz-platforms-all").addEventListener("click", function(){
+    PLATFORMS.forEach(function(p){ state.platforms.add(p.id); });
+    refresh();
+    renderQuizChrome();
+  });
+  $("quiz-back").addEventListener("click", function(){ goQuizStep(quizStep - 1); });
+  $("quiz-next").addEventListener("click", function(){ goQuizStep(quizStep + 1); });
+  $("quiz-reset").addEventListener("click", function(){
+    answers.emotion = "tous"; answers.context = "tous"; answers.duration = "toutes";
+    answers.attention = "toutes"; answers.genresInclude.clear(); answers.genresAvoid.clear();
+    answers.decade = "toutes"; answers.public = "tous"; answers.origin = "toutes";
+    answers.access = "tout"; answers.discovery = "tous";
+    document.querySelectorAll("[data-question]").forEach(function(group){
+      var question = group.getAttribute("data-question");
+      group.querySelectorAll(".option").forEach(function(b){
+        b.setAttribute("aria-pressed", b.getAttribute("data-value") === answers[question] ? "true" : "false");
+      });
+    });
+    renderAllQuizGenres();
+    goQuizStep(0);
+    validateResult();
+    toast("Quiz réinitialisé : tout est en « je m’en fous ».");
+  });
+  renderQuizChrome();
+
   var result = $("result");
   var currentResultId = null, currentResultKey = null;
   function toggleBtn(act, movie, label){
@@ -4738,6 +5051,8 @@
   function showResult(movie, alternatives, label, noteHtml){
     currentResultId = movie.id;
     currentResultKey = quizCriteriaText();
+    var offers = quizOffers(movie);
+    if (!offers.length) offers = offersOnMyPlatforms(movie);
     result.innerHTML =
       '<div class="result-grid">' +
         posterHtml(movie, "result-poster-wrap") +
@@ -4745,14 +5060,16 @@
           '<p class="result-kicker">' + esc(label) + " · " + matchPct(movie) + "% pour toi</p>" +
           "<h3>" + esc(movie.title) + ' <span class="year">' + movie.year + "</span></h3>" +
           '<div class="meta">' + metaHtml(movie) + "</div>" +
-          '<div class="offers">' + offersHtml(matchingOffers(movie)) + "</div>" +
+          '<div class="offers">' + offersHtml(offers) + "</div>" +
           '<div class="why"><h4>Pourquoi celui-là ?</h4><p>' + esc(movie.why) + "</p></div>" +
           (noteHtml || "") +
+          '<p style="color:var(--faint);margin-top:12px;font-size:.92rem">Tes critères : ' + esc(quizCriteriaText()) + '.</p>' +
           '<div class="result-actions">' +
             '<button class="btn btn-green btn-small" type="button" data-act="details" data-id="' + movie.id + '">▶ Voir la fiche</button>' +
             toggleBtn("save", movie, saved.has(movie.id) ? "✓ Dans ta watchlist" : "+ Watchlist") +
             favActionBtn(movie, true) +
             '<button class="btn btn-ghost btn-small" type="button" id="another-btn">Un autre choix</button>' +
+            '<button class="btn btn-ghost btn-small" type="button" id="redo-quiz-btn">Refaire le quiz</button>' +
           "</div>" +
         "</div></div>" +
       (alternatives.length ?
@@ -4762,6 +5079,10 @@
         }).join("") + "</div></div>" : "");
     result.classList.add("show");
     $("another-btn").addEventListener("click", function(){ recommend(movie.id); });
+    $("redo-quiz-btn").addEventListener("click", function(){
+      goQuizStep(0);
+      $("quiz-panel").scrollIntoView({ behavior:"smooth", block:"start" });
+    });
     result.querySelectorAll("[data-alt]").forEach(function(button){
       button.addEventListener("click", function(){
         var chosen = byId[button.getAttribute("data-alt")];
@@ -4769,7 +5090,8 @@
         if (!altBase.length) altBase = closestFilms(true, 12).map(function(entry){ return entry.movie; });
         var others = altBase.filter(function(m){ return m.id !== chosen.id; })
           .sort(function(a,b){ return scoreMovie(b) - scoreMovie(a); }).slice(0,2);
-        showResult(chosen, others, "Autre suggestion pour toi");
+        var missed = quizChecks(chosen).filter(function(c){ return !c.ok; }).map(function(c){ return c.label; });
+        showResult(chosen, others, "Autre suggestion pour toi", missed.length ? relaxedNoteHtml(missed) : "");
       });
     });
   }
@@ -4777,7 +5099,7 @@
     currentResultId = null;
     currentResultKey = quizCriteriaText();
     result.innerHTML = '<p style="font-weight:700;color:var(--ink)">Coche au moins une plateforme, champion.</p>' +
-      '<p style="color:var(--muted);margin-top:8px">Sans plateforme, impossible de savoir où tu peux regarder le film. Coche « J’ai Netflix », « J’ai Prime Video » ou une autre ci-dessus, puis relance la suggestion : avec plus de 1 500 films au catalogue, il y aura forcément un film pour tes critères.</p>' +
+      '<p style="color:var(--muted);margin-top:8px">Sans plateforme, impossible de savoir où tu peux regarder le film. Va à la question 9, coche « J’ai Netflix », « J’ai Prime Video » ou une autre — ou « J’ai tout » — puis relance la suggestion.</p>' +
       '<p style="color:var(--faint);margin-top:10px;font-size:.92rem">Critères demandés : ' + esc(quizCriteriaText()) + '.</p>';
     result.classList.add("show");
   }
@@ -4785,10 +5107,12 @@
     return '<div class="relaxed-note"><strong>Le plus proche de tes critères.</strong> ' +
       "Aucun film du catalogue ne coche tout à la fois sur tes plateformes, donc on a relâché : " +
       esc(missed.join(", ")) + ". Tout le reste est respecté, plateformes comprises. " +
-      "Change un seul de ces critères et tu retombes sur des films exacts.</div>";
+      "Mets un seul de ces critères en « je m’en fous » et tu retombes sur des films exacts.</div>";
   }
-  /* Si un filtre change, une suggestion affichée qui ne respecte plus tout disparaît. */
+  /* Si une réponse ou un filtre change, une suggestion affichée qui ne
+     respecte plus tout disparaît (sauf si c’était déjà un « plus proche »). */
   function validateResult(){
+    renderQuizChrome();
     if (!result.classList.contains("show")) return;
     if (currentResultKey === quizCriteriaText()) return;
     var valid = quizPool();
@@ -4802,6 +5126,7 @@
     result.innerHTML = "";
   }
   function recommend(excludeId){
+    renderQuizChrome();
     var available = quizPool();
     if (!available.length){
       var closest = closestFilms(true, 12);
@@ -4822,7 +5147,10 @@
       .sort(function(a,b){ return scoreMovie(b) - scoreMovie(a); }).slice(0,2);
     showResult(ranked[0], alternatives, "Notre suggestion pour toi");
   }
-  $("recommend-btn").addEventListener("click", recommend);
+  $("recommend-btn").addEventListener("click", function(){
+    recommend();
+    result.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  });
   $("surprise-btn").addEventListener("click", function(){
     var available = quizPool();
     if (!available.length){
