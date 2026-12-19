@@ -514,10 +514,15 @@
   #toast{
     position:fixed;left:50%;z-index:60;max-width:92vw;text-align:center;
     bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    transform:translate(-50%,110px);background:#f5f5f7;color:#000;border-radius:999px;
-    padding:13px 20px;font-weight:700;box-shadow:0 20px 50px rgba(0,0,0,.5);transition:transform .3s ease;
+    transform:translate(-50%,16px);background:#f5f5f7;color:#000;border-radius:999px;
+    padding:13px 20px;font-weight:700;box-shadow:0 20px 50px rgba(0,0,0,.5);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .3s ease,opacity .3s ease,visibility 0s linear .3s;
   }
-  #toast.show{transform:translate(-50%,0)}
+  #toast.show{
+    transform:translate(-50%,0);opacity:1;visibility:visible;
+    transition:transform .3s ease,opacity .3s ease,visibility 0s;
+  }
 
 
   /* ---------- Affiches typographiques (grand catalogue) ---------- */
@@ -1145,7 +1150,7 @@
   </div>
 </dialog>
 
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js" integrity="sha256-c50zjtvXOjOQ31+X38FCl555Ug7CDFllOhWT+59uM/U=" crossorigin="anonymous"></script>
 <script>
@@ -3083,13 +3088,34 @@
   }
 
   /* ---------- Toast ---------- */
+  /* Chaque notification se ferme toute seule au bout de 2 secondes, puis
+     l'élément est complètement retiré (hidden + texte effacé) pour ne
+     laisser aucun bloc blanc fantôme en bas de l'écran. Un nouveau toast
+     remplace proprement l'ancien et relance le compte à rebours. */
   var toastTimer = null;
+  var toastClearTimer = null;
+  var toastGeneration = 0;
+  function hideToast(generation){
+    var el = $("toast");
+    el.classList.remove("show");
+    clearTimeout(toastClearTimer);
+    toastClearTimer = setTimeout(function(){
+      if (generation !== toastGeneration) return;
+      el.hidden = true;
+      el.textContent = "";
+    }, 320);
+  }
   function toast(message){
     var el = $("toast");
-    el.textContent = message;
-    el.classList.add("show");
+    toastGeneration++;
+    var generation = toastGeneration;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3400);
+    clearTimeout(toastClearTimer);
+    el.textContent = message;
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add("show");
+    toastTimer = setTimeout(function(){ hideToast(generation); }, 2000);
   }
 
   /* ---------- Compte Supabase & sauvegarde ---------- */
@@ -4674,7 +4700,7 @@
           return "- " + m.title + " (" + m.year + ", " + m.duration + ") — " + where;
         }).join("\n")
       : "Ma watchlist de films est encore vide.";
-    function done(){ copied.classList.add("show"); setTimeout(function(){ copied.classList.remove("show"); }, 3000); }
+    function done(){ copied.classList.add("show"); setTimeout(function(){ copied.classList.remove("show"); }, 2000); }
     function fallback(){
       var ta = document.createElement("textarea");
       ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
