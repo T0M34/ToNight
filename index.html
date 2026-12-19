@@ -155,7 +155,7 @@
     padding:clamp(30px,6vw,64px);isolation:isolate;
   }
   .hero-bg{position:absolute;inset:0;z-index:-2}
-  .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
+  .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 22%;color:transparent}
   .hero::after{
     content:"";position:absolute;inset:0;z-index:-1;
     background:linear-gradient(92deg,rgba(0,0,0,.94) 30%,rgba(0,0,0,.66) 62%,rgba(0,0,0,.2)),
@@ -218,21 +218,18 @@
   .step p{color:var(--muted);font-size:.93rem;line-height:1.55}
 
   /* ---------- Affiches ---------- */
-  .poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px 14px}
-  .poster-grid.compact{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
-  .film{min-width:0}
-  .film-poster{position:relative;border-radius:14px;overflow:hidden;border:1px solid transparent;background:var(--panel-2)}
-  .film-poster .open{display:block;width:100%;padding:0;border:0;background:none;min-height:0}
-  .film-poster img{width:100%;aspect-ratio:2/3;object-fit:cover;transition:transform .25s ease}
-  .film:hover .film-poster{outline:3px solid #f5f5f7;outline-offset:-1px}
+  .poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:22px 14px;align-items:start;width:100%}
+  .poster-grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(128px,100%),1fr))}
+  .film{min-width:0;width:100%}
+  .film-poster{position:relative;width:100%;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--panel-2)}
+  .film-poster .open{display:block;width:100%;height:100%;padding:0;border:0;background:none;min-height:0}
+  .film-poster .poster-wrap{height:100%}
+  .film-poster img{width:100%;height:100%;aspect-ratio:2/3;object-fit:cover;color:transparent;transition:transform .25s ease}
+  .film:hover .film-poster{box-shadow:0 10px 28px rgba(0,0,0,.45)}
   .film:hover .film-poster img{transform:scale(1.04)}
   .film .duration{
     position:absolute;right:7px;bottom:7px;background:rgba(0,0,0,.72);color:#fff;
     border-radius:999px;padding:2px 7px;font-size:.76rem;font-weight:700;pointer-events:none;
-  }
-  .film .inclus-badge{
-    position:absolute;left:7px;top:7px;background:#30d158;color:#000;
-    border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700;pointer-events:none;
   }
   .film-actions{
     position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;
@@ -327,7 +324,7 @@
   .profile-stats div{text-align:center}
   .profile-stats b{font-size:1.55rem;display:block;line-height:1.1;color:#fff}
   .profile-stats span{color:var(--muted);font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
-  .fav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .fav-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 </style>
 <style>
   /* ---------- Quiz / suggestions ---------- */
@@ -435,7 +432,7 @@
   dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(8px)}
   .dialog-scroll{max-height:calc(100dvh - 28px);overflow:auto}
   .dialog-backdrop{position:relative;height:230px}
-  .dialog-backdrop img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+  .dialog-backdrop img{width:100%;height:100%;object-fit:cover;object-position:center 20%;color:transparent}
   .dialog-backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg-2) 4%,transparent 65%)}
   .dialog-close{
     position:absolute;top:14px;right:14px;z-index:3;width:42px;min-height:42px;border:1px solid rgba(255,255,255,.3);
@@ -527,9 +524,9 @@
 
   /* ---------- Affiches typographiques (grand catalogue) ---------- */
   .poster-wrap{container-type:inline-size;width:100%}
-  .poster-wrap img{width:100%;aspect-ratio:2/3;object-fit:cover}
+  .poster-wrap img{width:100%;height:100%;aspect-ratio:2/3;object-fit:cover;color:transparent}
   .typo-poster{
-    width:100%;aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;
+    width:100%;height:100%;aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;
     padding:12px;color:#fff;position:relative;overflow:hidden;text-align:left;
     transition:transform .25s ease;
   }
@@ -597,7 +594,7 @@
     .result-poster{max-width:190px}
     .poster-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
     .poster-grid.compact{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .fav-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+    .fav-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     .film-cap h3{font-size:.86rem}
     .icon-btn{width:38px;min-height:38px}
     .dialog-grid{grid-template-columns:1fr;margin-top:-90px}
@@ -3036,6 +3033,78 @@
     return Math.min(pct, 98);
   }
 
+  /* ---------- Ordre par défaut diversifié ----------
+     Le catalogue est rangé par sections (animation d'abord) et le score
+     favorise humour/aventure : sans mélange, la première page ne montre
+     que de l'animation familiale. On choisit donc les premiers films un
+     par un en équilibrant genres et époques (noir et blanc d'avant 1960,
+     années 60-80, 90, 2000, 2010, 2020+) autour de proportions cibles,
+     tout en gardant le score "pour toi" comme base. L'animation reste
+     présente mais plafonnée (~15 %, sauf si c'est un genre aimé/choisi),
+     et deux films du même genre ne se suivent pas. Au-delà des premiers
+     films mélangés, le reste suit le score décroissant. */
+  var ERA_TARGETS = { bw:.07, ancien:.08, annees80:.10, annees90:.15, annees2000:.18, annees2010:.22, annees2020:.20 };
+  var GENRE_TARGETS = { humour:.12, action:.11, drame:.11, animation:.10, thriller:.09, sf:.08,
+    aventure:.08, mystere:.07, horreur:.06, romance:.06, fantastique:.06, famille:.04,
+    western:.02, guerre:.02, reflexion:.02 };
+  function eraOf(year){
+    if (year < 1960) return "bw";
+    if (year < 1980) return "ancien";
+    if (year < 1990) return "annees80";
+    if (year < 2000) return "annees90";
+    if (year < 2010) return "annees2000";
+    if (year < 2020) return "annees2010";
+    return "annees2020";
+  }
+  function diversifiedOrder(list, limit){
+    var entries = list.map(function(movie){
+      var hash = 0;
+      for (var i = 0; i < movie.id.length; i++) hash = (hash * 31 + movie.id.charCodeAt(i)) % 997;
+      return {
+        movie: movie,
+        base: matchPct(movie) + hash / 997 * 2,
+        genre: movie.tags[0] || "",
+        era: eraOf(movie.year),
+        anim: movie.tags.indexOf("animation") !== -1,
+        kid: movie.tags.indexOf("animation") !== -1 || movie.public === "toutpublic"
+      };
+    });
+    var animWanted = state.liked.has("animation") || state.genre === "animation";
+    var familleWanted = state.liked.has("famille") || state.genre === "famille";
+    var selected = [], genreCounts = {}, eraCounts = {};
+    var animCount = 0, kidCount = 0, prevGenre = "", prev2Genre = "", prevEra = "";
+    var total = Math.min(limit || 240, entries.length);
+    while (selected.length < total){
+      var n = selected.length, bestIndex = 0, bestScore = -Infinity;
+      for (var i = 0; i < entries.length; i++){
+        var entry = entries[i], score = entry.base;
+        var genreDiff = (GENRE_TARGETS[entry.genre] || .03) * (n + 1) - (genreCounts[entry.genre] || 0);
+        score += genreDiff > 0 ? Math.min(8, genreDiff * 2.4) : Math.max(-14, genreDiff * 4);
+        var eraDiff = ERA_TARGETS[entry.era] * (n + 1) - (eraCounts[entry.era] || 0);
+        score += eraDiff > 0 ? Math.min(7, eraDiff * 2.2) : Math.max(-14, eraDiff * 4);
+        if (entry.anim && !animWanted){
+          score -= 3;
+          if (animCount >= Math.max(2, n * .15)) score -= 8;
+        }
+        if (entry.genre === "famille" && !familleWanted) score -= 2;
+        if (entry.kid && !animWanted && kidCount >= Math.max(4, n * .30)) score -= 5;
+        if (entry.genre === prevGenre) score -= 6;
+        if (entry.genre === prev2Genre) score -= 3;
+        if (entry.era === prevEra) score -= 2;
+        if (score > bestScore){ bestScore = score; bestIndex = i; }
+      }
+      var picked = entries.splice(bestIndex, 1)[0];
+      selected.push(picked.movie);
+      genreCounts[picked.genre] = (genreCounts[picked.genre] || 0) + 1;
+      eraCounts[picked.era] = (eraCounts[picked.era] || 0) + 1;
+      if (picked.anim) animCount++;
+      if (picked.kid) kidCount++;
+      prev2Genre = prevGenre; prevGenre = picked.genre; prevEra = picked.era;
+    }
+    entries.sort(function(a, b){ return b.base - a.base; });
+    return selected.concat(entries.map(function(entry){ return entry.movie; }));
+  }
+
 
   /* ---------- Films les plus proches (jamais d'écran vide) ---------- */
   function criteriaChecks(movie, includeQuiz){
@@ -3846,30 +3915,53 @@
     for (var i = 0; i < movie.title.length; i++) hash = (hash * 31 + movie.title.charCodeAt(i)) % 997;
     return 125 + (hash % 75);
   }
+  function typoPosterHtml(movie, mini){
+    var colors = posterColors(movie);
+    return '<div class="typo-poster" aria-hidden="true" style="background:linear-gradient(' +
+      posterAngle(movie) + "deg," + colors[0] + "," + colors[1] + ')">' +
+      (mini
+        ? '<span class="tp-initial">' + esc(movie.title.replace(/^(Le|La|Les|L’|Un|Une|The) /, "").charAt(0)) + "</span>"
+        : '<span class="tp-genre">' + esc(movie.genres[0] || "") + '</span>' +
+          '<span class="tp-title">' + esc(movie.title) + '</span>' +
+          '<span class="tp-year">' + movie.year + " · " + esc(movie.duration) + "</span>") +
+      "</div>";
+  }
   /* Affiche réelle quand on l'a, sinon affiche typographique aux couleurs du genre. */
   function posterHtml(movie, wrapCls, mini){
-    var inner;
-    if (movie.poster){
-      inner = '<img src="' + movie.poster + '" alt="Affiche du film ' + esc(movie.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
-    } else {
-      var colors = posterColors(movie);
-      inner = '<div class="typo-poster" aria-hidden="true" style="background:linear-gradient(' +
-        posterAngle(movie) + "deg," + colors[0] + "," + colors[1] + ')">' +
-        (mini
-          ? '<span class="tp-initial">' + esc(movie.title.replace(/^(Le|La|Les|L’|Un|Une|The) /, "").charAt(0)) + "</span>"
-          : '<span class="tp-genre">' + esc(movie.genres[0] || "") + '</span>' +
-            '<span class="tp-title">' + esc(movie.title) + '</span>' +
-            '<span class="tp-year">' + movie.year + " · " + esc(movie.duration) + "</span>") +
-        "</div>";
-    }
+    var inner = movie.poster
+      ? '<img src="' + movie.poster + '" alt="Affiche du film ' + esc(movie.title) +
+        '" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-poster-id="' + movie.id + '"' +
+        (mini ? ' data-poster-mini="1"' : "") + ">"
+      : typoPosterHtml(movie, mini);
     return '<div class="poster-wrap ' + (wrapCls || "") + '">' + inner + "</div>";
   }
   function backdropHtml(movie){
-    if (movie.poster) return '<img src="' + movie.poster + '" alt="">';
+    if (movie.poster) return '<img src="' + movie.poster + '" alt="" data-backdrop-id="' + movie.id + '">';
     var colors = posterColors(movie);
     return '<div class="typo-backdrop" aria-hidden="true" style="background:linear-gradient(' +
       posterAngle(movie) + "deg," + colors[0] + "," + colors[1] + ')"><span>' + esc(movie.title) + "</span></div>";
   }
+  /* Une affiche qui ne charge pas est remplacée par l'affiche typographique :
+     jamais de rectangle vide ni de texte alternatif coincé en haut à gauche. */
+  document.addEventListener("error", function(event){
+    var img = event.target;
+    if (!img || img.tagName !== "IMG") return;
+    if (img.closest && img.closest(".hero-bg")){ img.remove(); return; }
+    var backdropId = img.getAttribute("data-backdrop-id");
+    if (backdropId && byId[backdropId]){
+      byId[backdropId].poster = null;
+      img.outerHTML = backdropHtml(byId[backdropId]);
+      return;
+    }
+    var posterId = img.getAttribute("data-poster-id");
+    if (posterId && byId[posterId]){
+      var movie = byId[posterId];
+      movie.poster = null;
+      var wrap = img.closest ? img.closest(".poster-wrap") : null;
+      if (wrap) wrap.innerHTML = typoPosterHtml(movie, img.getAttribute("data-poster-mini") === "1");
+      else img.outerHTML = typoPosterHtml(movie, false);
+    }
+  }, true);
   function filmCard(movie, opts){
     opts = opts || {};
     var offers = matchingOffers(movie);
@@ -3881,7 +3973,6 @@
         '<button class="open" type="button" data-act="details" data-id="' + movie.id + '" aria-label="Voir la fiche de ' + esc(movie.title) + '">' +
           posterHtml(movie) +
         "</button>" +
-        (inclus ? '<span class="inclus-badge">Inclus</span>' : "") +
         '<span class="duration">' + esc(movie.duration) + "</span>" +
         '<div class="film-actions">' + iconBtn("watch", movie) + iconBtn("save", movie) + "</div>" +
       "</div>" +
@@ -4088,8 +4179,8 @@
   function renderPopular(){
     var base = pool(false);
     if (base.length < 7) base = relaxedPool();
-    var list = base.filter(function(m){ return !dayMovie || m.id !== dayMovie.id; })
-      .sort(function(a,b){ return matchPct(b) - matchPct(a); }).slice(0, 6);
+    var list = diversifiedOrder(
+      base.filter(function(m){ return !dayMovie || m.id !== dayMovie.id; }), 6).slice(0, 6);
     $("popular-grid").innerHTML = list.length
       ? list.map(function(m){ return filmCard(m, { match:true }); }).join("")
       : '<p class="list-empty">Aucun film avec tes règles actuelles. Élargis tes plateformes dans ton profil.</p>';
@@ -4240,7 +4331,7 @@
     else if (state.sort === "court") visible.sort(function(a,b){ return a.minutes - b.minutes; });
     else if (state.sort === "long") visible.sort(function(a,b){ return b.minutes - a.minutes; });
     else if (state.sort === "titre") visible.sort(function(a,b){ return a.title.localeCompare(b.title, "fr"); });
-    else visible.sort(function(a,b){ return matchPct(b) - matchPct(a); });
+    else visible = diversifiedOrder(visible, 240);
     var platformNames = PLATFORMS.filter(function(p){ return state.platforms.has(p.id); }).map(function(p){ return p.label; }).join(", ");
     var notice = $("catalog-notice");
     if (visible.length){
