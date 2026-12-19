@@ -83,7 +83,7 @@
     background:rgba(0,0,0,.72);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
     border-bottom:1px solid var(--line);
   }
-  .topbar-inner{display:flex;align-items:center;gap:22px;padding-top:11px;padding-bottom:11px}
+  .topbar-inner{display:flex;align-items:center;gap:10px 14px;padding-top:11px;padding-bottom:11px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:10px;text-decoration:none;line-height:1;white-space:nowrap}
   .logo-mark{
     width:36px;height:36px;border-radius:10px;background:#f5f5f7;color:#000;
@@ -95,7 +95,7 @@
   .main-nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
   .main-nav a{
     color:var(--muted);text-decoration:none;font-weight:500;font-size:.95rem;
-    padding:8px 13px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
+    padding:8px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
   }
   .main-nav a:hover{color:#fff}
   .main-nav a[aria-current="page"]{color:#fff;background:var(--panel-2)}
@@ -103,11 +103,33 @@
   .top-search{position:relative}
   .top-search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .top-search input{
-    width:170px;min-height:40px;border:1px solid transparent;border-radius:999px;
+    width:145px;min-height:40px;border:1px solid transparent;border-radius:999px;
     background:var(--panel);color:var(--ink);padding:8px 16px;font-size:.92rem;
   }
   .top-search input::placeholder{color:var(--faint)}
-  .suggest-btn{white-space:nowrap;padding:10px 18px;border-radius:999px;font-weight:600}
+  .suggest-btn{white-space:nowrap;padding:10px 15px;border-radius:999px;font-weight:600}
+  .account-btn{
+    max-width:min(240px,62vw);padding:8px 13px 8px 8px;border-radius:999px;
+    background:var(--panel-2);color:var(--ink);border:1px solid transparent;
+    display:inline-flex;align-items:center;gap:9px;font-weight:700;line-height:1.15;text-align:left;
+  }
+  .account-btn:hover{background:#3a3a3c}
+  .account-initial{
+    width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:#f5f5f7;color:#000;font-weight:800;
+  }
+  .account-name{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+  .account-panel{margin:22px 0 6px}
+  .account-panel-inner{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .account-panel-copy{flex:1;min-width:min(280px,100%)}
+  .account-panel-copy h2,.account-panel-copy h3{overflow-wrap:anywhere;word-break:break-word}
+  .account-panel-copy p{color:var(--muted);margin-top:6px;line-height:1.55}
+  .account-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .sync-status{font-weight:700;color:var(--green) !important}
+  .sync-status.error{color:#ff9f9a !important}
+  .account-strip{margin-top:18px}
+  .profile-head h1{overflow-wrap:anywhere;word-break:break-word}
+  .avatar{font-weight:800}
 
   /* ---------- Pages ---------- */
   .page{padding:30px 0 10px;animation:pagein .25s ease}
@@ -236,6 +258,19 @@
   .film-cap .sub .inclus{color:#30d158;font-weight:700}
   .film-cap .my-stars{color:#ffd60a;font-size:.86rem;letter-spacing:1px;margin-top:2px}
   .film-cap .match{color:var(--blue);font-weight:700}
+  .fav-btn{
+    margin-top:8px;display:inline-flex;align-items:center;gap:6px;
+    padding:7px 13px;min-height:38px;border-radius:999px;
+    border:1px solid var(--line);background:var(--panel);color:var(--body);
+    font-weight:700;font-size:.85rem;line-height:1;
+    transition:background .15s ease,border-color .15s ease,color .15s ease,transform .12s ease;
+  }
+  .fav-btn svg{width:16px;height:16px;flex:none}
+  .fav-btn:hover{border-color:var(--faint);color:var(--ink)}
+  .fav-btn:active{transform:scale(.96)}
+  .fav-btn[aria-pressed="true"]{background:#ff375f;border-color:#ff375f;color:#fff}
+  .btn.fav-action-btn svg{width:17px;height:17px;flex:none}
+  .btn.fav-action-btn[aria-pressed="true"]{background:#ff375f;border-color:#ff375f;color:#fff}
   .empty{
     display:none;text-align:center;background:var(--panel);
     border:1.5px dashed #48484a;border-radius:var(--radius);
@@ -437,6 +472,34 @@
   .review-box textarea::placeholder{color:var(--faint)}
   .review-saved{color:var(--body);font-style:italic;line-height:1.6;background:var(--panel);border:1px solid transparent;border-radius:14px;padding:13px 15px;margin-bottom:11px}
 
+  .account-dialog{width:min(560px,calc(100vw - 28px))}
+  .account-dialog-inner{padding:clamp(24px,5vw,38px);position:relative;max-height:calc(100dvh - 28px);overflow:auto}
+  .account-dialog h2{font-size:clamp(1.8rem,6vw,2.5rem);overflow-wrap:anywhere;word-break:break-word;padding-right:48px}
+  .account-dialog .intro{color:var(--muted);line-height:1.6;margin-top:9px}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);border-radius:999px;padding:4px;margin:24px 0 20px}
+  .auth-tabs button{border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700;padding:10px 12px}
+  .auth-tabs button[aria-pressed="true"]{background:#f5f5f7;color:#000}
+  .auth-form{display:grid;gap:15px}
+  .auth-field{display:grid;gap:7px}
+  .auth-field label{font-weight:700;color:var(--ink)}
+  .auth-field input{
+    width:100%;min-height:50px;border:1px solid transparent;border-radius:13px;
+    background:var(--panel-2);color:var(--ink);padding:11px 14px;
+  }
+  .auth-field input::placeholder{color:var(--faint)}
+  .auth-field small{color:var(--muted);line-height:1.45}
+  .auth-submit{width:100%;margin-top:3px}
+  .auth-message{display:none;border-radius:13px;padding:12px 14px;line-height:1.5;font-weight:600}
+  .auth-message.show{display:block}
+  .auth-message.error{background:rgba(255,69,58,.15);color:#ffb3ae}
+  .auth-message.success{background:rgba(48,209,88,.14);color:#7ee2a0}
+  .account-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
+  .account-summary div{background:var(--panel);border-radius:14px;padding:14px;text-align:center}
+  .account-summary b{display:block;color:#fff;font-size:1.35rem;line-height:1.1}
+  .account-summary span{color:var(--muted);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .account-dialog-actions{display:grid;gap:10px;margin-top:20px}
+  .account-dialog-actions .btn{width:100%}
+
   .rate-dialog{width:min(520px,calc(100vw - 28px));text-align:center}
   .rate-dialog .inner{padding:32px 26px 26px;position:relative}
   .rate-dialog .kicker{color:var(--muted);font-weight:600;font-size:.9rem}
@@ -502,7 +565,9 @@
   a.offer.external{text-decoration:none;color:var(--ink);font-weight:700}
   a.offer.external:hover{border-color:var(--green)}
   .suggest-chips{display:inline-flex;flex-wrap:wrap;gap:8px;margin-left:6px;vertical-align:middle}
-  @media (max-width:1080px){ .top-search{display:none} }
+  @media (max-width:1240px){ .top-search{display:none} }
+  @media (min-width:861px) and (max-width:1180px){ #top-suggest{display:none} }
+  @media (max-width:640px){ #top-suggest{display:none} }
   @media (max-width:960px){
     .day-card{grid-template-columns:200px 1fr}
     .quiz-grid{grid-template-columns:1fr}
@@ -516,7 +581,8 @@
     body{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
     #toast{bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
     footer{padding-bottom:30px}
-    .suggest-btn{margin-left:auto}
+    .account-btn{margin-left:auto}
+    .suggest-btn{margin-left:0}
   }
   @media (max-width:640px){
     .page{padding-top:22px}
@@ -544,8 +610,12 @@
     .brand b{font-size:1.02rem}
     .brand small{display:none}
     .logo-mark{width:32px;height:32px;border-radius:9px}
-    .topbar-inner{gap:12px}
+    .topbar-inner{gap:9px}
+    .account-btn{padding:7px 12px 7px 8px;font-size:.92rem}
+    .account-initial{width:27px;height:27px}
     .suggest-btn{padding:9px 13px;font-size:.9rem}
+    .account-summary{grid-template-columns:1fr 1fr 1fr;gap:7px}
+    .account-summary div{padding:11px 6px}
     .hero{padding:26px 20px}
   }
   @media (prefers-reduced-motion: reduce){
@@ -575,6 +645,10 @@
       <label for="top-search-input">Rechercher un film</label>
       <input id="top-search-input" type="search" placeholder="Rechercher…">
     </div>
+    <button class="account-btn" id="account-btn" type="button" aria-label="Ouvrir mon compte">
+      <span class="account-initial" aria-hidden="true">?</span>
+      <span class="account-name">Compte</span>
+    </button>
     <a class="btn btn-green suggest-btn" href="#choisir" id="top-suggest">+ Suggère-moi un film</a>
   </div>
 </header>
@@ -724,7 +798,7 @@
           <button class="chip-btn" type="button" data-status="pasvus" aria-pressed="false">Pas encore vus</button>
           <button class="chip-btn" type="button" data-status="vus" aria-pressed="false">Déjà vus</button>
           <button class="chip-btn" type="button" data-status="watchlist" aria-pressed="false">Ma watchlist</button>
-          <button class="chip-btn" type="button" data-status="aimes" aria-pressed="false">Mes coups de cœur</button>
+          <button class="chip-btn" type="button" data-status="aimes" aria-pressed="false">Mes favoris</button>
         </div>
       </div>
       <div class="filters-foot">
@@ -830,8 +904,10 @@
   <section class="page" id="page-liste" aria-labelledby="liste-title" hidden>
     <div class="page-head">
       <h1 id="liste-title">Watchlist <em>&amp; journal</em></h1>
-      <p>Les films que tu gardes pour plus tard, ton journal de films vus et notés, et tes coups de cœur.</p>
+      <p>Les films que tu gardes pour plus tard, ton journal de films vus et notés, et tes favoris.</p>
     </div>
+
+    <div class="panel account-strip" data-account-panel="watchlist" aria-live="polite"></div>
 
     <div class="section-head" style="margin-top:6px">
       <h2>À regarder plus tard</h2>
@@ -862,10 +938,10 @@
           </div>
         </div>
         <div class="panel" style="margin-top:16px">
-          <h2>Mes coups de cœur</h2>
-          <p class="intro">Les films où t’as mis un cœur.</p>
+          <h2>Mes favoris</h2>
+          <p class="intro">Les films que tu as mis en favori avec le bouton Favori.</p>
           <div class="poster-grid compact" id="liked-grid" style="margin-top:16px"></div>
-          <p class="list-empty" id="liked-empty">Aucun cœur pour l’instant. Tu sais ce qu’il te reste à faire.</p>
+          <p class="list-empty" id="liked-empty">Aucun favori pour l’instant. Touche le bouton Favori sur une affiche ou dans la fiche d’un film pour l’ajouter ici.</p>
         </div>
       </div>
     </div>
@@ -874,22 +950,24 @@
   <!-- ================= PROFIL / TES GOÛTS ================= -->
   <section class="page" id="page-gouts" aria-labelledby="gouts-title" hidden>
     <div class="profile-head">
-      <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3.5 9 1.8-4.2A2 2 0 0 1 7.9 3.6L20 6.4a2 2 0 0 1 1.4 2.6H3.5Z"/><path d="m8 5.4 2.6 3.6M13 6.3l2.6 3.7M18 7.2l2.4 2.8"/></svg></div>
+      <div class="avatar" id="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3.5 9 1.8-4.2A2 2 0 0 1 7.9 3.6L20 6.4a2 2 0 0 1 1.4 2.6H3.5Z"/><path d="m8 5.4 2.6 3.6M13 6.3l2.6 3.7M18 7.2l2.4 2.8"/></svg></div>
       <div>
         <h1 id="gouts-title">Ton profil</h1>
-        <p class="handle">Tes goûts, tes règles — les suggestions suivent ça partout sur le site.</p>
+        <p class="handle" id="profile-handle">Tes goûts, tes règles — les suggestions suivent ça partout sur le site.</p>
       </div>
       <div class="profile-stats">
         <div><b id="profile-seen">0</b><span>Films vus</span></div>
         <div><b id="profile-watchlist">0</b><span>Watchlist</span></div>
-        <div><b id="profile-likes">0</b><span>Coups de cœur</span></div>
+        <div><b id="profile-likes">0</b><span>Favoris</span></div>
         <div><b id="profile-avg">—</b><span>Note moyenne</span></div>
       </div>
     </div>
 
+    <div class="panel account-panel" data-account-panel="profile" aria-live="polite"></div>
+
     <div class="section-head">
       <h2>Tes 4 favoris</h2>
-      <p id="fav-hint">Tes mieux notés et tes coups de cœur montent ici</p>
+      <p id="fav-hint">Aucun favori tant que tu n’en choisis pas</p>
     </div>
     <div class="fav-grid" id="fav-grid"></div>
 
@@ -994,8 +1072,82 @@
   </div>
 </dialog>
 
+<dialog class="account-dialog" id="account-dialog" aria-labelledby="account-dialog-title">
+  <div class="account-dialog-inner">
+    <button class="dialog-close" id="account-close" type="button" aria-label="Fermer le compte">×</button>
+
+    <div id="account-auth-view">
+      <h2 id="account-dialog-title">Ton compte ToNight</h2>
+      <p class="intro">Crée un compte pour sauvegarder ta watchlist, tes films vus, tes notes et tes favoris, puis les retrouver à chaque connexion. Pas de code de vérification à aller chercher.</p>
+
+      <div class="auth-tabs" role="group" aria-label="Choisir inscription ou connexion">
+        <button type="button" data-auth-mode="signup" aria-pressed="true">Créer un compte</button>
+        <button type="button" data-auth-mode="login" aria-pressed="false">Se connecter</button>
+      </div>
+
+      <p class="auth-message" id="auth-message" role="alert" aria-live="polite"></p>
+
+      <form class="auth-form" id="signup-form" novalidate>
+        <div class="auth-field">
+          <label for="signup-pseudo">Pseudo</label>
+          <input id="signup-pseudo" name="pseudo" type="text" autocomplete="nickname" maxlength="40" required placeholder="Ton pseudo sur ToNight">
+          <small>C’est le nom affiché sur ton profil. Ton email reste privé.</small>
+        </div>
+        <div class="auth-field">
+          <label for="signup-email">Email</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="toi@exemple.fr">
+        </div>
+        <div class="auth-field">
+          <label for="signup-password">Mot de passe</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="6 caractères minimum">
+        </div>
+        <button class="btn btn-green auth-submit" id="signup-submit" type="submit">Créer mon compte</button>
+      </form>
+
+      <form class="auth-form" id="login-form" novalidate hidden>
+        <div class="auth-field">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="toi@exemple.fr">
+        </div>
+        <div class="auth-field">
+          <label for="login-password">Mot de passe</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Ton mot de passe">
+        </div>
+        <button class="btn btn-green auth-submit" id="login-submit" type="submit">Se connecter</button>
+      </form>
+    </div>
+
+    <div id="account-user-view" hidden>
+      <h2 id="account-user-title">Ton compte</h2>
+      <p class="intro">Compte connecté. Ta watchlist, tes films vus et tes notes sont sauvegardés automatiquement.</p>
+      <p class="sync-status" id="account-sync-status" aria-live="polite"></p>
+      <div class="account-summary" aria-label="Résumé de ton compte">
+        <div><b id="account-watchlist-count">0</b><span>Watchlist</span></div>
+        <div><b id="account-seen-count">0</b><span>Films vus</span></div>
+        <div><b id="account-notes-count">0</b><span>Notes</span></div>
+      </div>
+      <div class="account-dialog-actions">
+        <button class="btn btn-green" type="button" data-account-retry hidden>Réessayer la sauvegarde</button>
+        <a class="btn" href="#liste" data-account-close-link>Voir ma watchlist</a>
+        <a class="btn" href="#gouts" data-account-close-link>Voir mon profil</a>
+        <button class="btn btn-ghost" type="button" data-account-logout>Se déconnecter</button>
+      </div>
+    </div>
+
+    <div id="account-success-view" hidden>
+      <h2 id="account-success-title">Compte créé !</h2>
+      <p class="intro" id="account-success-text" role="status"></p>
+      <div class="account-dialog-actions">
+        <button class="btn btn-green" id="account-success-continue" type="button">Continuer</button>
+        <a class="btn" href="#liste" data-account-close-link>Voir ma watchlist</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js" integrity="sha256-c50zjtvXOjOQ31+X38FCl555Ug7CDFllOhWT+59uM/U=" crossorigin="anonymous"></script>
 <script>
 (function(){
   "use strict";
@@ -2775,7 +2927,7 @@
   };
   var saved = new Set();       /* watchlist */
   var seen = new Map();        /* id -> note 1-5 ou null */
-  var likedFilms = new Set();  /* coups de cœur */
+  var likedFilms = new Set();  /* favoris choisis par l'utilisateur, vide au départ */
   var reviews = new Map();     /* id -> mini-critique */
   var skipped = new Set();
   var dayMovie = null, launched = false;
@@ -2910,7 +3062,7 @@
     if (state.origin !== "toutes")
       add("origin", state.origin === "francais" ? "films français" : "international", movie.origin === state.origin);
     if (state.status !== "tous")
-      add("status", { pasvus:"pas encore vus", vus:"déjà vus", watchlist:"ma watchlist", aimes:"mes coups de cœur" }[state.status], statusMatches(movie));
+      add("status", { pasvus:"pas encore vus", vus:"déjà vus", watchlist:"ma watchlist", aimes:"mes favoris" }[state.status], statusMatches(movie));
     if (includeQuiz){
       add("quiz-mood", "ambiance " + MOOD_LABELS[answers.mood], movie.moods.indexOf(answers.mood) !== -1);
       add("quiz-context", CONTEXT_LABELS[answers.context], movie.contexts.indexOf(answers.context) !== -1);
@@ -2940,25 +3092,677 @@
     toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3400);
   }
 
-  /* ---------- Navigation ---------- */
+  /* ---------- Compte Supabase & sauvegarde ---------- */
+  var SUPABASE_URL = "https://tcwcfiynryapgqopswey.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qUkDQDPpfq9a_Uz6KFdB4w_b9dN1wrz";
+  var supabaseClient = null;
+  var currentUser = null;
+  var currentPseudo = "";
+  var accountReady = false;
+  var accountUnavailable = false;
+  var authListenerRegistered = false;
+  var loadedAccountId = null;
+  var localDataOwnerId = null;
+  var authMode = "signup";
+  var accountBusy = false;
+  /* Pseudo du compte qui vient d'être créé : la pop-up de confirmation
+     s'affiche avec ce pseudo, puis se ferme toute seule au bout de 2 secondes. */
+  var accountSuccessPseudo = "";
+  var accountSuccessTimer = null;
+  var syncPending = 0;
+  var failedSyncIds = new Set();
+  var localDeletedFilmIds = new Set();
+  var localUnfavoritedFilmIds = new Set();
+  var pendingSyncIds = new Set();
+  var accountSyncBlocked = false;
+  var accountSyncBlockedToken = 0;
+  var syncChains = {};
+  var accountLoadPromise = null;
+  var accountLoadUserId = null;
+  var accountLoadToken = 0;
+  var lastAccountLoadError = false;
+  var defaultAvatarHtml = $("profile-avatar").innerHTML;
+
+  function accountDisplayName(){
+    return currentPseudo ||
+      (currentUser && currentUser.user_metadata && currentUser.user_metadata.pseudo) ||
+      "Ton compte";
+  }
+  function syncStatusText(){
+    if (lastAccountLoadError) return "Compte connecté, mais tes films sauvegardés n’ont pas pu être chargés.";
+    if (syncPending > 0) return "Sauvegarde en cours…";
+    if (failedSyncIds.size) return "Dernière sauvegarde impossible. Vérifie ta connexion, puis réessaie.";
+    return "Sauvegarde automatique activée.";
+  }
+  function accountPanelHtml(context){
+    if (!accountReady){
+      return '<div class="account-panel-inner"><div class="account-panel-copy">' +
+        "<h2>Ton compte ToNight</h2><p>On vérifie ta session…</p></div></div>";
+    }
+    if (accountUnavailable){
+      return '<div class="account-panel-inner"><div class="account-panel-copy">' +
+        "<h2>Compte temporairement indisponible</h2>" +
+        "<p>Tu peux continuer à utiliser ToNight ici. Réessaie dans un instant pour créer un compte ou te connecter.</p></div>" +
+        '<div class="account-actions"><button class="btn" type="button" data-account-retry-init>Réessayer</button></div></div>';
+    }
+    if (currentUser){
+      var pseudo = accountDisplayName();
+      return '<div class="account-panel-inner"><div class="account-panel-copy">' +
+        "<h2>" + esc(pseudo) + "</h2>" +
+        "<p>Compte connecté : ta watchlist, tes films vus, tes notes et tes favoris sont sauvegardés.</p>" +
+        '<p class="sync-status' + ((failedSyncIds.size || lastAccountLoadError) ? " error" : "") + '">' + esc(syncStatusText()) + "</p></div>" +
+        '<div class="account-actions">' +
+          ((failedSyncIds.size || lastAccountLoadError) ? '<button class="btn btn-green" type="button" data-account-retry>Réessayer la sauvegarde</button>' : "") +
+          '<button class="btn" type="button" data-open-account="account">Mon compte</button>' +
+          '<button class="btn btn-ghost" type="button" data-account-logout>Se déconnecter</button>' +
+        "</div></div>";
+    }
+    return '<div class="account-panel-inner"><div class="account-panel-copy">' +
+      "<h2>" + (context === "watchlist" ? "Garde ta watchlist partout" : "Crée ton compte ToNight") + "</h2>" +
+      "<p>Sans compte, tes choix restent seulement sur cette page. Avec un compte gratuit, ta watchlist, tes films vus, tes notes et tes favoris sont sauvegardés et retrouvés à chaque connexion.</p></div>" +
+      '<div class="account-actions">' +
+        '<button class="btn btn-green" type="button" data-open-account="signup">Créer un compte</button>' +
+        '<button class="btn" type="button" data-open-account="login">Se connecter</button>' +
+      "</div></div>";
+  }
+  function renderAccountUI(){
+    var accountBtn = $("account-btn");
+    if (currentUser){
+      var pseudo = accountDisplayName();
+      accountBtn.innerHTML = '<span class="account-initial" aria-hidden="true">' +
+        esc(pseudo.trim().charAt(0).toUpperCase() || "?") + '</span><span class="account-name">' + esc(pseudo) + "</span>";
+      accountBtn.setAttribute("aria-label", "Ouvrir le compte de " + pseudo);
+      $("gouts-title").textContent = pseudo;
+      $("profile-handle").textContent = "Compte ToNight connecté · watchlist, films vus, notes et favoris sauvegardés.";
+      $("profile-avatar").textContent = pseudo.trim().charAt(0).toUpperCase() || "?";
+    } else {
+      accountBtn.innerHTML = '<span class="account-initial" aria-hidden="true">?</span><span class="account-name">Compte</span>';
+      accountBtn.setAttribute("aria-label", "Ouvrir mon compte");
+      $("gouts-title").textContent = "Ton profil";
+      $("profile-handle").textContent = "Tes goûts, tes règles — les suggestions suivent ça partout sur le site.";
+      $("profile-avatar").innerHTML = defaultAvatarHtml;
+    }
+    document.querySelectorAll("[data-account-panel]").forEach(function(panel){
+      panel.innerHTML = accountPanelHtml(panel.getAttribute("data-account-panel"));
+    });
+    var showSuccess = !!(accountSuccessPseudo && currentUser);
+    $("account-success-view").hidden = !showSuccess;
+    $("account-auth-view").hidden = showSuccess || !!currentUser;
+    $("account-user-view").hidden = showSuccess || !currentUser;
+    $("account-dialog").setAttribute("aria-labelledby",
+      showSuccess ? "account-success-title" : (currentUser ? "account-user-title" : "account-dialog-title"));
+    if (showSuccess){
+      $("account-success-text").textContent =
+        "Bienvenue sur ToNight, " + accountSuccessPseudo + " ! Ton compte est créé et ta watchlist, tes films vus, tes notes et tes favoris sont sauvegardés automatiquement.";
+    } else if (currentUser){
+      $("account-user-title").textContent = accountDisplayName();
+      $("account-sync-status").textContent = syncStatusText();
+      $("account-sync-status").classList.toggle("error", !!(failedSyncIds.size || lastAccountLoadError));
+      $("account-watchlist-count").textContent = saved.size;
+      $("account-seen-count").textContent = seen.size;
+      $("account-notes-count").textContent = Array.from(seen.values()).filter(function(note){ return !!note; }).length;
+      var retryBtn = document.querySelector("#account-user-view [data-account-retry]");
+      if (retryBtn) retryBtn.hidden = !(failedSyncIds.size || lastAccountLoadError);
+    }
+  }
+  function showAuthMessage(message, type){
+    var el = $("auth-message");
+    el.textContent = message || "";
+    el.className = "auth-message" + (message ? " show " + (type || "error") : "");
+  }
+  function setAuthMode(mode, focusField){
+    authMode = mode === "login" ? "login" : "signup";
+    document.querySelectorAll("[data-auth-mode]").forEach(function(btn){
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-auth-mode") === authMode ? "true" : "false");
+    });
+    $("signup-form").hidden = authMode !== "signup";
+    $("login-form").hidden = authMode !== "login";
+    showAuthMessage("");
+    if (focusField){
+      var field = $(authMode === "signup" ? "signup-pseudo" : "login-email");
+      if (field) field.focus();
+    }
+  }
+  function openAccountDialog(mode){
+    renderAccountUI();
+    if (!currentUser && (mode === "signup" || mode === "login")) setAuthMode(mode, false);
+    if (accountUnavailable) showAuthMessage("Le service de compte est temporairement indisponible. Réessaie dans un instant.", "error");
+    var dialogEl = $("account-dialog");
+    if (typeof dialogEl.showModal === "function"){
+      if (!dialogEl.open) dialogEl.showModal();
+    } else dialogEl.setAttribute("open", "");
+    var focusTarget = currentUser ? $("account-close") : $(authMode === "signup" ? "signup-pseudo" : "login-email");
+    if (focusTarget) focusTarget.focus();
+  }
+  function closeAccountDialog(){
+    clearTimeout(accountSuccessTimer);
+    accountSuccessTimer = null;
+    accountSuccessPseudo = "";
+    var dialogEl = $("account-dialog");
+    if (typeof dialogEl.close === "function" && dialogEl.open) dialogEl.close();
+    else dialogEl.removeAttribute("open");
+  }
+  /* Confirmation « compte créé » : affichée dans la pop-up avec le pseudo,
+     puis la pop-up se ferme toute seule au bout de 2 secondes. */
+  function showAccountSuccess(pseudo){
+    accountSuccessPseudo = pseudo;
+    openAccountDialog("account");
+    var continueBtn = $("account-success-continue");
+    if (continueBtn) continueBtn.focus();
+    clearTimeout(accountSuccessTimer);
+    accountSuccessTimer = setTimeout(closeAccountDialog, 2000);
+  }
+  function authErrorMessage(error, mode){
+    var message = String((error && error.message) || error || "").toLowerCase();
+    if ((message.indexOf("pseudo") !== -1 || message.indexOf("profiles_pseudo") !== -1) &&
+        (message.indexOf("duplicate") !== -1 || message.indexOf("unique") !== -1 || message.indexOf("already") !== -1))
+      return "Ce pseudo est déjà pris. Choisis-en un autre.";
+    if (message.indexOf("already registered") !== -1 || message.indexOf("user already") !== -1 ||
+        message.indexOf("email address is already") !== -1 || message.indexOf("already exists") !== -1)
+      return "Un compte existe déjà avec cet email. Connecte-toi avec ton mot de passe.";
+    if (message.indexOf("invalid login") !== -1 || message.indexOf("invalid credentials") !== -1)
+      return "Email ou mot de passe incorrect. Vérifie les deux et réessaie.";
+    if (message.indexOf("password") !== -1 &&
+        (message.indexOf("at least") !== -1 || message.indexOf("too short") !== -1 || message.indexOf("weak") !== -1))
+      return "Ton mot de passe est trop court. Choisis-en un plus long, au moins 6 caractères.";
+    if (message.indexOf("invalid email") !== -1 || message.indexOf("unable to validate email") !== -1 ||
+        message.indexOf("email address") !== -1 && message.indexOf("invalid") !== -1)
+      return "Cette adresse email n’a pas l’air valide. Vérifie-la et réessaie.";
+    if (message.indexOf("rate limit") !== -1 || message.indexOf("too many") !== -1)
+      return "Trop d’essais d’un coup. Attends un petit moment, puis réessaie.";
+    if (message.indexOf("failed to fetch") !== -1 || message.indexOf("network") !== -1)
+      return "Connexion impossible pour le moment. Vérifie internet et réessaie.";
+    if (message.indexOf("email not confirmed") !== -1)
+      return "Ton compte existe, mais ton email doit encore être confirmé avant la connexion.";
+    if (mode === "signup" && message.indexOf("database error") !== -1)
+      return "Impossible de créer le compte : ce pseudo est peut-être déjà pris. Essaie un autre pseudo.";
+    return mode === "signup"
+      ? "Impossible de créer le compte pour le moment. Vérifie tes infos et réessaie."
+      : "Impossible de te connecter pour le moment. Vérifie tes infos et réessaie.";
+  }
+  /* Un film peut être à la fois vu (ou en watchlist) ET favori : le favori part
+     donc dans la colonne booléenne "favori" de user_films, et un favori seul
+     utilise le statut "favori". Côté Supabase, il faut la colonne favori et
+     autoriser le statut 'favori' dans la contrainte check (voir rapport). */
+  function desiredFilmRow(filmId, userId){
+    var favori = likedFilms.has(filmId);
+    if (seen.has(filmId))
+      return { user_id:userId, film_id:filmId, statut:"vu", note:seen.get(filmId) || null, favori:favori };
+    if (saved.has(filmId))
+      return { user_id:userId, film_id:filmId, statut:"watchlist", note:null, favori:favori };
+    if (favori)
+      return { user_id:userId, film_id:filmId, statut:"favori", note:null, favori:true };
+    return null;
+  }
+  function noteLocalFilmChange(filmId){
+    var hasLocalRow = seen.has(filmId) || saved.has(filmId) || likedFilms.has(filmId);
+    if (hasLocalRow) localDeletedFilmIds.delete(filmId);
+    else if (!currentUser && localDataOwnerId) localDeletedFilmIds.add(filmId);
+  }
+  function isFavoriSchemaError(error){
+    return /favori|check|constraint|column|schema cache/i.test(String((error && error.message) || error || ""));
+  }
+  function stripFavoriRow(row){
+    return { user_id:row.user_id, film_id:row.film_id, statut:row.statut, note:row.note };
+  }
+  /* Avant la migration Supabase (colonne favori + statut 'favori'), on réessaie
+     sans le champ favori pour ne jamais casser la sauvegarde watchlist/vu.
+     Un favori seul reste alors en local et partira à la prochaine connexion. */
+  async function upsertFilmRow(row){
+    var result = await supabaseClient.from("user_films").upsert(row, { onConflict:"user_id,film_id" });
+    if (!result.error || !("favori" in row) || !isFavoriSchemaError(result.error)) return result;
+    var retry = await supabaseClient.from("user_films")
+      .upsert(stripFavoriRow(row), { onConflict:"user_id,film_id" });
+    if (retry.error && row.statut === "favori" && isFavoriSchemaError(retry.error))
+      return { error:null, localOnly:true };
+    return retry;
+  }
+  function enqueueFilmSync(filmId, userId, row){
+    syncPending++;
+    renderAccountUI();
+    var previous = syncChains[filmId] || Promise.resolve();
+    var job = previous.catch(function(){}).then(async function(){
+      var result = row
+        ? await upsertFilmRow(row)
+        : await supabaseClient.from("user_films").delete().eq("user_id", userId).eq("film_id", filmId);
+      if (result.error) throw result.error;
+      failedSyncIds.delete(filmId);
+      if (userId === localDataOwnerId) localDeletedFilmIds.delete(filmId);
+      return true;
+    }).catch(function(){
+      var firstFailure = failedSyncIds.size === 0;
+      failedSyncIds.add(filmId);
+      if (!row && userId === localDataOwnerId) localDeletedFilmIds.add(filmId);
+      if (firstFailure) toast("Sauvegarde impossible pour le moment. Ton choix reste affiché ici, réessaie depuis ton compte.");
+      return false;
+    }).then(function(ok){
+      syncPending = Math.max(0, syncPending - 1);
+      renderAccountUI();
+      return ok;
+    });
+    syncChains[filmId] = job;
+    return job;
+  }
+  function syncFilm(filmId){
+    noteLocalFilmChange(filmId);
+    if (!supabaseClient || !currentUser) return Promise.resolve(false);
+    if (accountSyncBlocked || loadedAccountId !== currentUser.id || localDataOwnerId !== currentUser.id || lastAccountLoadError){
+      pendingSyncIds.add(filmId);
+      return Promise.resolve(false);
+    }
+    return enqueueFilmSync(filmId, currentUser.id, desiredFilmRow(filmId, currentUser.id));
+  }
+  function flushPendingSync(){
+    if (!supabaseClient || !currentUser || accountSyncBlocked || lastAccountLoadError) return;
+    if (loadedAccountId !== currentUser.id || localDataOwnerId !== currentUser.id) return;
+    var ids = Array.from(pendingSyncIds);
+    pendingSyncIds.clear();
+    ids.forEach(function(id){
+      enqueueFilmSync(id, currentUser.id, desiredFilmRow(id, currentUser.id));
+    });
+  }
+  async function upsertFilmRows(rows){
+    for (var i = 0; i < rows.length; i += 400){
+      var chunk = rows.slice(i, i + 400);
+      var result = await supabaseClient.from("user_films")
+        .upsert(chunk, { onConflict:"user_id,film_id" });
+      if (!result.error) continue;
+      if (!isFavoriSchemaError(result.error)) throw result.error;
+      /* Migration favori pas encore faite côté Supabase : on sauvegarde au
+         moins watchlist/vus, les favoris seuls restent en local pour l'instant. */
+      var stripped = chunk.filter(function(row){ return row.statut !== "favori"; }).map(stripFavoriRow);
+      if (!stripped.length) continue;
+      var retry = await supabaseClient.from("user_films")
+        .upsert(stripped, { onConflict:"user_id,film_id" });
+      if (retry.error) throw retry.error;
+    }
+  }
+  async function deleteFilmRows(userId, filmIds){
+    for (var i = 0; i < filmIds.length; i += 400){
+      var result = await supabaseClient.from("user_films").delete()
+        .eq("user_id", userId).in("film_id", filmIds.slice(i, i + 400));
+      if (result.error) throw result.error;
+    }
+  }
+  function loadAccountData(user){
+    if (accountLoadPromise && accountLoadUserId === user.id) return accountLoadPromise;
+    var token = ++accountLoadToken;
+    accountLoadUserId = user.id;
+    var promise = (async function(){
+      try {
+        await Promise.all(Object.keys(syncChains).map(function(id){ return syncChains[id]; }));
+        if (token !== accountLoadToken || !currentUser || currentUser.id !== user.id) return false;
+        var profileResult = await supabaseClient.from("profiles")
+          .select("pseudo").eq("id", user.id).maybeSingle();
+        var filmsResult = await supabaseClient.from("user_films")
+          .select("film_id,statut,note,favori").eq("user_id", user.id);
+        if (filmsResult.error && isFavoriSchemaError(filmsResult.error))
+          filmsResult = await supabaseClient.from("user_films")
+            .select("film_id,statut,note").eq("user_id", user.id);
+        if (token !== accountLoadToken || !currentUser || currentUser.id !== user.id) return false;
+        if (filmsResult.error) throw filmsResult.error;
+        if (!profileResult.error && profileResult.data && profileResult.data.pseudo)
+          currentPseudo = profileResult.data.pseudo;
+        else if (user.user_metadata && user.user_metadata.pseudo)
+          currentPseudo = user.user_metadata.pseudo;
+
+        var mergeLocal = !localDataOwnerId || localDataOwnerId === user.id;
+        var mergedSaved = new Set();
+        var mergedSeen = new Map();
+        var mergedLiked = new Set();
+        if (mergeLocal){
+          saved.forEach(function(id){ mergedSaved.add(id); });
+          seen.forEach(function(note, id){ mergedSeen.set(id, note); });
+          likedFilms.forEach(function(id){ mergedLiked.add(id); });
+        }
+        (filmsResult.data || []).forEach(function(row){
+          if (!byId[row.film_id]) return;
+          if (mergeLocal && localDeletedFilmIds.has(row.film_id)) return;
+          if ((row.favori || row.statut === "favori") &&
+              !(mergeLocal && localUnfavoritedFilmIds.has(row.film_id)))
+            mergedLiked.add(row.film_id);
+          if (row.statut === "vu"){
+            var localNote = mergedSeen.get(row.film_id);
+            mergedSeen.set(row.film_id, localNote || row.note || null);
+            mergedSaved.delete(row.film_id);
+          } else if (row.statut === "watchlist" && !mergedSeen.has(row.film_id)){
+            mergedSaved.add(row.film_id);
+          }
+        });
+        mergedSeen.forEach(function(note, id){ mergedSaved.delete(id); });
+
+        if (!mergeLocal){
+          reviews.clear();
+          skipped.clear();
+          localDeletedFilmIds.clear();
+          localUnfavoritedFilmIds.clear();
+          failedSyncIds.clear();
+          pendingSyncIds.clear();
+        }
+        saved.clear();
+        mergedSaved.forEach(function(id){ saved.add(id); });
+        seen.clear();
+        mergedSeen.forEach(function(note, id){ seen.set(id, note); });
+        likedFilms.clear();
+        mergedLiked.forEach(function(id){ likedFilms.add(id); });
+        dayMovie = null;
+        localDataOwnerId = user.id;
+        loadedAccountId = user.id;
+        lastAccountLoadError = false;
+        refresh();
+
+        var mergedIds = Array.from(new Set([].concat(
+          Array.from(saved), Array.from(seen.keys()), Array.from(likedFilms))));
+        var rowsToUpsert = mergedIds.map(function(id){ return desiredFilmRow(id, user.id); }).filter(Boolean);
+        var idsToDelete = mergeLocal ? Array.from(localDeletedFilmIds) : [];
+        accountSyncBlocked = true;
+        accountSyncBlockedToken = token;
+        try {
+          await upsertFilmRows(rowsToUpsert);
+          await deleteFilmRows(user.id, idsToDelete);
+          mergedIds.forEach(function(id){ failedSyncIds.delete(id); });
+          idsToDelete.forEach(function(id){
+            failedSyncIds.delete(id);
+            localDeletedFilmIds.delete(id);
+          });
+          localUnfavoritedFilmIds.clear();
+        } catch (syncError) {
+          mergedIds.forEach(function(id){ failedSyncIds.add(id); });
+          idsToDelete.forEach(function(id){ failedSyncIds.add(id); });
+          if (token === accountLoadToken)
+            toast("Compte connecté, mais la sauvegarde de tes films a échoué. Réessaie depuis ton compte.");
+        } finally {
+          if (accountSyncBlockedToken === token) accountSyncBlocked = false;
+        }
+        if (token === accountLoadToken){
+          flushPendingSync();
+          refresh();
+        }
+        return true;
+      } catch (loadError) {
+        if (token !== accountLoadToken) return false;
+        loadedAccountId = user.id;
+        lastAccountLoadError = true;
+        renderAccountUI();
+        toast("Compte connecté, mais tes films sauvegardés n’ont pas pu être chargés. Réessaie depuis ton compte.");
+        return false;
+      }
+    })();
+    var trackedPromise = promise.then(function(result){
+      if (accountLoadPromise === trackedPromise) accountLoadPromise = null;
+      return result;
+    });
+    accountLoadPromise = trackedPromise;
+    return accountLoadPromise;
+  }
+  function handleAuthSession(session){
+    var user = session && session.user ? session.user : null;
+    accountReady = true;
+    accountUnavailable = false;
+    if (!user){
+      if (currentUser) accountLoadToken++;
+      currentUser = null;
+      currentPseudo = "";
+      loadedAccountId = null;
+      lastAccountLoadError = false;
+      renderAccountUI();
+      return Promise.resolve(false);
+    }
+    currentUser = user;
+    if (user.user_metadata && user.user_metadata.pseudo) currentPseudo = user.user_metadata.pseudo;
+    renderAccountUI();
+    if (loadedAccountId === user.id && !lastAccountLoadError) return Promise.resolve(true);
+    return loadAccountData(user);
+  }
+  function initAuth(){
+    if (!window.supabase || typeof window.supabase.createClient !== "function"){
+      accountReady = true;
+      accountUnavailable = true;
+      renderAccountUI();
+      return;
+    }
+    if (!supabaseClient){
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }
+        });
+      } catch (error) {
+        accountReady = true;
+        accountUnavailable = true;
+        renderAccountUI();
+        return;
+      }
+    }
+    accountUnavailable = false;
+    if (!authListenerRegistered){
+      authListenerRegistered = true;
+      supabaseClient.auth.onAuthStateChange(function(event, session){
+        setTimeout(function(){ handleAuthSession(session); }, 0);
+      });
+    }
+    supabaseClient.auth.getSession().then(function(result){
+      if (result.error) throw result.error;
+      return handleAuthSession(result.data.session);
+    }).catch(function(){
+      accountReady = true;
+      accountUnavailable = true;
+      renderAccountUI();
+    });
+  }
+  function setAccountBusy(busy){
+    accountBusy = busy;
+    $("signup-submit").disabled = busy;
+    $("login-submit").disabled = busy;
+    $("signup-submit").textContent = busy && authMode === "signup" ? "Création du compte…" : "Créer mon compte";
+    $("login-submit").textContent = busy && authMode === "login" ? "Connexion…" : "Se connecter";
+  }
+  function validEmail(email){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+
+  $("account-btn").addEventListener("click", function(){ openAccountDialog(currentUser ? "account" : authMode); });
+  $("account-close").addEventListener("click", closeAccountDialog);
+  $("account-success-continue").addEventListener("click", closeAccountDialog);
+  $("account-dialog").addEventListener("close", function(){
+    clearTimeout(accountSuccessTimer);
+    accountSuccessTimer = null;
+    if (!$("account-dialog").open) accountSuccessPseudo = "";
+  });
+  document.querySelectorAll("[data-auth-mode]").forEach(function(btn){
+    btn.addEventListener("click", function(){ setAuthMode(btn.getAttribute("data-auth-mode"), true); });
+  });
+  $("account-dialog").addEventListener("click", function(event){
+    var rect = $("account-dialog").getBoundingClientRect();
+    var inside = event.clientX >= rect.left && event.clientX <= rect.right &&
+                 event.clientY >= rect.top && event.clientY <= rect.bottom;
+    if (!inside) closeAccountDialog();
+  });
+  document.addEventListener("click", function(event){
+    var openBtn = event.target.closest("[data-open-account]");
+    if (openBtn){ openAccountDialog(openBtn.getAttribute("data-open-account")); return; }
+    if (event.target.closest("[data-account-close-link]")){ closeAccountDialog(); return; }
+    if (event.target.closest("[data-account-retry-init]")){ initAuth(); return; }
+    if (event.target.closest("[data-account-retry]")){
+      if (!currentUser) return;
+      if (lastAccountLoadError){
+        lastAccountLoadError = false;
+        loadAccountData(currentUser).then(function(){ refresh(); });
+      } else {
+        Array.from(failedSyncIds).forEach(function(id){
+          enqueueFilmSync(id, currentUser.id, desiredFilmRow(id, currentUser.id));
+        });
+      }
+      return;
+    }
+    if (event.target.closest("[data-account-logout]")){
+      if (!supabaseClient || accountBusy) return;
+      accountBusy = true;
+      supabaseClient.auth.signOut().then(function(result){
+        accountBusy = false;
+        if (result.error){
+          toast("Déconnexion impossible pour le moment. Réessaie dans un instant.");
+          return;
+        }
+        closeAccountDialog();
+        toast("Tu es déconnecté. Ta watchlist reste visible ici pour cette session.");
+      }).catch(function(){
+        accountBusy = false;
+        toast("Déconnexion impossible pour le moment. Réessaie dans un instant.");
+      });
+    }
+  });
+  $("signup-form").addEventListener("submit", async function(event){
+    event.preventDefault();
+    if (accountBusy) return;
+    if (!supabaseClient || accountUnavailable){
+      showAuthMessage("Le service de compte est temporairement indisponible. Réessaie dans un instant.", "error");
+      return;
+    }
+    var pseudo = $("signup-pseudo").value.trim();
+    var email = $("signup-email").value.trim();
+    var password = $("signup-password").value;
+    if (pseudo.length < 2){ showAuthMessage("Choisis un pseudo d’au moins 2 caractères.", "error"); $("signup-pseudo").focus(); return; }
+    if (!validEmail(email)){ showAuthMessage("Cette adresse email n’a pas l’air valide. Vérifie-la et réessaie.", "error"); $("signup-email").focus(); return; }
+    if (password.length < 6){ showAuthMessage("Ton mot de passe est trop court : 6 caractères minimum.", "error"); $("signup-password").focus(); return; }
+    setAccountBusy(true);
+    showAuthMessage("");
+    try {
+      var result = await supabaseClient.auth.signUp({
+        email:email,
+        password:password,
+        options:{ data:{ pseudo:pseudo } }
+      });
+      if (result.error) throw result.error;
+      if (result.data.user && Array.isArray(result.data.user.identities) && result.data.user.identities.length === 0)
+        throw new Error("User already registered");
+      if (result.data.session){
+        currentPseudo = pseudo;
+        await handleAuthSession(result.data.session);
+        $("signup-password").value = "";
+        showAccountSuccess(pseudo);
+      } else {
+        $("login-email").value = email;
+        $("signup-password").value = "";
+        setAuthMode("login", false);
+        showAuthMessage("Compte créé, " + pseudo + " ! Connecte-toi avec ton email et ton mot de passe.", "success");
+      }
+    } catch (error) {
+      showAuthMessage(authErrorMessage(error, "signup"), "error");
+    } finally {
+      setAccountBusy(false);
+    }
+  });
+  $("login-form").addEventListener("submit", async function(event){
+    event.preventDefault();
+    if (accountBusy) return;
+    if (!supabaseClient || accountUnavailable){
+      showAuthMessage("Le service de compte est temporairement indisponible. Réessaie dans un instant.", "error");
+      return;
+    }
+    var email = $("login-email").value.trim();
+    var password = $("login-password").value;
+    if (!validEmail(email)){ showAuthMessage("Cette adresse email n’a pas l’air valide. Vérifie-la et réessaie.", "error"); $("login-email").focus(); return; }
+    if (!password){ showAuthMessage("Entre ton mot de passe pour te connecter.", "error"); $("login-password").focus(); return; }
+    setAccountBusy(true);
+    showAuthMessage("");
+    try {
+      var result = await supabaseClient.auth.signInWithPassword({ email:email, password:password });
+      if (result.error) throw result.error;
+      await handleAuthSession(result.data.session);
+      $("login-password").value = "";
+      closeAccountDialog();
+      toast("Content de te revoir, " + accountDisplayName() + " ! Ta watchlist est là.");
+    } catch (error) {
+      showAuthMessage(authErrorMessage(error, "login"), "error");
+    } finally {
+      setAccountBusy(false);
+    }
+  });
+
+  /* ---------- Navigation ----------
+     Historique tenu à deux entrées maximum : la page de base (accueil) en
+     dessous, et l'onglet courant au-dessus. Changer d'onglet remplace
+     l'entrée du dessus au lieu d'en empiler une nouvelle, donc la flèche
+     retour du téléphone ramène toujours à l'accueil, jamais à l'onglet
+     d'avant. */
   var PAGES = ["accueil","catalogue","choisir","liste","gouts"];
   var HASH_ALIASES = { films:"catalogue", suggestions:"choisir", suggere:"choisir", watchlist:"liste", profil:"gouts", quiz:"choisir", filtres:"catalogue", top:"accueil" };
+  var currentPage = "accueil";
+  var onTabEntry = false;
+  function normalizePage(name){
+    name = HASH_ALIASES[name] || name;
+    return PAGES.indexOf(name) === -1 ? "accueil" : name;
+  }
+  function pageFromHash(){
+    return normalizePage((location.hash || "#accueil").replace("#",""));
+  }
   function showPage(name){
-    if (PAGES.indexOf(name) === -1) name = "accueil";
-    PAGES.forEach(function(p){ $("page-" + p).hidden = p !== name; });
+    currentPage = normalizePage(name);
+    PAGES.forEach(function(p){ $("page-" + p).hidden = p !== currentPage; });
     document.querySelectorAll("[data-nav]").forEach(function(a){
-      if (a.getAttribute("data-nav") === name) a.setAttribute("aria-current","page");
+      if (a.getAttribute("data-nav") === currentPage) a.setAttribute("aria-current","page");
       else a.removeAttribute("aria-current");
     });
     window.scrollTo({ top:0, behavior:"auto" });
   }
-  function routeFromHash(){
-    var hash = (location.hash || "#accueil").replace("#","");
-    showPage(HASH_ALIASES[hash] || hash);
+  function goToPage(name){
+    name = normalizePage(name);
+    try {
+      if (name === "accueil"){
+        if (onTabEntry){
+          onTabEntry = false;
+          showPage("accueil");
+          history.back();
+          return;
+        }
+        history.replaceState({ tonightTab:false, tonightPage:"accueil" }, "", "#accueil");
+      } else if (onTabEntry){
+        history.replaceState({ tonightTab:true, tonightPage:name }, "", "#" + name);
+      } else {
+        history.pushState({ tonightTab:true, tonightPage:name }, "", "#" + name);
+        onTabEntry = true;
+      }
+    } catch (error) { /* historique indisponible : on affiche quand même la page */ }
+    showPage(name);
   }
-  window.addEventListener("hashchange", routeFromHash);
+  function closeOpenDialogs(){
+    document.querySelectorAll("dialog[open]").forEach(function(dialogEl){
+      if (typeof dialogEl.close === "function") dialogEl.close();
+      else dialogEl.removeAttribute("open");
+    });
+  }
+  function syncFromHistory(){
+    var state = history.state;
+    onTabEntry = state && typeof state.tonightTab !== "undefined"
+      ? !!state.tonightTab
+      : pageFromHash() !== "accueil";
+    closeOpenDialogs();
+    showPage(pageFromHash());
+  }
+  window.addEventListener("popstate", syncFromHistory);
+  window.addEventListener("hashchange", syncFromHistory);
+  document.addEventListener("click", function(event){
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest('a[href^="#"]');
+    if (!link || link.target === "_blank") return;
+    var hash = link.getAttribute("href").slice(1);
+    if (!hash || PAGES.indexOf(HASH_ALIASES[hash] || hash) === -1) return;
+    event.preventDefault();
+    goToPage(hash);
+  });
+  function initNavigation(){
+    var page = pageFromHash();
+    try {
+      history.replaceState({ tonightTab:false, tonightPage:"accueil" }, "", "#accueil");
+      if (page !== "accueil"){
+        history.pushState({ tonightTab:true, tonightPage:page }, "", "#" + page);
+        onTabEntry = true;
+      } else onTabEntry = false;
+    } catch (error) {
+      onTabEntry = page !== "accueil";
+    }
+    showPage(page);
+  }
   $("top-suggest").addEventListener("click", function(){
-    if (location.hash === "#choisir") recommend();
+    if (currentPage === "choisir") recommend();
     setTimeout(recommend, 60);
   });
 
@@ -2966,7 +3770,8 @@
   var ICONS = {
     watch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
     like:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>',
-    save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'
+    save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+    likeOutline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>'
   };
   function actionPressed(act, id){
     if (act === "watch") return seen.has(id);
@@ -2977,13 +3782,28 @@
   function actionLabel(act, movie){
     var on = actionPressed(act, movie.id);
     if (act === "watch") return on ? "Marquer " + movie.title + " comme pas vu" : "Marquer " + movie.title + " comme vu";
-    if (act === "like") return on ? "Retirer le cœur de " + movie.title : "Mettre un cœur à " + movie.title;
+    if (act === "like") return on ? "Retirer " + movie.title + " de tes favoris" : "Mettre " + movie.title + " en favori";
     return on ? "Retirer " + movie.title + " de ta watchlist" : "Ajouter " + movie.title + " à ta watchlist";
   }
   function iconBtn(act, movie){
     return '<button class="icon-btn" type="button" data-act="' + act + '" data-id="' + movie.id +
       '" aria-pressed="' + actionPressed(act, movie.id) + '" aria-label="' + esc(actionLabel(act, movie)) +
       '" title="' + esc(actionLabel(act, movie)) + '">' + ICONS[act] + "</button>";
+  }
+  /* Bouton Favori toujours visible sous chaque affiche : cœur vide + « Favori »
+     quand il n'y est pas, pilule rose pleine quand il y est. */
+  function favBtn(movie){
+    var on = likedFilms.has(movie.id);
+    return '<button class="fav-btn" type="button" data-act="like" data-id="' + movie.id +
+      '" aria-pressed="' + on + '" aria-label="' + esc(actionLabel("like", movie)) + '">' +
+      (on ? ICONS.like : ICONS.likeOutline) + "<span>Favori</span></button>";
+  }
+  function favActionBtn(movie, small){
+    var on = likedFilms.has(movie.id);
+    return '<button class="btn fav-action-btn' + (small ? " btn-small" : "") +
+      '" type="button" data-act="like" data-id="' + movie.id +
+      '" aria-pressed="' + on + '" aria-label="' + esc(actionLabel("like", movie)) + '">' +
+      (on ? ICONS.like : ICONS.likeOutline) + "<span>Favori</span></button>";
   }
   function starsText(note){
     return note ? "★★★★★".slice(0, note) + "☆☆☆☆☆".slice(0, 5 - note) : "";
@@ -3037,7 +3857,7 @@
         "</button>" +
         (inclus ? '<span class="inclus-badge">Inclus</span>' : "") +
         '<span class="duration">' + esc(movie.duration) + "</span>" +
-        '<div class="film-actions">' + iconBtn("watch", movie) + iconBtn("like", movie) + iconBtn("save", movie) + "</div>" +
+        '<div class="film-actions">' + iconBtn("watch", movie) + iconBtn("save", movie) + "</div>" +
       "</div>" +
       '<div class="film-cap">' +
         "<h3>" + esc(movie.title) + ' <span class="year">' + movie.year + "</span></h3>" +
@@ -3045,6 +3865,7 @@
           (inclus ? '<span class="inclus">Inclus</span>' : "Location / achat") + " · " + esc(movie.genres.join(" · ")) + "</p>" +
         (opts.missed && opts.missed.length ? '<p class="missed">Manque : ' + esc(opts.missed.join(", ")) + "</p>" : "") +
         (note ? '<p class="my-stars" aria-label="Ta note : ' + note + ' sur 5">' + starsText(note) + "</p>" : "") +
+        favBtn(movie) +
       "</div></article>";
   }
   function starsHtml(movieId, current){
@@ -3056,7 +3877,7 @@
     return html;
   }
 
-  /* ---------- Actions vu / cœur / watchlist / note ---------- */
+  /* ---------- Actions vu / favori / watchlist / note ---------- */
   function toggleWatch(movie){
     if (seen.has(movie.id)){
       seen.delete(movie.id);
@@ -3067,16 +3888,20 @@
       toast(movie.title + " marqué comme vu. Note-le depuis sa fiche !");
     }
     if (dayMovie && dayMovie.id === movie.id && seen.has(movie.id)) dayMovie = null;
+    syncFilm(movie.id);
     refresh();
   }
   function toggleLike(movie){
     if (likedFilms.has(movie.id)){
       likedFilms.delete(movie.id);
-      toast("Cœur retiré de " + movie.title + ".");
+      if (!currentUser && localDataOwnerId) localUnfavoritedFilmIds.add(movie.id);
+      toast(movie.title + " retiré de tes favoris.");
     } else {
       likedFilms.add(movie.id);
-      toast("Coup de cœur : " + movie.title + " !");
+      localUnfavoritedFilmIds.delete(movie.id);
+      toast(movie.title + " ajouté à tes favoris !");
     }
+    syncFilm(movie.id);
     refresh();
   }
   function toggleSaved(movie){
@@ -3087,6 +3912,7 @@
       saved.add(movie.id);
       toast(movie.title + " ajouté à ta watchlist.");
     }
+    syncFilm(movie.id);
     refresh();
   }
   function rateMovie(movie, note){
@@ -3095,6 +3921,7 @@
     launched = false;
     if (dayMovie && dayMovie.id === movie.id) dayMovie = null;
     toast("Merci ! " + movie.title + " noté " + note + "/5 dans ton journal.");
+    syncFilm(movie.id);
     refresh();
   }
   document.addEventListener("click", function(event){
@@ -3170,6 +3997,7 @@
           '<div class="day-actions">' +
             '<button class="btn btn-green" type="button" id="launch-btn">▶ Je le lance ce soir</button>' +
             '<button class="btn" type="button" data-act="details" data-id="' + movie.id + '">Voir la fiche</button>' +
+            favActionBtn(movie, false) +
             '<button class="btn btn-ghost" type="button" id="skip-btn">Pas ce soir</button>' +
           "</div>" +
           '<div class="day-actions" id="return-row"' + (launched ? "" : " hidden") + ">" +
@@ -3227,7 +4055,7 @@
     var movie = rateMovieTarget, note = rateValue;
     closeRateDialog();
     rateMovie(movie, note);
-    if (location.hash !== "#accueil") location.hash = "#accueil";
+    if (currentPage !== "accueil") goToPage("accueil");
   });
 
   /* ---------- Accueil : pour toi ---------- */
@@ -3513,7 +4341,7 @@
   searchInput.addEventListener("input", function(){ setQuery(searchInput.value, searchInput); });
   topSearch.addEventListener("input", function(){
     setQuery(topSearch.value, topSearch);
-    if (location.hash !== "#catalogue") location.hash = "#catalogue";
+    if (currentPage !== "catalogue") goToPage("catalogue");
   });
   $("sort-select").addEventListener("change", function(event){ state.sort = event.target.value; renderCatalog(); });
   $("catalog-notice").addEventListener("click", function(event){
@@ -3592,7 +4420,7 @@
     if (state.attention !== "toutes") parts.push("attention (page Films) : " + ATTENTION_LABELS[state.attention].toLowerCase());
     if (state.public !== "tous") parts.push("public : " + { toutpublic:"tout public", famille:"famille", ados:"ados et adultes" }[state.public]);
     if (state.origin !== "toutes") parts.push(state.origin === "francais" ? "films français" : "international");
-    if (state.status !== "tous") parts.push({ pasvus:"pas encore vus", vus:"déjà vus", watchlist:"ma watchlist", aimes:"mes coups de cœur" }[state.status]);
+    if (state.status !== "tous") parts.push({ pasvus:"pas encore vus", vus:"déjà vus", watchlist:"ma watchlist", aimes:"mes favoris" }[state.status]);
     if (state.banned.size) parts.push("genres bannis : " + Array.from(state.banned).map(function(id){ return genreLabel[id].toLowerCase(); }).join(", "));
     return parts;
   }
@@ -3649,6 +4477,7 @@
           '<div class="result-actions">' +
             '<button class="btn btn-green btn-small" type="button" data-act="details" data-id="' + movie.id + '">▶ Voir la fiche</button>' +
             toggleBtn("save", movie, saved.has(movie.id) ? "✓ Dans ta watchlist" : "+ Watchlist") +
+            favActionBtn(movie, true) +
             '<button class="btn btn-ghost btn-small" type="button" id="another-btn">Un autre choix</button>' +
           "</div>" +
         "</div></div>" +
@@ -3788,7 +4617,7 @@
       "</div>" +
       '<div class="duel-actions">' +
         '<button class="btn btn-ghost" type="button" id="duel-new">Deux autres films</button>' +
-        (duelWinner ? toggleBtn("save", duelWinner, saved.has(duelWinner.id) ? "✓ Dans ta watchlist" : "+ Watchlist") : "") +
+        (duelWinner ? toggleBtn("save", duelWinner, saved.has(duelWinner.id) ? "✓ Dans ta watchlist" : "+ Watchlist") + favActionBtn(duelWinner, true) : "") +
       "</div>";
     container.querySelectorAll("[data-duel-pick]").forEach(function(button){
       button.addEventListener("click", function(){
@@ -3815,7 +4644,7 @@
     });
   }
 
-  /* ---------- Watchlist, journal, coups de cœur ---------- */
+  /* ---------- Watchlist, journal, favoris ---------- */
   function renderLists(){
     var watch = Array.from(saved).map(function(id){ return byId[id]; });
     $("watchlist-grid").innerHTML = watch.map(function(m){ return filmCard(m); }).join("");
@@ -3828,7 +4657,12 @@
     count.textContent = saved.size;
     count.hidden = saved.size === 0;
   }
-  $("clear-list-btn").addEventListener("click", function(){ saved.clear(); refresh(); });
+  $("clear-list-btn").addEventListener("click", function(){
+    var clearedIds = Array.from(saved);
+    saved.clear();
+    clearedIds.forEach(function(id){ syncFilm(id); });
+    refresh();
+  });
   var copied = $("copied");
   $("copy-list-btn").addEventListener("click", function(){
     var text = saved.size
@@ -3869,7 +4703,7 @@
       var remove = document.createElement("button");
       remove.className = "remove"; remove.type = "button"; remove.textContent = "×";
       remove.setAttribute("aria-label", "Retirer " + movie.title + " du journal");
-      remove.addEventListener("click", function(){ seen.delete(id); refresh(); });
+      remove.addEventListener("click", function(){ seen.delete(id); syncFilm(id); refresh(); });
       row.appendChild(remove);
       list.appendChild(row);
     });
@@ -3909,32 +4743,32 @@
     $("profile-avg").textContent = avg ? avg.toFixed(1).replace(".", ",") + "★" : "—";
     $("stat-seen").textContent = seen.size;
     $("stat-watchlist").textContent = saved.size;
-    /* 4 favoris : mieux notés, puis coups de cœur, puis suggestions */
-    var favPool = (seen.size || likedFilms.size)
-      ? movies.filter(function(m){ return seen.has(m.id) || likedFilms.has(m.id); })
-      : pool(false);
-    var favs = favPool.slice().sort(function(a,b){
-      var scoreA = (seen.get(a.id) || 0) * 10 + (likedFilms.has(a.id) ? 6 : 0) + matchPct(a) / 20;
-      var scoreB = (seen.get(b.id) || 0) * 10 + (likedFilms.has(b.id) ? 6 : 0) + matchPct(b) / 20;
-      return scoreB - scoreA;
-    }).slice(0, 4);
+    /* Tes 4 favoris : uniquement les films mis en favori par l'utilisateur,
+       les plus récents d'abord. Aucun favori pré-rempli, profil vierge au départ. */
+    var favs = Array.from(likedFilms).reverse()
+      .map(function(id){ return byId[id]; })
+      .filter(Boolean)
+      .slice(0, 4);
     $("fav-grid").innerHTML = favs.length
       ? favs.map(function(m){ return filmCard(m); }).join("")
-      : '<p class="list-empty">Aucun film avec tes plateformes et filtres actuels. Coche une plateforme de plus ou élargis tes filtres.</p>';
-    $("fav-hint").textContent = (seen.size || likedFilms.size)
-      ? "Tes mieux notés et tes coups de cœur, mis à jour en direct"
-      : "Pour l’instant, ce sont tes meilleures suggestions — note des films pour les remplacer par tes vrais favoris";
+      : '<p class="list-empty">Aucun favori pour l’instant. Touche le bouton Favori sous une affiche ou dans la fiche d’un film, et il apparaîtra ici.</p>';
+    $("fav-hint").textContent = likedFilms.size
+      ? (likedFilms.size > 4
+          ? "Tes 4 favoris les plus récents, sur " + likedFilms.size + " au total"
+          : "Les films que tu as mis en favori, mis à jour en direct")
+      : "Aucun favori tant que tu n’en choisis pas";
   }
 
   /* ---------- Fiche film ---------- */
   var dialog = $("movie-dialog"), dialogMovie = null;
   function renderDialogToggles(){
     if (!dialogMovie) return;
-    var labels = { watch: seen.has(dialogMovie.id) ? "Vu" : "Pas vu", like:"Coup de cœur", save:"Watchlist" };
+    var labels = { watch: seen.has(dialogMovie.id) ? "Vu" : "Pas vu", like:"Favori", save:"Watchlist" };
     $("dialog-toggles").innerHTML = ["watch","like","save"].map(function(act){
+      var icon = act === "like" && !likedFilms.has(dialogMovie.id) ? ICONS.likeOutline : ICONS[act];
       return '<button class="toggle-btn" type="button" data-act="' + act + '" data-id="' + dialogMovie.id +
         '" aria-pressed="' + actionPressed(act, dialogMovie.id) + '" aria-label="' + esc(actionLabel(act, dialogMovie)) + '">' +
-        ICONS[act] + "<span>" + labels[act] + "</span></button>";
+        icon + "<span>" + labels[act] + "</span></button>";
     }).join("");
     $("dialog-stars").innerHTML = starsHtml(dialogMovie.id, seen.get(dialogMovie.id) || 0);
   }
@@ -3984,6 +4818,7 @@
     savedReview.textContent = "« " + text + " »";
     savedReview.hidden = false;
     toast("Mini-critique publiée dans ton journal.");
+    syncFilm(dialogMovie.id);
     refresh();
   });
   dialog.addEventListener("click", function(event){
@@ -4005,6 +4840,7 @@
     renderLists();
     renderHistory();
     renderProfile();
+    renderAccountUI();
     renderDialogToggles();
     validateResult();
     document.querySelectorAll('#result [data-act="save"], #duel-container [data-act="save"]').forEach(function(btn){
@@ -4012,11 +4848,20 @@
       btn.setAttribute("aria-pressed", saved.has(id) ? "true" : "false");
       btn.textContent = saved.has(id) ? "✓ Dans ta watchlist" : "+ Watchlist";
     });
+    document.querySelectorAll('#result [data-act="like"]').forEach(function(btn){
+      var movie = byId[btn.getAttribute("data-id")];
+      if (!movie) return;
+      var on = likedFilms.has(movie.id);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-label", actionLabel("like", movie));
+      btn.innerHTML = (on ? ICONS.like : ICONS.likeOutline) + "<span>Favori</span>";
+    });
   }
 
   refresh();
   recommend();
-  routeFromHash();
+  initNavigation();
+  initAuth();
 })();
 </script>
 </body>
