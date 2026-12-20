@@ -912,7 +912,7 @@
   .toggle-btn[data-act="save"][aria-pressed="true"]{color:#0a84ff}
   .dialog-rate{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
   .dialog-rate p{font-weight:700;color:var(--ink)}
-  /* Bouton bande-annonce YouTube (films après 2010 uniquement) :
+  /* Bouton bande-annonce YouTube (films à partir de 1990) :
      fiche + Swipe, un clic ouvre la recherche YouTube du film. */
   .trailer-row{margin:2px 0 18px}
   .trailer-btn{
@@ -2536,12 +2536,13 @@
   }
   function normalize(text){ return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 
-  /* Bande-annonce YouTube : uniquement pour les films après 2010
-     (2010 et avant : pas de bouton). Un clic ouvre la recherche
+  /* Bande-annonce YouTube : pour les films à partir de 1990
+     (avant 1990 : pas de bouton). Un clic ouvre la recherche
      YouTube « titre + année + bande annonce officielle » dans un
-     nouvel onglet / l'appli YouTube. */
+     nouvel onglet / l'appli YouTube, donc la bande-annonce de
+     ce film précis, pas un autre. */
   function trailerButtonHtml(movie){
-    if (!movie || !(movie.year > 2010)) return "";
+    if (!movie || !(movie.year >= 1990)) return "";
     var url = "https://www.youtube.com/results?search_query=" +
       encodeURIComponent(movie.title + " " + movie.year + " bande annonce officielle");
     return '<a class="trailer-btn" href="' + url + '" target="_blank" rel="noopener" ' +
