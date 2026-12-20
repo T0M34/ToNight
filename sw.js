@@ -26,4 +26,13 @@ window.TONIGHT_RAW = (window.TONIGHT_RAW || []).concat([
 ["Lilo et Stitch",2002,85,"animation famille sf humour","rire douceur","d","tp","int","d","Une petite Hawaïenne adopte un extraterrestre très turbulent."],
 ["Kuzco, l’empereur mégalo",2000,78,"animation humour famille","rire","d","tp","int","d","Un empereur égoïste transformé en lama doit retrouver son trône."],
 ["Raiponce",2010,100,"animation famille romance humour aventure","rire douceur vibrer","d","tp","int","d","Raiponce quitte enfin sa tour pour découvrir le monde."],
-["Les Nouve
+["Les Nouveaux Héros",2014,102,"animation action famille sf","vibrer douceur rire","e","fam","int","d","Hiro et le robot Baymax forment une équipe de super-héros."],
+["Les Mondes de Ralph",2012,101,"animation humour famille aventure","rire vibrer douceur","d","tp","int","d","Un méchant de jeu vidéo en a marre d’être le méchant."],
+["Shrek",2001,90,"animation humour famille fantastique","rire douceur","d","tp","int","p","Un ogre grognon doit sauver une princesse qui cache un secret."],
+["Shrek 2",2004,93,"animation humour famille fantastique","rire douceur","d","tp","int","p","Shrek rencontre ses beaux-parents, roi et reine de Fort Fort Lointain."],
+["Kung Fu Panda",2008,92,"animation action humour famille","rire vibrer","d","tp","int","p","Un panda maladroit est désigné guerrier dragon."],
+["Kung Fu Panda 4",2024,94,"animation action humour famille","rire vibrer","d","tp","int","p","Po doit trouver un successeur tout en affrontant une nouvelle menace."],
+["Dragons",2010,98,"animation aventure famille fantastique","vibrer douceur rire","e","tp","int","p","Un jeune Viking se lie d’amitié avec le dragon qu’il devait tuer."],
+["Dragons 2",2014,102,"animation aventure famille fantastique","vibrer douceur","e","fam","int","p","Harold et Krokmou découvrent une grotte remplie de dragons sauvages."],
+["Moi, moche et méchant",2010,95,"animation humour famille","rire douceur","d","tp","int","p","Un super-méchant adopte trois orphelines pour son plan diabolique."],
+["Les Minions"
