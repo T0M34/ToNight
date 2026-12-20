@@ -389,6 +389,52 @@
   }
   .profile-head h1{font-size:clamp(1.7rem,4.5vw,2.4rem)}
   .profile-head .handle{color:var(--muted);font-weight:600;margin-top:3px}
+  /* Photo de profil : avatar rond + petit crayon pour la changer */
+  .avatar-wrap{position:relative;flex:none;width:84px;height:84px}
+  .avatar{overflow:hidden}
+  .avatar img,.account-initial img,.account-panel-avatar img,.account-user-avatar img{
+    width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;
+  }
+  .account-initial{overflow:hidden}
+  .avatar-edit-btn{
+    position:absolute;right:-3px;bottom:-3px;width:32px;height:32px;min-height:32px;
+    border-radius:50%;border:3px solid var(--bg);background:#f5f5f7;color:#000;
+    display:grid;place-items:center;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.45);
+  }
+  .avatar-edit-btn svg{width:15px;height:15px}
+  .avatar-edit-btn:hover{background:#fff}
+  .avatar-edit-btn:active{transform:scale(.94)}
+  .account-panel-avatar{
+    width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;
+    overflow:hidden;background:#f5f5f7;color:#000;font-weight:800;font-size:1.25rem;
+  }
+  .account-user-head{display:flex;align-items:center;gap:16px}
+  .account-user-avatar{
+    width:60px;height:60px;border-radius:50%;flex:none;display:grid;place-items:center;
+    overflow:hidden;background:#f5f5f7;color:#000;font-weight:800;font-size:1.5rem;
+  }
+  .avatar-dialog{width:min(430px,calc(100vw - 28px))}
+  .avatar-dialog-inner{padding:clamp(24px,5vw,34px);position:relative}
+  .avatar-dialog h2{font-size:clamp(1.6rem,6vw,2.1rem);padding-right:48px}
+  .avatar-dialog .intro{color:var(--muted);line-height:1.6;margin-top:9px}
+  .avatar-dialog-preview{
+    width:96px;height:96px;border-radius:50%;margin:22px auto 4px;display:grid;place-items:center;
+    overflow:hidden;background:var(--panel-2);color:#f5f5f7;font-size:2.3rem;font-weight:800;
+  }
+  .avatar-dialog-preview img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar-options{display:grid;gap:10px;margin-top:22px}
+  .avatar-option{
+    width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+    background:var(--panel-2);color:var(--ink);border:1px solid transparent;border-radius:16px;
+    padding:15px 16px;font-weight:700;font-size:1rem;
+  }
+  .avatar-option svg{width:23px;height:23px;flex:none;color:var(--muted)}
+  .avatar-option small{display:block;color:var(--muted);font-weight:600;font-size:.86rem;margin-top:2px}
+  .avatar-option:hover{background:#3a3a3c}
+  .avatar-option:active{transform:scale(.99)}
+  .avatar-option.danger{color:#ff9f9a}
+  .avatar-option.danger svg{color:#ff9f9a}
+  .avatar-cancel{width:100%;margin-top:12px}
   .profile-stats{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}
   .profile-stats div{text-align:center}
   .profile-stats b{font-size:1.55rem;display:block;line-height:1.1;color:#fff}
@@ -1620,7 +1666,10 @@
   <!-- ================= PROFIL / TES GOÛTS ================= -->
   <section class="page" id="page-gouts" aria-labelledby="gouts-title" hidden>
     <div class="profile-head">
-      <div class="avatar" id="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3.5 9 1.8-4.2A2 2 0 0 1 7.9 3.6L20 6.4a2 2 0 0 1 1.4 2.6H3.5Z"/><path d="m8 5.4 2.6 3.6M13 6.3l2.6 3.7M18 7.2l2.4 2.8"/></svg></div>
+      <div class="avatar-wrap">
+        <div class="avatar" id="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3.5 9 1.8-4.2A2 2 0 0 1 7.9 3.6L20 6.4a2 2 0 0 1 1.4 2.6H3.5Z"/><path d="m8 5.4 2.6 3.6M13 6.3l2.6 3.7M18 7.2l2.4 2.8"/></svg></div>
+        <button class="avatar-edit-btn" id="avatar-edit-btn" type="button" aria-label="Changer ta photo de profil" aria-haspopup="dialog" title="Changer ta photo de profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+      </div>
       <div>
         <h1 id="gouts-title">Ton profil</h1>
         <p class="handle" id="profile-handle">Tes goûts, tes règles — les suggestions suivent ça partout sur le site.</p>
@@ -2049,7 +2098,10 @@
     </div>
 
     <div id="account-user-view" hidden>
-      <h2 id="account-user-title">Ton compte</h2>
+      <div class="account-user-head">
+        <span class="account-user-avatar" id="account-user-avatar" aria-hidden="true">?</span>
+        <h2 id="account-user-title">Ton compte</h2>
+      </div>
       <p class="intro">Compte connecté. Ta watchlist, tes films vus et tes notes sont sauvegardés automatiquement.</p>
       <p class="sync-status" id="account-sync-status" aria-live="polite"></p>
       <div class="account-summary" aria-label="Résumé de ton compte">
@@ -2075,6 +2127,32 @@
     </div>
   </div>
 </dialog>
+
+<dialog class="avatar-dialog" id="avatar-dialog" aria-labelledby="avatar-dialog-title">
+  <div class="avatar-dialog-inner">
+    <button class="dialog-close" id="avatar-close" type="button" aria-label="Fermer">×</button>
+    <h2 id="avatar-dialog-title">Photo de profil</h2>
+    <p class="intro" id="avatar-dialog-intro">Choisis une photo, elle sera recadrée en rond sur ton profil.</p>
+    <div class="avatar-dialog-preview" id="avatar-dialog-preview" aria-hidden="true">?</div>
+    <div class="avatar-options">
+      <button class="avatar-option" id="avatar-import-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.4-4.4a2 2 0 0 0-2.8 0L6 18.4"/></svg>
+        <span>Importer une photo<small>Depuis ta galerie</small></span>
+      </button>
+      <button class="avatar-option" id="avatar-camera-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span>Prendre une photo<small>Avec ton appareil photo</small></span>
+      </button>
+      <button class="avatar-option danger" id="avatar-remove-btn" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        <span>Retirer la photo</span>
+      </button>
+    </div>
+    <button class="btn btn-ghost avatar-cancel" id="avatar-cancel" type="button">Annuler</button>
+  </div>
+</dialog>
+<input id="avatar-import-input" type="file" accept="image/*" hidden aria-label="Importer une photo de profil depuis la galerie">
+<input id="avatar-camera-input" type="file" accept="image/*" capture="user" hidden aria-label="Prendre une photo de profil avec l’appareil photo">
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -2940,6 +3018,242 @@
   var lastAccountLoadError = false;
   var defaultAvatarHtml = $("profile-avatar").innerHTML;
 
+  /* ---------- Photo de profil ----------
+     Crayon sur l'avatar du Profil : importer depuis la galerie ou
+     prendre une photo (capture caméra). La photo est recadrée en
+     carré au centre, réduite à 256 px et compressée en JPEG, puis
+     sauvegardée sur le compte Supabase (métadonnées du compte, et
+     colonne profiles.avatar si elle existe) quand on est connecté.
+     Sans compte — ou si la sauvegarde échoue — elle reste gardée
+     sur cet appareil (localStorage), et partira sur le compte à la
+     prochaine connexion. Elle s'affiche dans le Profil, dans la
+     barre du haut à côté du pseudo, dans le panneau compte et
+     dans la pop-up compte. */
+  var AVATAR_STORAGE_KEY = "tonight-avatar-v1";
+  var currentAvatar = "";
+  var avatarOwnerId = null;
+  var avatarSyncing = false;
+  function validAvatarData(value){
+    return typeof value === "string" && value.length < 400000 &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value);
+  }
+  function readLocalAvatar(){
+    try {
+      var parsed = JSON.parse(window.localStorage.getItem(AVATAR_STORAGE_KEY) || "null");
+      if (parsed && validAvatarData(parsed.data))
+        return { data:parsed.data, owner:parsed.owner || null };
+    } catch (e) { /* stockage indisponible : session seulement */ }
+    return null;
+  }
+  function writeLocalAvatar(){
+    try {
+      if (currentAvatar)
+        window.localStorage.setItem(AVATAR_STORAGE_KEY,
+          JSON.stringify({ data:currentAvatar, owner:avatarOwnerId }));
+      else window.localStorage.removeItem(AVATAR_STORAGE_KEY);
+    } catch (e) { /* stockage plein ou bloqué : la photo reste affichée pour la session */ }
+  }
+  (function restoreLocalAvatar(){
+    var local = readLocalAvatar();
+    if (local){ currentAvatar = local.data; avatarOwnerId = local.owner; }
+  })();
+  function avatarImgHtml(){
+    return currentAvatar ? '<img src="' + currentAvatar + '" alt="">' : "";
+  }
+  function paintAvatar(){
+    var initial = currentUser
+      ? (accountDisplayName().trim().charAt(0).toUpperCase() || "?") : "?";
+    var profileAvatar = $("profile-avatar");
+    if (currentAvatar) profileAvatar.innerHTML = avatarImgHtml();
+    else if (currentUser) profileAvatar.textContent = initial;
+    else profileAvatar.innerHTML = defaultAvatarHtml;
+    var userAvatar = $("account-user-avatar");
+    if (userAvatar){
+      if (currentAvatar) userAvatar.innerHTML = avatarImgHtml();
+      else userAvatar.textContent = initial;
+    }
+    var preview = $("avatar-dialog-preview");
+    if (preview){
+      if (currentAvatar) preview.innerHTML = avatarImgHtml();
+      else if (currentUser) preview.textContent = initial;
+      else preview.innerHTML = defaultAvatarHtml;
+    }
+    var removeBtn = $("avatar-remove-btn");
+    if (removeBtn) removeBtn.hidden = !currentAvatar;
+    var intro = $("avatar-dialog-intro");
+    if (intro) intro.textContent = currentUser
+      ? "Choisis une photo, elle sera recadrée en rond et sauvegardée sur ton compte ToNight."
+      : "Choisis une photo, elle sera recadrée en rond. Sans compte, elle reste sur cet appareil : connecte-toi pour la retrouver partout.";
+  }
+  async function saveAvatarToAccount(data){
+    if (!supabaseClient || !currentUser || avatarSyncing) return false;
+    avatarSyncing = true;
+    try {
+      var result = await supabaseClient.auth.updateUser({ data:{ avatar:data || null } });
+      if (result.error) return false;
+      if (result.data && result.data.user) currentUser = result.data.user;
+      else if (currentUser.user_metadata) currentUser.user_metadata.avatar = data || null;
+      /* Colonne profiles.avatar si elle existe côté serveur : best effort,
+         les métadonnées du compte restent la source qui fait foi. */
+      try {
+        await supabaseClient.from("profiles")
+          .update({ avatar:data || null }).eq("id", currentUser.id);
+      } catch (e) { /* colonne absente : rien à faire */ }
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      avatarSyncing = false;
+    }
+  }
+  function applyAvatar(data){
+    currentAvatar = validAvatarData(data) ? data : "";
+    avatarOwnerId = currentUser ? currentUser.id : null;
+    writeLocalAvatar();
+    renderAccountUI();
+    if (!currentUser){
+      toast(currentAvatar
+        ? "Photo de profil gardée sur cet appareil. Connecte-toi pour la sauvegarder sur ton compte."
+        : "Photo de profil retirée.");
+      return;
+    }
+    saveAvatarToAccount(currentAvatar).then(function(ok){
+      if (ok) toast(currentAvatar ? "Photo de profil mise à jour." : "Photo de profil retirée.");
+      else toast("Photo gardée sur cet appareil, mais la sauvegarde sur ton compte a échoué. Réessaie dans un instant.");
+    });
+  }
+  /* À la connexion : la photo du compte gagne ; à défaut, une photo
+     choisie sur cet appareil (sans compte, ou pour ce compte) part
+     sur le compte. La photo d'un autre compte gardée sur l'appareil
+     n'est jamais affichée pour celui-ci. */
+  function syncAvatarWithAccount(user){
+    var meta = user.user_metadata ? user.user_metadata.avatar : undefined;
+    if (validAvatarData(meta)){
+      currentAvatar = meta;
+      avatarOwnerId = user.id;
+      writeLocalAvatar();
+      return;
+    }
+    if (meta === null && avatarOwnerId === user.id){
+      currentAvatar = "";
+      avatarOwnerId = null;
+      writeLocalAvatar();
+      return;
+    }
+    if (currentAvatar && (!avatarOwnerId || avatarOwnerId === user.id)){
+      avatarOwnerId = user.id;
+      writeLocalAvatar();
+      saveAvatarToAccount(currentAvatar);
+      return;
+    }
+    if (currentAvatar && avatarOwnerId && avatarOwnerId !== user.id){
+      currentAvatar = "";
+      return;
+    }
+    if (supabaseClient){
+      supabaseClient.from("profiles").select("avatar").eq("id", user.id).maybeSingle()
+        .then(function(result){
+          if (!result.error && result.data && validAvatarData(result.data.avatar) &&
+              currentUser && currentUser.id === user.id && !currentAvatar){
+            currentAvatar = result.data.avatar;
+            avatarOwnerId = user.id;
+            writeLocalAvatar();
+            renderAccountUI();
+          }
+        }).catch(function(){ /* colonne avatar absente : les métadonnées suffisent */ });
+    }
+  }
+  function restoreAvatarAfterLogout(){
+    var local = readLocalAvatar();
+    currentAvatar = local ? local.data : "";
+    avatarOwnerId = local ? local.owner : null;
+  }
+  function processAvatarFile(file){
+    if (!file) return;
+    if (file.type && file.type.indexOf("image/") !== 0){
+      toast("Choisis une image pour ta photo de profil.");
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024){
+      toast("Cette photo est trop lourde. Choisis-en une autre.");
+      return;
+    }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        if (!side) throw new Error("image vide");
+        var sx = (img.naturalWidth - side) / 2;
+        var sy = (img.naturalHeight - side) / 2;
+        function encode(size, quality){
+          var canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          canvas.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          return canvas.toDataURL("image/jpeg", quality);
+        }
+        var data = encode(256, 0.85);
+        var quality = 0.85;
+        while (data.length > 140000 && quality > 0.5){
+          quality -= 0.12;
+          data = encode(256, quality);
+        }
+        if (data.length > 140000) data = encode(192, 0.72);
+        URL.revokeObjectURL(url);
+        applyAvatar(data);
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        toast("Impossible de lire cette photo. Essaie une autre image.");
+      }
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      toast("Impossible de lire cette photo. Essaie une autre image (JPG ou PNG).");
+    };
+    img.src = url;
+  }
+  function openAvatarDialog(){
+    paintAvatar();
+    var dialogEl = $("avatar-dialog");
+    if (typeof dialogEl.showModal === "function"){
+      if (!dialogEl.open) dialogEl.showModal();
+    } else dialogEl.setAttribute("open", "");
+  }
+  function closeAvatarDialog(){
+    var dialogEl = $("avatar-dialog");
+    if (typeof dialogEl.close === "function" && dialogEl.open) dialogEl.close();
+    else dialogEl.removeAttribute("open");
+  }
+  $("avatar-edit-btn").addEventListener("click", openAvatarDialog);
+  $("avatar-close").addEventListener("click", closeAvatarDialog);
+  $("avatar-cancel").addEventListener("click", closeAvatarDialog);
+  $("avatar-dialog").addEventListener("click", function(event){
+    var rect = $("avatar-dialog").getBoundingClientRect();
+    var inside = event.clientX >= rect.left && event.clientX <= rect.right &&
+                 event.clientY >= rect.top && event.clientY <= rect.bottom;
+    if (!inside) closeAvatarDialog();
+  });
+  $("avatar-import-btn").addEventListener("click", function(){
+    closeAvatarDialog();
+    $("avatar-import-input").click();
+  });
+  $("avatar-camera-btn").addEventListener("click", function(){
+    closeAvatarDialog();
+    $("avatar-camera-input").click();
+  });
+  $("avatar-remove-btn").addEventListener("click", function(){
+    closeAvatarDialog();
+    applyAvatar("");
+  });
+  ["avatar-import-input", "avatar-camera-input"].forEach(function(id){
+    $(id).addEventListener("change", function(event){
+      var file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      processAvatarFile(file);
+    });
+  });
+
   /* ---------- Note moyenne des utilisateurs ToNight ----------
      Moyenne des étoiles données par tous les utilisateurs du site,
      affichée dans la fiche et dans le pavé Swipe. Elle vient d'une
@@ -3040,7 +3354,10 @@
     }
     if (currentUser){
       var pseudo = accountDisplayName();
-      return '<div class="account-panel-inner"><div class="account-panel-copy">' +
+      return '<div class="account-panel-inner">' +
+        '<span class="account-panel-avatar" aria-hidden="true">' +
+          (currentAvatar ? avatarImgHtml() : esc(pseudo.trim().charAt(0).toUpperCase() || "?")) +
+        '</span><div class="account-panel-copy">' +
         "<h2>" + esc(pseudo) + "</h2>" +
         "<p>Compte connecté : ta watchlist, tes films vus, tes notes et tes favoris sont sauvegardés.</p>" +
         '<p class="sync-status' + ((failedSyncIds.size || lastAccountLoadError) ? " error" : "") + '">' + esc(syncStatusText()) + "</p></div>" +
@@ -3063,18 +3380,18 @@
     if (currentUser){
       var pseudo = accountDisplayName();
       accountBtn.innerHTML = '<span class="account-initial" aria-hidden="true">' +
-        esc(pseudo.trim().charAt(0).toUpperCase() || "?") + '</span><span class="account-name">' + esc(pseudo) + "</span>";
+        (currentAvatar ? avatarImgHtml() : esc(pseudo.trim().charAt(0).toUpperCase() || "?")) +
+        '</span><span class="account-name">' + esc(pseudo) + "</span>";
       accountBtn.setAttribute("aria-label", "Ouvrir le compte de " + pseudo);
       $("gouts-title").textContent = pseudo;
       $("profile-handle").textContent = "Compte ToNight connecté · watchlist, films vus, notes et favoris sauvegardés.";
-      $("profile-avatar").textContent = pseudo.trim().charAt(0).toUpperCase() || "?";
     } else {
       accountBtn.innerHTML = '<span class="account-initial" aria-hidden="true">?</span><span class="account-name">Compte</span>';
       accountBtn.setAttribute("aria-label", "Ouvrir mon compte");
       $("gouts-title").textContent = "Ton profil";
       $("profile-handle").textContent = "Tes goûts, tes règles — les suggestions suivent ça partout sur le site.";
-      $("profile-avatar").innerHTML = defaultAvatarHtml;
     }
+    paintAvatar();
     document.querySelectorAll("[data-account-panel]").forEach(function(panel){
       panel.innerHTML = accountPanelHtml(panel.getAttribute("data-account-panel"));
     });
@@ -3402,11 +3719,13 @@
       currentPseudo = "";
       loadedAccountId = null;
       lastAccountLoadError = false;
+      restoreAvatarAfterLogout();
       renderAccountUI();
       return Promise.resolve(false);
     }
     currentUser = user;
     if (user.user_metadata && user.user_metadata.pseudo) currentPseudo = user.user_metadata.pseudo;
+    syncAvatarWithAccount(user);
     renderAccountUI();
     if (typeof mergeAccountReminders === "function") mergeAccountReminders();
     if (loadedAccountId === user.id && !lastAccountLoadError) return Promise.resolve(true);
