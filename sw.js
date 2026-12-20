@@ -35,4 +35,8 @@ window.TONIGHT_RAW = (window.TONIGHT_RAW || []).concat([
 ["Dragons",2010,98,"animation aventure famille fantastique","vibrer douceur rire","e","tp","int","p","Un jeune Viking se lie d’amitié avec le dragon qu’il devait tuer."],
 ["Dragons 2",2014,102,"animation aventure famille fantastique","vibrer douceur","e","fam","int","p","Harold et Krokmou découvrent une grotte remplie de dragons sauvages."],
 ["Moi, moche et méchant",2010,95,"animation humour famille","rire douceur","d","tp","int","p","Un super-méchant adopte trois orphelines pour son plan diabolique."],
-["Les Minions"
+["Les Minions",2015,91,"animation humour famille","rire","d","tp","int","p","Les Minions cherchent le méchant le plus méchant à servir."],
+["Super Mario Bros. le film",2023,92,"animation aventure humour famille","rire vibrer","d","tp","int","p","Mario et Luigi débarquent dans le Royaume Champignon."],
+["Migration",2023,83,"animation famille humour aventure","rire douceur vibrer","d","tp","int","p","Une famille de canards traverse les États-Unis en volant."],
+["Le Chat potté 2",2022,102,"animation aventure humour famille","rire vibrer douceur","e","tp","int","p","Le Chat potté part en quête de la dernière étoile à vœu."],
+["Madagascar",2005,86,"animation humour famille aventure","rire","d","tp","int","p","Quatre animaux du zoo de New York se r
