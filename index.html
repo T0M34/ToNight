@@ -4281,7 +4281,8 @@
     if (local){ currentAvatar = local.data; avatarOwnerId = local.owner; }
   })();
   function avatarImgHtml(){
-    return currentAvatar ? '<img src="' + currentAvatar + '" alt="">' : "";
+    if (!currentAvatar || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(currentAvatar)) return "";
+    return '<img src="' + esc(currentAvatar) + '" alt="">';
   }
   function paintAvatar(){
     var initial = currentUser
@@ -5884,14 +5885,14 @@
   /* Affiche réelle quand on l'a, sinon affiche typographique aux couleurs du genre. */
   function posterHtml(movie, wrapCls, mini){
     var inner = movie.poster
-      ? '<img src="' + movie.poster + '" alt="Affiche du film ' + esc(movie.title) +
-        '" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-poster-id="' + movie.id + '"' +
+      ? '<img src="' + esc(movie.poster) + '" alt="Affiche du film ' + esc(movie.title) +
+        '" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-poster-id="' + esc(movie.id) + '"' +
         (mini ? ' data-poster-mini="1"' : "") + ">"
       : typoPosterHtml(movie, mini);
     return '<div class="poster-wrap ' + (wrapCls || "") + '">' + inner + "</div>";
   }
   function backdropHtml(movie){
-    if (movie.poster) return '<img src="' + movie.poster + '" alt="" decoding="async" data-backdrop-id="' + movie.id + '">';
+    if (movie.poster) return '<img src="' + esc(movie.poster) + '" alt="" decoding="async" referrerpolicy="no-referrer" data-backdrop-id="' + esc(movie.id) + '">';
     var colors = posterColors(movie);
     return '<div class="typo-backdrop" aria-hidden="true" style="background:linear-gradient(' +
       posterAngle(movie) + "deg," + colors[0] + "," + colors[1] + ')"><span>' + esc(movie.title) + "</span></div>";
@@ -8532,6 +8533,15 @@
     var pseudo = (typeof currentPseudo !== "undefined" && currentPseudo) ||
       (currentUser && currentUser.user_metadata && currentUser.user_metadata.pseudo) ||
       "Visiteur";
+    try {
+      var lastSupport = Number(localStorage.getItem("tonight-support-last") || 0);
+      if (Date.now() - lastSupport < 60000){
+        btn.disabled = false; btn.textContent = "Envoyer au créateur";
+        setSupportStatus("Attends une minute entre deux messages, merci.", "error");
+        return;
+      }
+      localStorage.setItem("tonight-support-last", String(Date.now()));
+    } catch(e){}
     supabaseClient.from("support_messages").insert({
       sujet:sujet,
       message:message.slice(0, 2000),
