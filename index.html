@@ -1063,6 +1063,7 @@
   .review-saved{color:var(--body);font-style:italic;line-height:1.6;background:var(--panel);border:1px solid transparent;border-radius:14px;padding:13px 15px;margin-bottom:11px}
 
   .account-dialog{width:min(560px,calc(100vw - 28px))}
+  .welcome-dialog{width:min(480px,calc(100vw - 28px))}
   .account-dialog-inner{padding:clamp(24px,5vw,38px);position:relative;max-height:calc(100dvh - 28px);overflow:auto}
   .account-dialog h2{font-size:clamp(1.8rem,6vw,2.5rem);overflow-wrap:anywhere;word-break:break-word;padding-right:48px}
   .account-dialog .intro{color:var(--muted);line-height:1.6;margin-top:9px}
@@ -2644,6 +2645,18 @@
   </div>
 </dialog>
 
+<dialog class="account-dialog welcome-dialog" id="welcome-account-dialog" aria-labelledby="welcome-account-title">
+  <div class="account-dialog-inner">
+    <button class="dialog-close" id="welcome-account-close" type="button" aria-label="Fermer">×</button>
+    <h2 id="welcome-account-title">Ne perds pas tes films</h2>
+    <p class="intro">Sans compte, ta watchlist, tes notes, tes favoris et tes suggestions personnalisées disparaissent dès que tu fermes le site. Crée un compte gratuit : tout est sauvegardé et tu retrouves tes films à chaque connexion, sur n’importe quel appareil.</p>
+    <div class="account-dialog-actions">
+      <button class="btn btn-green" id="welcome-account-signup" type="button">Créer un compte</button>
+      <button class="btn btn-ghost" id="welcome-account-later" type="button">Plus tard</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="avatar-dialog" id="avatar-dialog" aria-labelledby="avatar-dialog-title">
   <div class="avatar-dialog-inner">
     <button class="dialog-close" id="avatar-close" type="button" aria-label="Fermer">×</button>
@@ -3122,24 +3135,30 @@
   }
   function likedOverlap(movie){ return movie.tags.filter(function(t){ return state.liked.has(t); }).length; }
 
-  /* ---------- Compatibilité apprise de tes films ----------
+  /* ---------- Compatibilité apprise de tes films, PAR THÈME ----------
      Le % de compatibilité (et les notifications > 95 %) se calcule par
-     similarité de thème avec les films que tu as marqués : favoris (poids
-     fort), films vus et notés (étoiles données), watchlist. Jamais à partir
-     des filtres choisis (genres cochés, plateformes…) : un film proche de
-     tes films aimés — même style, thèmes et dénouements qui se ressemblent,
-     ex. Fight Club 5 étoiles → Shutter Island — monte, les autres non.
-     Quand la note moyenne des utilisateurs ToNight d'un film est connue,
-     elle ajuste aussi un peu le % (film très bien noté par les autres :
-     petit bonus, mal noté : petit malus). Genres, ambiance, décennie, durée, attention, origine et
-     public forment un profil de goûts ; chaque film du catalogue est comparé
-     à ce profil (similarité cosinus). Plus tu marques de films, plus le
-     profil est sûr et plus les % deviennent précis et tranchés. Les notes
-     basses (1-2 étoiles) poussent au contraire les films du même style vers
-     le bas. Sans aucun film marqué, aucun % n'est inventé : matchPct renvoie
-     null et l'interface invite à marquer des films pour débloquer le calcul.
-     Le profil est recalculé à chaque refresh(), donc dès qu'un favori, un vu,
-     une note ou la watchlist change, et après le chargement du compte. */
+     thème, jamais en moyennant tous tes goûts entre eux. Tes films
+     marqués — favoris (poids fort), films vus et notés (étoiles données),
+     watchlist — sont regroupés en thèmes séparés selon leur proximité
+     de genre, d'ambiance et d'attention : Shutter Island + Fight Club +
+     Se7en forment un thème « films à plot twist » ; si tu aimes aussi
+     Le Roi Lion, l'animation forme un deuxième thème, en parallèle,
+     sans diluer le premier ni être dilué par lui.
+     Un film candidat est scoré par rapport à CHAQUE thème, et seul son
+     meilleur thème compte (le maximum, pas une moyenne globale) : un
+     film entre les deux thèmes ne cumule pas les deux, un film très
+     proche d'un seul thème monte haut. Même réalisateur, même acteur,
+     même scénariste, décennie et format ne comptent qu'à l'intérieur
+     du thème concerné. Les notes basses (1-2 étoiles) forment de leur
+     côté un signal séparé qui fait baisser les films du même style.
+     Jamais à partir des filtres choisis (genres cochés, plateformes…) :
+     seuls tes films aimés, vus et notés nourrissent la compatibilité.
+     Quand la note moyenne des utilisateurs ToNight d'un film est
+     connue, elle ajuste aussi un peu le %. Sans aucun film marqué,
+     aucun % n'est inventé : matchPct renvoie null et l'interface invite
+     à marquer des films pour débloquer le calcul. Le profil est
+     recalculé à chaque refresh(), donc dès qu'un favori, un vu, une
+     note ou la watchlist change, et après le chargement du compte. */
   var tasteCache = null;
   var GENRE_PHRASES = { humour:"les comédies", action:"les films d’action",
     animation:"l’animation", famille:"les films de famille", mystere:"les mystères",
@@ -3150,7 +3169,116 @@
   var MOOD_PHRASES = { rire:"ambiance pour rire", vibrer:"ambiance pour vibrer",
     reflechir:"ambiance pour réfléchir", douceur:"ambiance douceur et émotions",
     enqueter:"ambiance mystère et enquête", frissonner:"ambiance qui fait frissonner" };
+  /* Deux films rejoignent le même thème si leur proximité de thème
+     dépasse ce seuil ; en dessous, ils restent en parallèle. */
+  var THEME_SIMILARITY_THRESHOLD = 0.45;
   function decadeKey(year){ return year < 1960 ? "avant1960" : String(Math.floor(year / 10) * 10); }
+  /* Vecteur de thème d'un film : genres (les premiers comptent le
+     plus), ambiances, niveau d'attention et public. Décennie, durée,
+     origine et personnes sont traités à part, dans chaque thème. */
+  function themeEntries(movie){
+    var entries = [];
+    movie.tags.forEach(function(t, i){
+      entries.push(["g:" + t, [1.15, 1, 0.85, 0.7][Math.min(i, 3)]]);
+    });
+    movie.moods.forEach(function(m, i){
+      entries.push(["m:" + m, i === 0 ? 0.8 : 0.65]);
+    });
+    entries.push(["a:" + movie.attention, movie.attention === "equilibre" ? 0.3 : 0.55]);
+    entries.push(["p:" + movie.public, 0.3]);
+    return entries;
+  }
+  function themeVector(movie){
+    var map = {}, norm = 0;
+    themeEntries(movie).forEach(function(entry){
+      map[entry[0]] = entry[1];
+      norm += entry[1] * entry[1];
+    });
+    return { map:map, norm:Math.sqrt(norm) };
+  }
+  function vectorSimilarity(map, norm, otherMap, otherNorm){
+    if (!norm || !otherNorm) return 0;
+    var dot = 0;
+    Object.keys(map).forEach(function(key){
+      if (otherMap[key]) dot += map[key] * otherMap[key];
+    });
+    return dot / (norm * otherNorm);
+  }
+  function newThemeCluster(){
+    return { films:[], evidence:0, centroidSum:{}, centroid:{}, centroidNorm:0,
+      tagShare:{}, moodShare:{}, attentionShare:{},
+      decade:{}, duration:{}, origin:{},
+      director:{}, actor:{}, writer:{}, peopleSource:{},
+      loved:[], label:"", confidence:0.84 };
+  }
+  function clusterShare(cluster, map, key){
+    return cluster.evidence ? (map[key] || 0) / cluster.evidence : 0;
+  }
+  function addFilmToCluster(cluster, movie, weight){
+    cluster.films.push({ movie:movie, weight:weight });
+    cluster.evidence += weight;
+    themeEntries(movie).forEach(function(entry){
+      cluster.centroidSum[entry[0]] =
+        (cluster.centroidSum[entry[0]] || 0) + entry[1] * weight;
+    });
+    function bump(map, key, w){ map[key] = (map[key] || 0) + w; }
+    movie.tags.forEach(function(t){ bump(cluster.tagShare, t, weight); });
+    movie.moods.forEach(function(m){ bump(cluster.moodShare, m, weight); });
+    bump(cluster.attentionShare, movie.attention, weight);
+    bump(cluster.decade, decadeKey(movie.year), weight);
+    bump(cluster.duration, durationBucket(movie.minutes), weight);
+    bump(cluster.origin, movie.origin, weight);
+    if (movie.director){
+      bump(cluster.director, movie.director, weight);
+      if (weight >= 3 && !cluster.peopleSource["r:" + movie.director])
+        cluster.peopleSource["r:" + movie.director] = movie.title;
+    }
+    (movie.actors || []).slice(0, 3).forEach(function(actor){
+      bump(cluster.actor, actor, weight);
+      if (weight >= 3 && !cluster.peopleSource["c:" + actor])
+        cluster.peopleSource["c:" + actor] = movie.title;
+    });
+    if (movie.writer){
+      bump(cluster.writer, movie.writer, weight);
+      if (weight >= 3 && !cluster.peopleSource["w:" + movie.writer])
+        cluster.peopleSource["w:" + movie.writer] = movie.title;
+    }
+  }
+  function clusterCentroid(cluster){
+    var centroid = {}, norm = 0;
+    Object.keys(cluster.centroidSum).forEach(function(key){
+      centroid[key] = cluster.centroidSum[key] / cluster.evidence;
+      norm += centroid[key] * centroid[key];
+    });
+    return { map:centroid, norm:Math.sqrt(norm) };
+  }
+  /* Nom lisible du thème, d'après ce qui domine dans ses films. */
+  function themeLabel(cluster){
+    function tag(t){ return clusterShare(cluster, cluster.tagShare, t); }
+    function mood(m){ return clusterShare(cluster, cluster.moodShare, m); }
+    if (tag("animation") >= 0.5) return "l’animation";
+    if (tag("thriller") >= 0.5 && (tag("mystere") >= 0.3 || tag("reflexion") >= 0.3) &&
+        mood("reflechir") >= 0.5 &&
+        clusterShare(cluster, cluster.attentionShare, "concentre") >= 0.5)
+      return "les films à plot twist";
+    if (tag("horreur") >= 0.5) return "les films d’horreur";
+    if (tag("humour") >= 0.5 && mood("rire") >= 0.5) return "les comédies";
+    if (tag("sf") >= 0.5) return "la science-fiction";
+    if (tag("fantastique") >= 0.5) return "le fantastique";
+    if (tag("romance") >= 0.5) return "les romances";
+    if (tag("guerre") >= 0.5) return "les films de guerre";
+    if (tag("western") >= 0.5) return "les westerns";
+    if (tag("famille") >= 0.5) return "les films de famille";
+    var topTags = Object.keys(cluster.tagShare)
+      .sort(function(a, b){ return cluster.tagShare[b] - cluster.tagShare[a]; })
+      .filter(function(t){ return tag(t) >= 0.35; })
+      .slice(0, 2);
+    if (!topTags.length)
+      topTags = Object.keys(cluster.tagShare)
+        .sort(function(a, b){ return cluster.tagShare[b] - cluster.tagShare[a]; })
+        .slice(0, 1);
+    return topTags.map(function(t){ return GENRE_PHRASES[t] || t; }).join(" et ");
+  }
   function tasteProfile(){
     if (tasteCache) return tasteCache;
     var weights = {};
@@ -3160,152 +3288,198 @@
       addWeight(id, note ? { 1:-3.8, 2:-2.2, 3:0.7, 4:3, 5:4.5 }[note] : 0.8);
     });
     saved.forEach(function(id){ addWeight(id, 1.8); });
-    var profile = { vector:{}, norm:0, evidence:0, films:0, loved:[], lovedVectors:[], scoreCache:{},
-      favs:likedFilms.size, seenCount:seen.size, rated:0, watch:saved.size,
-      genre:{}, mood:{}, decade:{}, duration:{}, attention:{}, origin:{},
-      director:{}, actor:{}, writer:{}, peopleSource:{} };
+    var profile = { films:0, evidence:0, clusters:[], disliked:[], scoreCache:{},
+      favs:likedFilms.size, seenCount:seen.size, rated:0, watch:saved.size };
     seen.forEach(function(note){ if (note) profile.rated++; });
-    function bump(map, key, w){ map[key] = (map[key] || 0) + w; }
+    var positives = [], negatives = [];
     Object.keys(weights).forEach(function(id){
       var movie = byId[id];
       if (!movie) return;
       var w = Math.max(-6, Math.min(9, weights[id]));
       profile.films++;
       profile.evidence += Math.abs(w);
-      if (w >= 3) profile.loved.push({ movie:movie, weight:w });
-      movie.tags.forEach(function(t){ bump(profile.genre, t, w); bump(profile.vector, "g:" + t, w); });
-      movie.moods.forEach(function(m){ bump(profile.mood, m, w); bump(profile.vector, "m:" + m, w * 0.75); });
-      bump(profile.decade, decadeKey(movie.year), w);
-      bump(profile.vector, "d:" + decadeKey(movie.year), w * 0.5);
-      bump(profile.duration, durationBucket(movie.minutes), w);
-      bump(profile.vector, "u:" + durationBucket(movie.minutes), w * 0.35);
-      bump(profile.attention, movie.attention, w);
-      bump(profile.vector, "a:" + movie.attention, w * 0.45);
-      bump(profile.origin, movie.origin, w);
-      bump(profile.vector, "o:" + movie.origin, w * 0.3);
-      bump(profile.vector, "p:" + movie.public, w * 0.2);
-      /* Même réalisateur, même acteur, même scénariste que tes films aimés :
-         signaux forts de proximité de thème. */
-      if (movie.director){
-        bump(profile.director, movie.director, w);
-        bump(profile.vector, "r:" + movie.director, w * 1.1);
-        if (w >= 3 && !profile.peopleSource["r:" + movie.director])
-          profile.peopleSource["r:" + movie.director] = movie.title;
-      }
-      (movie.actors || []).slice(0, 3).forEach(function(actor){
-        bump(profile.actor, actor, w);
-        bump(profile.vector, "c:" + actor, w * 0.55);
-        if (w >= 3 && !profile.peopleSource["c:" + actor])
-          profile.peopleSource["c:" + actor] = movie.title;
+      if (w > 0) positives.push({ movie:movie, weight:w });
+      else if (w < 0) negatives.push({ movie:movie, weight:-w });
+    });
+    positives.sort(function(a, b){ return b.weight - a.weight; });
+    negatives.sort(function(a, b){ return b.weight - a.weight; });
+    /* Regroupement en thèmes séparés, du film le plus fort au plus
+       faible : un film rejoint le thème dont il est le plus proche si
+       la proximité suffit, sinon il ouvre son propre thème en
+       parallèle. Un signal faible seul (vu sans note, 3 étoiles) ne
+       crée pas un thème à lui tout seul quand des thèmes forts
+       existent déjà : il renforce seulement le thème qu'il rejoint. */
+    var hasStrong = positives.some(function(entry){ return entry.weight >= 1.8; });
+    positives.slice(0, 240).forEach(function(entry){
+      var vector = themeVector(entry.movie);
+      var best = null, bestSim = 0;
+      profile.clusters.forEach(function(cluster){
+        var centroid = clusterCentroid(cluster);
+        var sim = vectorSimilarity(vector.map, vector.norm, centroid.map, centroid.norm);
+        if (sim > bestSim){ bestSim = sim; best = cluster; }
       });
-      if (movie.writer){
-        bump(profile.writer, movie.writer, w);
-        bump(profile.vector, "w:" + movie.writer, w * 0.65);
-        if (w >= 3 && !profile.peopleSource["w:" + movie.writer])
-          profile.peopleSource["w:" + movie.writer] = movie.title;
+      if (best && bestSim >= THEME_SIMILARITY_THRESHOLD)
+        addFilmToCluster(best, entry.movie, entry.weight);
+      else if (entry.weight >= 1.8 || !hasStrong){
+        var cluster = newThemeCluster();
+        addFilmToCluster(cluster, entry.movie, entry.weight);
+        profile.clusters.push(cluster);
       }
     });
-    /* Les genres cochés dans les filtres/le profil ne comptent PAS ici :
-       seuls tes films aimés, vus et notés nourrissent la compatibilité.
-       Vecteurs de tes films aimés (favoris, 4-5 étoiles), précalculés pour
-       mesurer la proximité directe thème/style/dénouement avec chaque film
-       candidat (les 24 plus forts suffisent). */
-    profile.loved.sort(function(a, b){ return b.weight - a.weight; });
-    profile.lovedVectors = profile.loved.slice(0, 24).map(function(entry){
-      var map = {}, norm = 0;
-      candidateEntries(entry.movie).forEach(function(e){
-        map[e[0]] = e[1];
-        norm += e[1] * e[1];
-      });
-      return { movie:entry.movie, weight:entry.weight, map:map, norm:Math.sqrt(norm) };
+    profile.clusters.forEach(function(cluster){
+      var centroid = clusterCentroid(cluster);
+      cluster.centroid = centroid.map;
+      cluster.centroidNorm = centroid.norm;
+      cluster.films.sort(function(a, b){ return b.weight - a.weight; });
+      /* Films aimés du thème (favoris, 4-5 étoiles), pour mesurer la
+         proximité directe avec un film que tu adores, dans ce thème. */
+      cluster.loved = cluster.films
+        .filter(function(entry){ return entry.weight >= 3; })
+        .slice(0, 16)
+        .map(function(entry){
+          var vector = themeVector(entry.movie);
+          return { movie:entry.movie, weight:entry.weight,
+            map:vector.map, norm:vector.norm };
+        });
+      /* Confiance du thème : plus il contient de films marqués fort,
+         plus ses % sont tranchés. Un thème sans aucun film vraiment
+         aimé (watchlist ou vus sans note seulement) reste prudent. */
+      cluster.confidence = 0.84 + 0.16 * (cluster.evidence / (cluster.evidence + 6));
+      if (!cluster.loved.length)
+        cluster.confidence = Math.min(cluster.confidence, 0.86);
+      cluster.label = themeLabel(cluster);
     });
-    Object.keys(profile.vector).forEach(function(k){
-      profile.norm += profile.vector[k] * profile.vector[k];
+    profile.clusters.sort(function(a, b){ return b.evidence - a.evidence; });
+    profile.disliked = negatives.slice(0, 24).map(function(entry){
+      var vector = themeVector(entry.movie);
+      return { movie:entry.movie, weight:entry.weight,
+        map:vector.map, norm:vector.norm };
     });
-    profile.norm = Math.sqrt(profile.norm);
-    profile.confidence = 0.78 + 0.22 * (profile.evidence / (profile.evidence + 8));
     tasteCache = profile;
     return profile;
   }
-  function candidateEntries(movie){
-    var entries = [];
-    movie.tags.forEach(function(t){ entries.push(["g:" + t, 1]); });
-    movie.moods.forEach(function(m){ entries.push(["m:" + m, 0.75]); });
-    entries.push(["d:" + decadeKey(movie.year), 0.5]);
-    entries.push(["u:" + durationBucket(movie.minutes), 0.35]);
-    entries.push(["a:" + movie.attention, 0.45]);
-    entries.push(["o:" + movie.origin, 0.3]);
-    entries.push(["p:" + movie.public, 0.2]);
-    if (movie.director) entries.push(["r:" + movie.director, 1.1]);
-    (movie.actors || []).slice(0, 3).forEach(function(actor){
-      entries.push(["c:" + actor, 0.55]);
+  /* Vrai si un de tes thèmes aimés est dominé par ce genre (ex.
+     l'animation avec Le Roi Lion en favori) : sert à ne pas écarter
+     ce genre des suggestions sous prétexte qu'un autre thème existe. */
+  function tasteLovesTag(tag){
+    return tasteProfile().clusters.some(function(cluster){
+      return cluster.evidence >= 3 &&
+        clusterShare(cluster, cluster.tagShare, tag) >= 0.5;
     });
-    if (movie.writer) entries.push(["w:" + movie.writer, 0.65]);
-    return entries;
+  }
+  function matchDetail(movie){
+    var profile = tasteProfile();
+    if (profile.scoreCache[movie.id]) return profile.scoreCache[movie.id];
+    var detail = { score:50, cluster:null, clusterIndex:-1, sim:0, nearest:[] };
+    if (profile.films){
+      var vector = themeVector(movie);
+      /* Score dans chaque thème, séparément. Le thème retenu est le
+         meilleur (maximum) : les autres thèmes ne diluent rien et un
+         film entre deux thèmes ne cumule pas les deux. */
+      var scored = profile.clusters.map(function(cluster, index){
+        var sim = vectorSimilarity(vector.map, vector.norm,
+          cluster.centroid, cluster.centroidNorm);
+        /* Échelle calibrée : les traits communs à presque tous les
+           films (public, attention équilibrée…) gonflent la
+           similarité brute, on recentre avant de convertir en %. Un
+           film du même thème que tes favoris dépasse 85-90 %, un film
+           sans rapport avec aucun de tes thèmes reste vers 45-55 %. */
+        var adjusted = (sim - 0.22) / 0.78;
+        var score = adjusted >= 0
+          ? 50 + 50 * Math.pow(adjusted, 1.25) * cluster.confidence
+          : 50 + 50 * adjusted * cluster.confidence;
+        /* Même réalisateur, même acteur, même scénariste que les films
+           aimés de CE thème : la compatibilité monte dans la zone des
+           80 % et plus, sans emprunter aux autres thèmes. */
+        var peopleBonus = 0;
+        if (movie.director)
+          peopleBonus += Math.min(6, (cluster.director[movie.director] || 0) * 0.7);
+        var actorBonus = 0;
+        (movie.actors || []).slice(0, 3).forEach(function(actor){
+          actorBonus += (cluster.actor[actor] || 0) * 0.35;
+        });
+        peopleBonus += Math.min(4, actorBonus);
+        if (movie.writer)
+          peopleBonus += Math.min(5, (cluster.writer[movie.writer] || 0) * 0.5);
+        score += Math.max(0, Math.min(8, peopleBonus));
+        /* Décennie, format et origine dominants dans ce thème :
+           petit bonus, toujours à l'intérieur du thème. */
+        var secondary = 0;
+        if (clusterShare(cluster, cluster.decade, decadeKey(movie.year)) >= 0.6)
+          secondary += 1.5;
+        if (clusterShare(cluster, cluster.duration, durationBucket(movie.minutes)) >= 0.7)
+          secondary += 1;
+        if (movie.origin === "francais" &&
+            clusterShare(cluster, cluster.origin, "francais") >= 0.7)
+          secondary += 1;
+        score += Math.min(3, secondary);
+        return { cluster:cluster, index:index, sim:sim, score:score, nearest:[] };
+      });
+      scored.sort(function(a, b){ return b.score - a.score; });
+      /* Proximité directe avec tes films aimés du thème (favoris,
+         4-5 étoiles) : un film très proche d'un film que tu adores
+         monte fort (Fight Club et Se7en aimés font monter Shutter
+         Island, dans le thème plot twist). Calculé pour les thèmes
+         qui peuvent encore finir premiers, bonus compris. */
+      var best = null;
+      scored.slice(0, 4).forEach(function(entry){
+        if (best && entry.score + 8 < best.score) return;
+        var bestSim = 0, bestWeight = 0;
+        entry.cluster.loved.forEach(function(loved){
+          if (loved.movie.id === movie.id) return;
+          var sim = vectorSimilarity(vector.map, vector.norm, loved.map, loved.norm);
+          if (sim >= 0.5) entry.nearest.push({ movie:loved.movie, sim:sim });
+          if (sim > bestSim){ bestSim = sim; bestWeight = loved.weight; }
+        });
+        entry.nearest.sort(function(a, b){ return b.sim - a.sim; });
+        entry.nearest = entry.nearest.slice(0, 2);
+        if (bestSim > 0.6)
+          entry.score += Math.min(5, (bestSim - 0.6) * 14) *
+            Math.min(1, bestWeight / 4.5);
+        if (!best || entry.score > best.score) best = entry;
+      });
+      var score = best ? best.score : 50;
+      if (best){
+        detail.cluster = best.cluster;
+        detail.clusterIndex = best.index;
+        detail.sim = best.sim;
+        detail.nearest = best.nearest;
+      }
+      /* Films mal notés : signal séparé, lui aussi par proximité de
+         thème — un film du même style que celui que tu as détesté
+         baisse, les autres thèmes ne sont pas punis pour lui. */
+      var penalty = 0;
+      profile.disliked.forEach(function(disliked){
+        var sim = vectorSimilarity(vector.map, vector.norm,
+          disliked.map, disliked.norm);
+        if (sim > 0.55)
+          penalty = Math.max(penalty,
+            Math.min(18, (sim - 0.55) * 40) * Math.min(1, disliked.weight / 3.8));
+      });
+      score -= penalty;
+      /* Note moyenne des utilisateurs ToNight, quand elle est connue
+         (film déjà affiché en fiche/Swipe) : petit ajustement, pondéré
+         par le nombre de notes pour ne pas sur-réagir à une seule note. */
+      if (typeof communityRatings !== "undefined"){
+        var community = communityRatings[movie.id];
+        if (community && community.count)
+          score += Math.max(-3, Math.min(3, (community.avg - 3.5) * 2)) *
+            (community.count / (community.count + 5));
+      }
+      /* Plafond selon la force du thème retenu : un seul favori ne
+         produit pas des 98 % (ni des notifications > 95 %) pour tous
+         les films du même style ; il faut un thème nourri par
+         plusieurs films aimés pour approcher le maximum. */
+      var cap = detail.cluster
+        ? 90 + 8 * (detail.cluster.evidence / (detail.cluster.evidence + 6))
+        : 98;
+      detail.score = Math.max(30, Math.min(cap, score));
+    }
+    profile.scoreCache[movie.id] = detail;
+    return detail;
   }
   function matchScore(movie){
-    var profile = tasteProfile();
-    if (!profile.films || !profile.norm) return 50;
-    if (profile.scoreCache[movie.id] != null) return profile.scoreCache[movie.id];
-    var entries = candidateEntries(movie);
-    var mine = {}, dot = 0, norm = 0;
-    entries.forEach(function(entry){
-      mine[entry[0]] = entry[1];
-      dot += (profile.vector[entry[0]] || 0) * entry[1];
-      norm += entry[1] * entry[1];
-    });
-    var cos = dot / (profile.norm * Math.sqrt(norm));
-    /* Échelle calibrée : les traits communs à presque tous les films
-       (origine, public…) gonflent la similarité brute, on recentre donc
-       avant de convertir en %. Un film du même thème que tes favoris
-       dépasse 85-90 %, un film sans rapport reste vers 45-55 %. */
-    var adjusted = (cos - 0.22) / 0.78;
-    var score = adjusted >= 0
-      ? 50 + 50 * Math.pow(adjusted, 1.15) * profile.confidence
-      : 50 + 50 * adjusted * profile.confidence;
-    /* Dès qu'un film se rapproche de tes goûts — même réalisateur, même
-       acteur, même scénariste que tes films aimés — la compatibilité monte
-       dans la zone des 80 % et plus. À l'inverse, les personnes de tes
-       films mal notés font baisser le %. */
-    var peopleBonus = 0;
-    if (movie.director) peopleBonus += (profile.director[movie.director] || 0) * 1.5;
-    (movie.actors || []).slice(0, 3).forEach(function(actor){
-      peopleBonus += (profile.actor[actor] || 0) * 0.7;
-    });
-    if (movie.writer) peopleBonus += (profile.writer[movie.writer] || 0) * 0.9;
-    peopleBonus = Math.max(-10, Math.min(15, peopleBonus));
-    /* Proximité directe avec tes films aimés (favoris, 4-5 étoiles) :
-       genres, ambiance, attention, personnes… un film du même style et
-       aux thèmes/dénouements proches d'un film que tu adores monte fort
-       (Fight Club 5 étoiles fait monter Shutter Island), même si le reste
-       de ton profil est encore léger. */
-    var myNorm = Math.sqrt(norm), bestSim = 0, bestWeight = 0;
-    profile.lovedVectors.forEach(function(loved){
-      if (loved.movie.id === movie.id || !loved.norm || !myNorm) return;
-      var shared = 0;
-      Object.keys(loved.map).forEach(function(key){
-        if (mine[key]) shared += mine[key] * loved.map[key];
-      });
-      var sim = shared / (myNorm * loved.norm);
-      if (sim > bestSim){ bestSim = sim; bestWeight = loved.weight; }
-    });
-    var lovedBonus = bestSim > 0.45
-      ? Math.min(16, (bestSim - 0.45) * 36) * Math.min(1, bestWeight / 4.5)
-      : 0;
-    /* Note moyenne des utilisateurs ToNight, quand elle est connue
-       (film déjà affiché en fiche/Swipe) : petit ajustement, pondéré par
-       le nombre de notes pour ne pas sur-réagir à une seule note. */
-    var communityBonus = 0;
-    if (typeof communityRatings !== "undefined"){
-      var community = communityRatings[movie.id];
-      if (community && community.count)
-        communityBonus = Math.max(-3, Math.min(3, (community.avg - 3.5) * 2)) *
-          (community.count / (community.count + 5));
-    }
-    var finalScore = Math.max(30, Math.min(98,
-      score + peopleBonus + lovedBonus + communityBonus));
-    profile.scoreCache[movie.id] = finalScore;
-    return finalScore;
+    return matchDetail(movie).score;
   }
   function matchPct(movie){
     if (!tasteProfile().films) return null;
@@ -3315,93 +3489,54 @@
     var pct = matchPct(movie);
     return pct === null ? "Compatibilité à débloquer" : pct + " % de compatibilité";
   }
-  function topProfileKeys(map, n){
-    return Object.keys(map).filter(function(k){ return map[k] > 0; })
-      .sort(function(a, b){ return map[b] - map[a]; }).slice(0, n);
-  }
-  /* Films aimés les plus proches en thème : sert à expliquer les très
-     fortes compatibilités (« proche de Fight Club et Se7en, que tu aimes »). */
-  function nearestLoved(movie){
-    var profile = tasteProfile();
-    if (!profile.lovedVectors.length) return [];
-    var mine = {}, norm = 0;
-    candidateEntries(movie).forEach(function(entry){
-      mine[entry[0]] = entry[1];
-      norm += entry[1] * entry[1];
-    });
-    var myNorm = Math.sqrt(norm);
-    return profile.lovedVectors.filter(function(entry){ return entry.movie.id !== movie.id; })
-      .map(function(entry){
-        var dot = 0;
-        Object.keys(entry.map).forEach(function(key){
-          if (mine[key]) dot += mine[key] * entry.map[key];
-        });
-        return { movie:entry.movie, sim:myNorm && entry.norm ? dot / (myNorm * entry.norm) : 0 };
-      })
-      .filter(function(entry){ return entry.sim >= 0.45; })
-      .sort(function(a, b){ return b.sim - a.sim; })
-      .slice(0, 2);
-  }
+  /* Raison affichée : le thème qui a donné le % (« Parce que tu aimes
+     les films à plot twist, comme Fight Club et Se7en » / « Parce que
+     tu aimes l'animation, comme Le Roi Lion »), plus, dans ce même
+     thème, un même réalisateur / acteur / scénariste quand il y en a. */
   function matchReasons(movie){
     var profile = tasteProfile();
     if (!profile.films) return "";
+    var detail = matchDetail(movie);
+    var cluster = detail.cluster;
     var people = [];
-    if (movie.director && profile.director[movie.director] > 0 &&
-        profile.peopleSource["r:" + movie.director])
-      people.push("même réalisateur que " + profile.peopleSource["r:" + movie.director] +
-        " (" + movie.director + ")");
-    var sharedActor = (movie.actors || []).slice(0, 3)
-      .filter(function(actor){
-        return profile.actor[actor] > 0 && profile.peopleSource["c:" + actor];
-      })
-      .sort(function(a, b){ return profile.actor[b] - profile.actor[a]; })[0];
-    if (sharedActor)
-      people.push("avec " + sharedActor + ", comme dans " +
-        profile.peopleSource["c:" + sharedActor]);
-    if (movie.writer && profile.writer[movie.writer] > 0 &&
-        profile.peopleSource["w:" + movie.writer])
-      people.push("même scénariste que " + profile.peopleSource["w:" + movie.writer]);
-    if (people.length) return "Parce que " + people.slice(0, 2).join(" · ");
-    var pct = matchPct(movie);
-    if (pct !== null && pct >= 85){
-      var near = nearestLoved(movie);
-      if (near.length)
-        return "Proche de " + near.map(function(entry){ return entry.movie.title; }).join(" et ") +
-          ", que tu aimes";
+    if (cluster){
+      if (movie.director && cluster.director[movie.director] > 0 &&
+          cluster.peopleSource["r:" + movie.director] &&
+          cluster.peopleSource["r:" + movie.director] !== movie.title)
+        people.push("même réalisateur que " +
+          cluster.peopleSource["r:" + movie.director] +
+          " (" + movie.director + ")");
+      var sharedActor = (movie.actors || []).slice(0, 3)
+        .filter(function(actor){
+          return cluster.actor[actor] > 0 && cluster.peopleSource["c:" + actor] &&
+            cluster.peopleSource["c:" + actor] !== movie.title;
+        })
+        .sort(function(a, b){ return cluster.actor[b] - cluster.actor[a]; })[0];
+      if (sharedActor)
+        people.push("avec " + sharedActor + ", comme dans " +
+          cluster.peopleSource["c:" + sharedActor]);
+      if (movie.writer && cluster.writer[movie.writer] > 0 &&
+          cluster.peopleSource["w:" + movie.writer] &&
+          cluster.peopleSource["w:" + movie.writer] !== movie.title)
+        people.push("même scénariste que " +
+          cluster.peopleSource["w:" + movie.writer]);
     }
-    var parts = [];
+    if (cluster && detail.sim >= 0.42){
+      var reason = "Parce que tu aimes " + cluster.label;
+      if (detail.nearest.length)
+        reason += ", comme " + detail.nearest
+          .map(function(entry){ return entry.movie.title; }).join(" et ");
+      if (people.length) reason += " · " + people[0];
+      return reason;
+    }
+    if (people.length) return "Parce que " + people.slice(0, 2).join(" · ");
     if (typeof communityRatings !== "undefined"){
       var community = communityRatings[movie.id];
       if (community && community.count >= 3 && community.avg >= 4.2)
-        parts.push({ s:3, text:"très bien noté par les utilisateurs ToNight (" +
-          community.avg.toFixed(1).replace(".", ",") + "/5)" });
+        return "Parce qu’il est très bien noté par les utilisateurs ToNight (" +
+          community.avg.toFixed(1).replace(".", ",") + "/5)";
     }
-    var genre = movie.tags.slice()
-      .sort(function(a, b){ return (profile.genre[b] || 0) - (profile.genre[a] || 0); })[0];
-    if (genre && profile.genre[genre] > profile.evidence * 0.10)
-      parts.push({ s:profile.genre[genre], text:"tu aimes " + (GENRE_PHRASES[genre] || genre) });
-    var mood = movie.moods.slice()
-      .sort(function(a, b){ return (profile.mood[b] || 0) - (profile.mood[a] || 0); })[0];
-    if (mood && profile.mood[mood] > profile.evidence * 0.12)
-      parts.push({ s:profile.mood[mood] * 0.75, text:MOOD_PHRASES[mood] });
-    var dec = decadeKey(movie.year);
-    if (profile.decade[dec] > profile.evidence * 0.22)
-      parts.push({ s:profile.decade[dec] * 0.5, text:DECADE_LABELS[dec] + " comme tes films préférés" });
-    var dur = durationBucket(movie.minutes);
-    if (profile.duration[dur] > profile.evidence * 0.30)
-      parts.push({ s:profile.duration[dur] * 0.35,
-        text:{ court:"format court, comme tes préférés",
-               moyen:"durée moyenne, comme tes préférés",
-               long:"long format, comme tes préférés" }[dur] });
-    if (movie.attention !== "equilibre" && profile.attention[movie.attention] > profile.evidence * 0.30)
-      parts.push({ s:profile.attention[movie.attention] * 0.45,
-        text:movie.attention === "concentre"
-          ? "à regarder concentré, comme tu aimes" : "facile à suivre, comme tu aimes" });
-    if (movie.origin === "francais" && profile.origin.francais > profile.evidence * 0.18)
-      parts.push({ s:profile.origin.francais * 0.3, text:"film français, comme tes préférés" });
-    if (!parts.length) return "";
-    parts.sort(function(a, b){ return b.s - a.s; });
-    return "Parce que " + parts.slice(0, 2).map(function(part){ return part.text; }).join(" · ");
+    return "";
   }
 
   /* ---------- Ordre par défaut diversifié ----------
@@ -3449,8 +3584,13 @@
         kid: movie.tags.indexOf("animation") !== -1 || movie.public === "toutpublic"
       };
     });
-    var animWanted = state.liked.has("animation") || state.genres.has("animation");
-    var familleWanted = state.liked.has("famille") || state.genres.has("famille");
+    /* Un genre aimé dans un de tes thèmes (ex. l'animation avec Le
+       Roi Lion en favori) compte comme voulu, même si un autre thème
+       — plot twist, par exemple — existe en parallèle. */
+    var animWanted = state.liked.has("animation") || state.genres.has("animation") ||
+      tasteLovesTag("animation");
+    var familleWanted = state.liked.has("famille") || state.genres.has("famille") ||
+      tasteLovesTag("famille");
     var selected = [], genreCounts = {}, eraCounts = {};
     var animCount = 0, kidCount = 0, prevGenre = "", prev2Genre = "", prevEra = "";
     var total = Math.min(limit || 240, entries.length);
@@ -4508,6 +4648,58 @@
     if (typeof dialogEl.close === "function" && dialogEl.open) dialogEl.close();
     else dialogEl.removeAttribute("open");
   }
+  /* Message d'accueil pour les visiteurs sans compte : à l'ouverture,
+     une fois l'état de connexion connu, on propose de créer un compte
+     gratuit pour ne pas tout perdre. Pas harcelant : une seule fois par
+     chargement, et si la personne refuse (ou part s'inscrire), on ne le
+     remontre pas avant 7 jours. */
+  var ACCOUNT_PROMPT_KEY = "tonight-account-prompt-v1";
+  var ACCOUNT_PROMPT_DELAY_MS = 7 * 24 * 60 * 60 * 1000;
+  var accountPromptChecked = false;
+  function maybeShowAccountPrompt(user){
+    if (accountPromptChecked) return;
+    accountPromptChecked = true;
+    if (user) return;
+    var last = 0;
+    try { last = parseInt(window.localStorage.getItem(ACCOUNT_PROMPT_KEY), 10) || 0; }
+    catch (e) { /* stockage bloqué : on montre quand même, une fois */ }
+    if (Date.now() - last < ACCOUNT_PROMPT_DELAY_MS) return;
+    setTimeout(function(){
+      if (currentUser || accountUnavailable) return;
+      if (document.querySelector("dialog[open]")) return;
+      var dialogEl = $("welcome-account-dialog");
+      if (!dialogEl) return;
+      if (typeof dialogEl.showModal === "function"){
+        if (!dialogEl.open) dialogEl.showModal();
+      } else dialogEl.setAttribute("open", "");
+      var signupBtn = $("welcome-account-signup");
+      if (signupBtn) signupBtn.focus();
+    }, 1500);
+  }
+  function closeAccountPrompt(){
+    var dialogEl = $("welcome-account-dialog");
+    if (!dialogEl) return;
+    if (typeof dialogEl.close === "function" && dialogEl.open) dialogEl.close();
+    else dialogEl.removeAttribute("open");
+  }
+  /* Toute fermeture (Plus tard, ×, Échap, clic à côté, ou départ vers
+     l'inscription) met le message en pause pour 7 jours. */
+  $("welcome-account-dialog").addEventListener("close", function(){
+    try { window.localStorage.setItem(ACCOUNT_PROMPT_KEY, String(Date.now())); }
+    catch (e) { /* stockage bloqué : session seulement */ }
+  });
+  $("welcome-account-close").addEventListener("click", closeAccountPrompt);
+  $("welcome-account-later").addEventListener("click", closeAccountPrompt);
+  $("welcome-account-signup").addEventListener("click", function(){
+    closeAccountPrompt();
+    openAccountDialog("signup");
+  });
+  $("welcome-account-dialog").addEventListener("click", function(event){
+    var rect = $("welcome-account-dialog").getBoundingClientRect();
+    var inside = event.clientX >= rect.left && event.clientX <= rect.right &&
+                 event.clientY >= rect.top && event.clientY <= rect.bottom;
+    if (!inside) closeAccountPrompt();
+  });
   /* Confirmation « compte créé » : affichée dans la pop-up avec le pseudo,
      puis la pop-up se ferme toute seule au bout de 2 secondes. */
   function showAccountSuccess(pseudo){
@@ -4804,6 +4996,7 @@
     var user = session && session.user ? session.user : null;
     accountReady = true;
     accountUnavailable = false;
+    maybeShowAccountPrompt(user);
     if (!user){
       if (currentUser) accountLoadToken++;
       currentUser = null;
@@ -6323,6 +6516,10 @@
     if (answers.duration !== "toutes" && QUIZ_DURATIONS[answers.duration].test(movie.minutes)) score += 3;
     score += movie.tags.filter(function(t){ return answers.genresInclude.has(t); }).length * 2;
     if (quizOffers(movie).some(function(o){ return o.access === "inclus"; })) score += 1.5;
+    /* À critères égaux, le film le plus proche d'un de tes thèmes
+       aimés passe devant : compatibilité par thème, meilleur thème
+       seulement, jamais une moyenne de tous tes goûts. */
+    if (tasteProfile().films) score += (matchScore(movie) - 50) * 0.07;
     if (seen.has(movie.id) && answers.discovery === "tous") score -= 8;
     return score;
   }
@@ -6425,6 +6622,7 @@
     currentResultKey = quizCriteriaText();
     var offers = quizOffers(movie);
     if (!offers.length) offers = offersOnMyPlatforms(movie);
+    var themeReason = matchReasons(movie);
     result.innerHTML =
       '<div class="result-grid">' +
         posterHtml(movie, "result-poster-wrap") +
@@ -6433,7 +6631,11 @@
           "<h3>" + esc(movie.title) + ' <span class="year">' + movie.year + "</span></h3>" +
           '<div class="meta">' + metaHtml(movie) + "</div>" +
           '<div class="offers">' + offersHtml(offers) + "</div>" +
-          '<div class="why"><h4>Pourquoi celui-là ?</h4><p>' + esc(movie.why) + "</p></div>" +
+          '<div class="why"><h4>Pourquoi celui-là ?</h4><p>' + esc(movie.why) + "</p>" +
+          (themeReason
+            ? '<p style="margin-top:8px"><strong>' + esc(themeReason) + ".</strong></p>"
+            : "") +
+          "</div>" +
           (noteHtml || "") +
           '<p style="color:var(--faint);margin-top:12px;font-size:.92rem">Tes critères : ' + esc(quizCriteriaText()) + '.</p>' +
           '<div class="result-actions">' +
@@ -7027,7 +7229,7 @@
     if (!profile.films){
       panel.innerHTML =
         "<h2>Ta compatibilité n’est pas encore calculée</h2>" +
-        "<p>Mets un film en <strong>favori</strong>, marque-en un comme <strong>vu</strong> ou <strong>note-le</strong> : ToNight apprendra tes thèmes préférés à partir de tes films aimés, vus et notés — <strong>pas de tes filtres</strong> — et affichera un <strong>% de compatibilité</strong> dans les suggestions. Plus tu marques de films, plus le % devient précis. Et on te préviendra uniquement quand un nouveau film dépassera <strong>95 %</strong> pour toi, jamais deux fois pour le même film.</p>" +
+        "<p>Mets un film en <strong>favori</strong>, marque-en un comme <strong>vu</strong> ou <strong>note-le</strong> : ToNight apprendra tes thèmes préférés à partir de tes films aimés, vus et notés — <strong>pas de tes filtres</strong> — chacun de son côté, en parallèle, et affichera un <strong>% de compatibilité</strong> dans les suggestions. Plus tu marques de films, plus le % devient précis. Et on te préviendra uniquement quand un nouveau film dépassera <strong>95 %</strong> pour toi, jamais deux fois pour le même film.</p>" +
         notifButtonsHtml(false);
       wireCompatActions(panel);
       return;
@@ -7038,19 +7240,15 @@
       counts.push(profile.seenCount + (profile.seenCount > 1 ? " films vus" : " film vu") +
         (profile.rated ? " (" + profile.rated + (profile.rated > 1 ? " notés" : " noté") + ")" : ""));
     if (profile.watch) counts.push(profile.watch + (profile.watch > 1 ? " films en watchlist" : " film en watchlist"));
-    var moodLabels = { rire:"pour rire", vibrer:"pour vibrer", reflechir:"pour réfléchir",
-      douceur:"douceur et émotions", enqueter:"mystère et enquête", frissonner:"pour frissonner" };
-    var themes = [];
-    var genres = topProfileKeys(profile.genre, 3)
-      .map(function(g){ return genreLabel[g] ? genreLabel[g].toLowerCase() : g; });
-    if (genres.length) themes.push(genres.join(", "));
-    var moods = topProfileKeys(profile.mood, 1).map(function(m){ return "ambiance " + moodLabels[m]; });
-    if (moods.length) themes.push(moods[0]);
-    var decades = topProfileKeys(profile.decade, 1).map(function(d){ return DECADE_LABELS[d]; });
-    if (decades.length) themes.push(decades[0]);
-    var directors = topProfileKeys(profile.director, 1)
-      .filter(function(d){ return profile.director[d] >= 5; });
-    if (directors.length) themes.push("réalisateur : " + directors[0]);
+    /* Tes thèmes, chacun de son côté, avec les films qui les ont
+       formés : plot twist d'un côté, animation de l'autre, jamais
+       mélangés en un seul profil moyen. */
+    var themesHtml = profile.clusters.slice(0, 4).map(function(cluster){
+      var examples = cluster.films.slice(0, 2)
+        .map(function(entry){ return entry.movie.title; }).join(", ");
+      return "<strong>" + esc(cluster.label) + "</strong>" +
+        (examples ? " (" + esc(examples) + ")" : "");
+    }).join(" · ");
     var precision = profile.evidence < 7
       ? "Précision : en apprentissage — marque encore quelques films pour affiner."
       : profile.evidence < 16
@@ -7059,9 +7257,12 @@
     var meter = Math.max(12, Math.min(100, Math.round(profile.evidence / 22 * 100)));
     panel.innerHTML =
       "<h2>Ton % de compatibilité, appris de tes films</h2>" +
-      "<p>Calculé par similarité de thème avec " + esc(counts.join(", ")) +
+      "<p>Calculé par thème, à partir de " + esc(counts.join(", ")) +
       " — jamais à partir de tes filtres. Quand la note moyenne des utilisateurs ToNight d’un film est connue, elle compte aussi un peu." +
-      (themes.length ? " Tes thèmes qui ressortent : <strong>" + esc(themes.join(" · ")) + "</strong>." : "") +
+      (themesHtml
+        ? " Tes goûts restent en parallèle, jamais mélangés : " + themesHtml +
+          ". Chaque film est noté par rapport au thème dont il est le plus proche."
+        : "") +
       " Il se met à jour dès que tu ajoutes ou retires un favori, un vu ou une note, et on te prévient uniquement quand un nouveau film dépasse <strong>95 %</strong>.</p>" +
       '<div class="compat-meter" aria-hidden="true"><i style="width:' + meter + '%"></i></div>' +
       '<p class="compat-precision">' + precision + "</p>" +
@@ -7079,10 +7280,28 @@
       if (isBanned(movie)) return;
       if (state.platforms.size && !offersOnMyPlatforms(movie).length) return;
       var pct = matchPct(movie);
-      if (pct !== null && pct >= 85) picks.push({ movie:movie, pct:pct });
+      if (pct !== null && pct >= 85)
+        picks.push({ movie:movie, pct:pct, theme:matchDetail(movie).clusterIndex });
     });
     picks.sort(function(a, b){ return b.pct - a.pct; });
-    picks = picks.slice(0, 6);
+    /* Thème par thème, à tour de rôle : si tu aimes les films à plot
+       twist ET l'animation, les deux thèmes ont leur place ici, au
+       lieu que le thème le plus fort prenne les 6 places. */
+    var byTheme = {}, themeOrder = [];
+    picks.forEach(function(pick){
+      if (!byTheme[pick.theme]){ byTheme[pick.theme] = []; themeOrder.push(pick.theme); }
+      byTheme[pick.theme].push(pick);
+    });
+    var interleaved = [];
+    while (interleaved.length < 6){
+      var progressed = false;
+      for (var i = 0; i < themeOrder.length && interleaved.length < 6; i++){
+        var next = byTheme[themeOrder[i]].shift();
+        if (next){ interleaved.push(next); progressed = true; }
+      }
+      if (!progressed) break;
+    }
+    picks = interleaved;
     if (!picks.length){
       section.hidden = true;
       $("strong-grid").innerHTML = "";
@@ -7794,7 +8013,7 @@
     var pattern = [0,1,3, 0,2,4, 0,1,2, 0,5,3];
     var patternOffset = [0,3,6,9][Math.floor(Math.random() * 4)];
     var genreTargets = SWIPE_GENRE_TARGETS.slice();
-    var animWanted = state.liked.has("animation");
+    var animWanted = state.liked.has("animation") || tasteLovesTag("animation");
     if (animWanted) genreTargets[0] = .24;
     var selected = [], genreCounts = SWIPE_GENRES.map(function(){ return 0; });
     var disneyCount = 0, animCount = 0, frCount = 0;
@@ -9500,6 +9719,8 @@
   ["Notifications du navigateur déjà activées.", "Browser notifications already on.", "Notificaciones del navegador ya activadas.", "Browser-Benachrichtigungen schon aktiviert.", "Notifiche del browser già attivate.", "Notificações do navegador já ativadas."],
   ["Notifications bloquées : débloque-les dans les réglages de ton navigateur.", "Notifications blocked: unblock them in your browser settings.", "Notificaciones bloqueadas: desbloquéalas en los ajustes del navegador.", "Benachrichtigungen blockiert: entsperre sie in den Browser-Einstellungen.", "Notifiche bloccate: sbloccale nelle impostazioni del browser.", "Notificações bloqueadas: desbloqueia-as nas definições do navegador."],
   ["Notifications du navigateur activées.", "Browser notifications on.", "Notificaciones del navegador activadas.", "Browser-Benachrichtigungen aktiviert.", "Notifiche del browser attivate.", "Notificações do navegador ativadas."],
+  ["Ne perds pas tes films", "Don't lose your films", "No pierdas tus películas", "Verliere deine Filme nicht", "Non perdere i tuoi film", "Não percas os teus filmes"],
+  ["Sans compte, ta watchlist, tes notes, tes favoris et tes suggestions personnalisées disparaissent dès que tu fermes le site. Crée un compte gratuit : tout est sauvegardé et tu retrouves tes films à chaque connexion, sur n’importe quel appareil.", "Without an account, your watchlist, ratings, favourites and personalised suggestions disappear as soon as you close the site. Create a free account: everything is saved and you'll find your films at every login, on any device.", "Sin cuenta, tu lista, tus notas, tus favoritos y tus sugerencias personalizadas desaparecen en cuanto cierras el sitio. Crea una cuenta gratuita: todo se guarda y recuperarás tus películas en cada conexión, en cualquier dispositivo.", "Ohne Konto verschwinden deine Watchlist, Bewertungen, Favoriten und persönlichen Vorschläge, sobald du die Seite schließt. Erstelle ein kostenloses Konto: Alles wird gespeichert und du findest deine Filme bei jedem Login wieder, auf jedem Gerät.", "Senza account, la tua watchlist, i tuoi voti, i preferiti e i suggerimenti personalizzati spariscono appena chiudi il sito. Crea un account gratuito: tutto viene salvato e ritrovi i tuoi film a ogni accesso, su qualsiasi dispositivo.", "Sem conta, a tua watchlist, as tuas notas, os favoritos e as sugestões personalizadas desaparecem assim que fechas o site. Cria uma conta gratuita: fica tudo guardado e encontras os teus filmes em cada ligação, em qualquer dispositivo."],
   ];
   var CORE_KEYS = ["Accueil","Films","Suggestions","Actualités","Profil","Suggère","Actus","Compte","Chercher…","Installer l’appli","+ Suggère-moi un film","Trouve ton film de ce soir.","Lis les avis des gens.","Regarde le bon.","Parcourir les films","Ton film du jour","Pour toi cette semaine","Tout voir →","Comment ça marche","Filtres","Masquer les filtres","Afficher les filtres","Genres","Décennie","Durée précise","Ambiance","Tu regardes avec qui ?","Niveau d’attention","Ma note minimale","Mon statut","Trier","Tout réinitialiser","Vu","Pas vu","Voir plus tard","Favori","Watchlist","Bande-annonce","Voir la fiche","Pourquoi le regarder ?","Où le regarder","Ta note :","Créer un compte","Se connecter","Pseudo","Mot de passe","Créer mon compte","Se déconnecter","Annuler","Valider","Continuer","Langue de l’appli","Ton profil","Films vus","Note moyenne","Tes goûts","Actualités cinéma","Notifications","Me le rappeler","Rappel activé ✓","Tous les genres","Humour","Action","Animation","Famille","Mystère","Horreur","Drame","Romance","Fantastique","Aventure","Science-fiction","Guerre","Compatibilité à débloquer","Rechercher un film","Mon journal","Mes favoris","Modifier mon pseudo","Photo de profil","Fermer"];
   /* Textes principaux pour les autres langues du sélecteur
