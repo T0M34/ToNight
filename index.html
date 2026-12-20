@@ -213,8 +213,11 @@
   .rate-row p{font-weight:700;color:var(--ink)}
   .rate-row small{color:var(--muted);flex-basis:100%}
   .stars{display:flex;gap:1px}
-  .star{background:none;border:0;font-size:31px;line-height:1;padding:3px 2px;color:#48484a;min-width:38px;transition:transform .12s ease,color .12s ease}
-  .star:hover{transform:scale(1.15);color:#ffd60a}
+  /* Étoiles : remplissage instantané au toucher (aucune transition de
+     couleur), pas de délai tactile, pas de survol collant sur mobile. */
+  .star{background:none;border:0;font-size:31px;line-height:1;padding:3px 2px;color:#48484a;min-width:38px;transition:transform .08s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  @media (hover:hover){ .star:hover{transform:scale(1.15);color:#ffd60a} }
+  .star:active{transform:scale(.9)}
   .star.on{color:#ffd60a}
   .day-empty{text-align:center;padding:44px 22px}
   .day-empty p{color:var(--muted);margin:10px auto 20px;max-width:480px}
@@ -1349,7 +1352,7 @@
       <div class="swipe-controls">
         <button class="swipe-btn swipe-btn-vu" id="swipe-vu-btn" type="button" aria-label="Marquer ce film comme vu, puis le noter si tu veux">← Vu</button>
         <button class="swipe-btn swipe-btn-later" id="swipe-later-btn" type="button" aria-label="Ajouter ce film à ta watchlist, à voir plus tard">Voir plus tard</button>
-        <button class="swipe-btn swipe-btn-skip" id="swipe-skip-btn" type="button" aria-label="Pas vu : passer au suivant sans rien enregistrer">Pas vu →</button>
+        <button class="swipe-btn swipe-btn-skip" id="swipe-skip-btn" type="button" aria-label="Pas vu : passer au suivant, ce film ne te sera plus reproposé dans Swipe">Pas vu →</button>
       </div>
       <p class="swipe-status" id="swipe-status" aria-live="polite"></p>
       <div class="swipe-undo-row" id="swipe-undo-row" hidden>
@@ -3441,6 +3444,7 @@
     return normalizePage((location.hash || "#accueil").replace("#",""));
   }
   function showPage(name){
+    var previousPage = currentPage;
     currentPage = normalizePage(name);
     PAGES.forEach(function(p){ $("page-" + p).hidden = p !== currentPage; });
     /* La watchlist vit dans le Profil : c'est l'onglet Profil qui reste allumé. */
@@ -3449,6 +3453,12 @@
       if (a.getAttribute("data-nav") === navPage) a.setAttribute("aria-current","page");
       else a.removeAttribute("aria-current");
     });
+    /* Swipe : quitter l'onglet « consomme » le film affiché (déjà
+       mémorisé comme proposé, il ne reviendra pas au retour) ;
+       entrer dans l'onglet affiche le suivant de la pile aléatoire. */
+    if (previousPage === "swipe" && currentPage !== "swipe" &&
+        typeof swipeLeavePage === "function") swipeLeavePage();
+    if (currentPage === "swipe" && typeof renderSwipe === "function") renderSwipe();
     window.scrollTo({ top:0, behavior:"auto" });
   }
   function goToPage(name){
@@ -3654,7 +3664,8 @@
     var html = "";
     for (var i = 1; i <= 5; i++){
       html += '<button class="star' + (current >= i ? " on" : "") + '" type="button" data-rate="' + i +
-        '" data-id="' + movieId + '" aria-label="Noter ' + i + ' étoile' + (i > 1 ? "s" : "") + '">★</button>';
+        '" data-id="' + movieId + '" aria-pressed="' + (current >= i ? "true" : "false") +
+        '" aria-label="Noter ' + i + ' étoile' + (i > 1 ? "s" : "") + '">★</button>';
     }
     return html;
   }
@@ -3697,19 +3708,50 @@
     syncFilm(movie.id);
     refresh();
   }
+  /* Note : l'état change tout de suite (les étoiles se remplissent à
+     l'instant), la sauvegarde compte et le gros rafraîchissement de la
+     page partent après l'affichage, en arrière-plan — jamais d'attente
+     réseau ni de blocage avant de voir la note. */
+  var rateSaveIds = new Set(), rateSaveScheduled = false;
+  function scheduleRateSave(movieId){
+    rateSaveIds.add(movieId);
+    if (rateSaveScheduled) return;
+    rateSaveScheduled = true;
+    var run = function(){
+      rateSaveScheduled = false;
+      var ids = Array.from(rateSaveIds);
+      rateSaveIds.clear();
+      ids.forEach(function(id){ syncFilm(id); });
+      refresh();
+    };
+    if (window.requestAnimationFrame)
+      window.requestAnimationFrame(function(){ window.requestAnimationFrame(run); });
+    else setTimeout(run, 0);
+  }
+  function paintStarGroup(btn, note){
+    var group = btn.closest(".stars, .modal-stars");
+    if (!group) return;
+    group.querySelectorAll("[data-rate]").forEach(function(star){
+      var on = parseInt(star.getAttribute("data-rate"), 10) <= note;
+      star.classList.toggle("on", on);
+      star.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
   function rateMovie(movie, note){
+    if (!movie) return;
     seen.set(movie.id, note);
     saved.delete(movie.id);
     launched = false;
     if (dayMovie && dayMovie.id === movie.id) dayMovie = null;
     toast("Merci ! " + movie.title + " noté " + note + "/5 dans ton journal.");
-    syncFilm(movie.id);
-    refresh();
+    scheduleRateSave(movie.id);
   }
   document.addEventListener("click", function(event){
     var rateBtn = event.target.closest("[data-rate]");
     if (rateBtn && !rateBtn.closest("#modal-stars")){
-      rateMovie(byId[rateBtn.getAttribute("data-id")], parseInt(rateBtn.getAttribute("data-rate"), 10));
+      var note = parseInt(rateBtn.getAttribute("data-rate"), 10);
+      paintStarGroup(rateBtn, note);
+      rateMovie(byId[rateBtn.getAttribute("data-id")], note);
       return;
     }
     var btn = event.target.closest("[data-act]");
@@ -3814,17 +3856,30 @@
   /* ---------- Notation (retour après le film, ou swipe « Vu ») ---------- */
   var rateDialog = $("rate-dialog"), rateMovieTarget = null, rateValue = 0, rateContext = "return";
   var RATE_MESSAGES = { 1:"Ouch. On évitera ce style-là.", 2:"Pas fou. On ajuste le tir.", 3:"Correct, sans plus. C’est noté.", 4:"Très bon choix, on garde le cap.", 5:"Chef-d’œuvre pour toi. On veut plus de films comme ça." };
+  /* Étoiles de la pop-up : on ne reconstruit jamais le DOM au toucher,
+     on bascule juste les classes — remplissage immédiat, dès le
+     pointerdown (avant même le clic), sans attendre quoi que ce soit. */
   function paintModalStars(){
-    $("modal-stars").innerHTML = starsHtml(rateMovieTarget ? rateMovieTarget.id : "", rateValue);
-    $("modal-stars").querySelectorAll("[data-rate]").forEach(function(button){
-      button.addEventListener("click", function(){
-        rateValue = parseInt(button.getAttribute("data-rate"), 10);
-        paintModalStars();
-        $("modal-rate-msg").textContent = RATE_MESSAGES[rateValue];
-        $("validate-rate").disabled = false;
-      });
+    var wrap = $("modal-stars");
+    if (wrap.children.length !== 5)
+      wrap.innerHTML = starsHtml(rateMovieTarget ? rateMovieTarget.id : "", rateValue);
+    wrap.querySelectorAll("[data-rate]").forEach(function(button){
+      var on = parseInt(button.getAttribute("data-rate"), 10) <= rateValue;
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+      if (rateMovieTarget) button.setAttribute("data-id", rateMovieTarget.id);
     });
   }
+  function chooseModalRate(event){
+    var button = event.target.closest ? event.target.closest("[data-rate]") : null;
+    if (!button) return;
+    rateValue = parseInt(button.getAttribute("data-rate"), 10);
+    paintModalStars();
+    $("modal-rate-msg").textContent = RATE_MESSAGES[rateValue];
+    $("validate-rate").disabled = false;
+  }
+  $("modal-stars").addEventListener("pointerdown", chooseModalRate);
+  $("modal-stars").addEventListener("click", chooseModalRate);
   function openRateDialog(movie, context){
     rateMovieTarget = movie; rateValue = 0;
     rateContext = context === "swipe" ? "swipe" : "return";
@@ -3858,6 +3913,10 @@
   function closeRateDialog(){
     if (typeof rateDialog.close === "function" && rateDialog.open) rateDialog.close();
     else rateDialog.removeAttribute("open");
+    /* Le film suivant de la pile devient visible : c'est là qu'il compte
+       comme proposé (jamais reproposé ensuite), pas derrière la pop-up. */
+    if (rateContext === "swipe" && currentPage === "swipe" &&
+        typeof renderSwipe === "function") renderSwipe();
   }
   /* Croix, « Fermer sans noter », Échap ou clic à côté : on ferme sans
      noter. En swipe, le film reste « vu » (déjà sauvegardé) et on enchaîne
@@ -5723,21 +5782,50 @@
 
 
   /* ---------- Swipe : trier les films au doigt ----------
-     Gauche = Vu (+ pop-up note), droite = Pas vu : on passe sans rien
-     enregistrer, ni vu ni watchlist, juste écarté de la pile pour
-     cette session (swipeSkipped,
-     en mémoire seulement, jamais sauvegardé). La pile exclut les films
-     déjà vus et ceux déjà dans la watchlist, respecte les plateformes
-     cochées et les genres bannis, et varie fort (swipeOrder) : films
+     Gauche = Vu (+ pop-up note), droite = Pas vu : ni vu ni watchlist,
+     on passe au suivant. La pile est aléatoire à chaque construction
+     (swipeOrder : tirage au sort parmi les meilleurs candidats de
+     chaque case, point de départ de la rotation tiré au sort) et ne
+     repart jamais du début : tout film affiché en tête de pile est
+     mémorisé sur l'appareil (swipeProposed, localStorage) et n'est
+     plus jamais reproposé, même après relance de l'appli, retour sur
+     l'onglet ou reconstruction de la pile (changement de plateformes
+     ou de goûts). Seule exception : « Annuler le dernier swipe », qui
+     remet volontairement le film en tête. La pile exclut aussi les
+     films déjà vus et ceux déjà dans la watchlist, respecte les
+     plateformes cochées et les genres bannis, et varie fort : films
      connus dont Disney/animation famille, blockbusters récents,
      comédies, thrillers, classiques et découvertes en rotation, sans
      jamais enchaîner même genre ni même décennie. La watchlist
-     (« Voir plus tard ») se fait
-     uniquement en cliquant le bouton du milieu, jamais au swipe.
-     Les statuts Vu / Voir plus tard partent dans la même sauvegarde
-     compte que partout ailleurs (syncFilm -> Supabase). */
+     (« Voir plus tard ») se fait uniquement en cliquant le bouton du
+     milieu, jamais au swipe. Les statuts Vu / Voir plus tard partent
+     dans la même sauvegarde compte que partout ailleurs
+     (syncFilm -> Supabase). */
   var swipeQueue = [], swipePos = 0, swipeHistory = [], swipeSkipped = new Set();
   var swipeSignature = null, swipeAnimating = false, swipeDragging = false;
+  /* Film actuellement en tête et en cours d'affichage : il est déjà
+     dans swipeProposed, mais reste affiché tant qu'on est sur
+     l'onglet ; quitter l'onglet ou relancer l'appli le consomme. */
+  var swipeActiveId = null;
+  var SWIPE_PROPOSED_KEY = "tonight-swipe-proposed-v1";
+  var swipeProposed = (function(){
+    try {
+      var parsed = JSON.parse(window.localStorage.getItem(SWIPE_PROPOSED_KEY) || "[]");
+      return new Set(Array.isArray(parsed)
+        ? parsed.filter(function(id){ return typeof id === "string"; }) : []);
+    } catch (e) { return new Set(); }
+  })();
+  function saveSwipeProposed(){
+    try {
+      var ids = Array.from(swipeProposed);
+      if (ids.length > 24000) ids = ids.slice(ids.length - 24000);
+      window.localStorage.setItem(SWIPE_PROPOSED_KEY, JSON.stringify(ids));
+    } catch (e) { /* stockage indisponible : la session reste sans répétition */ }
+  }
+  function markSwipeProposed(id){
+    if (!swipeProposed.has(id)){ swipeProposed.add(id); saveSwipeProposed(); }
+  }
+  function swipeLeavePage(){ swipeActiveId = null; }
   function swipeSig(){
     return [Array.from(state.platforms).sort().join(","),
             Array.from(state.banned).sort().join(","),
@@ -5872,6 +5960,10 @@
       union.filter(function(e){ return e.year < 1990 && e.fame >= 45; })
     ];
     var pattern = [0,1,2,3,1,0,2,4,1,5,2,3];
+    /* Point de départ de la rotation tiré au sort à chaque construction
+       (jamais une découverte en premier) : la pile ne commence pas
+       toujours par le même type de film. */
+    var patternOffset = [0,1,1,3,7,9,0,3][Math.floor(Math.random() * 8)];
     var genreTargets = SWIPE_GENRE_TARGETS.slice();
     var animWanted = state.liked.has("animation");
     if (animWanted) genreTargets[0] = .24;
@@ -5884,9 +5976,9 @@
       return (((x + (x >> 4)) & 0x0f0f) * 0x0101) >> 8;
     }
     while (selected.length < total){
-      var n = selected.length, slot = pattern[n % 12];
+      var n = selected.length, slot = pattern[(n + patternOffset) % 12];
       /* Un classique sur trois vient d'avant 1980 (connu, jamais obscur). */
-      if (slot === 5 && Math.floor(n / 12) % 3 === 2) slot = 6;
+      if (slot === 5 && Math.floor((n + patternOffset) / 12) % 3 === 2) slot = 6;
       var prev = selected[n - 1], prev2 = selected[n - 2];
       var animLast2 = selected.slice(-2).some(function(x){ return x.anim; });
       var disneyLast3 = selected.slice(-3).some(function(x){ return x.disney; });
@@ -5894,9 +5986,9 @@
       var pre60Last11 = selected.slice(-11).some(function(x){ return x.year < 1960; });
       var frLast4 = selected.slice(-4).some(function(x){ return x.fr; });
       var lastFranchises = selected.slice(-8).map(function(x){ return x.franchiseId; });
-      var jitterScale = n < 12 ? 14 : 26, genreBase = Math.max(n, 12);
+      var jitterScale = n < 12 ? 46 : 34, genreBase = Math.max(n, 12);
       var pool = pools[slot].length ? pools[slot] : union;
-      var best = null, bestScore = -Infinity;
+      var best = null, bestScore = -Infinity, scored = [];
       for (var i = 0; i < pool.length; i++){
         var e = pool[i];
         if (e.taken) continue;
@@ -5928,7 +6020,17 @@
           if (n >= 12 && frCount > n * 0.22) score -= 35;
         }
         if (lastFranchises.indexOf(e.franchiseId) !== -1) score -= 60;
-        if (score > bestScore){ bestScore = score; best = e; }
+        scored.push({ e:e, score:score });
+        if (score > bestScore) bestScore = score;
+      }
+      /* Vrai tirage au sort parmi les meilleurs candidats de la case
+         (à marge de score près) : à qualité égale, ce n'est jamais le
+         même film qui ressort d'une construction à l'autre. */
+      if (scored.length){
+        var margin = n < 24 ? 36 : 28;
+        var cands = scored.filter(function(x){ return x.score >= bestScore - margin; })
+          .sort(function(a, b){ return b.score - a.score; }).slice(0, 48);
+        best = cands[Math.floor(Math.random() * cands.length)].e;
       }
       if (!best){
         for (var k = 0; k < union.length; k++)
@@ -5966,14 +6068,22 @@
     return queue.map(function(e){ return e.movie; });
   }
   function buildSwipeQueue(){
-    var base = relaxedPool().filter(function(m){ return !seen.has(m.id) && !saved.has(m.id); });
+    /* Jamais un film déjà proposé dans Swipe, même après relance ou
+       reconstruction (plateformes/goûts modifiés, synchro du compte) :
+       la nouvelle pile aléatoire part de films jamais affichés.
+       L'historique de session est conservé (annulation possible). */
+    var base = relaxedPool().filter(function(m){
+      return !seen.has(m.id) && !saved.has(m.id) &&
+             !swipeSkipped.has(m.id) && !swipeProposed.has(m.id);
+    });
     swipeQueue = swipeOrder(base);
     swipePos = 0;
-    swipeHistory = [];
+    swipeActiveId = null;
     swipeSignature = swipeSig();
   }
   function swipeOut(id){
-    return seen.has(id) || saved.has(id) || swipeSkipped.has(id);
+    return seen.has(id) || saved.has(id) || swipeSkipped.has(id) ||
+           (swipeProposed.has(id) && id !== swipeActiveId);
   }
   function pruneSwipeQueue(){
     while (swipePos < swipeQueue.length && swipeOut(swipeQueue[swipePos].id))
@@ -6004,7 +6114,7 @@
         '<div class="swipe-poster">' + posterHtml(movie) + "</div></article>";
     return '<article class="swipe-card ' + cls + '"' +
       ' tabindex="0" role="group" aria-label="Affiche du film à trier : ' + esc(movie.title) + " (" + movie.year +
-      '). Flèche gauche : marqué vu, puis pop-up pour le noter. Flèche droite : pas vu, sans rien enregistrer. Pour la watchlist, utilise le bouton Voir plus tard juste sous l’affiche. Les détails du film sont sous les options." data-swipe-top="' + movie.id + '">' +
+      '). Flèche gauche : marqué vu, puis pop-up pour le noter. Flèche droite : pas vu, il ne te sera plus reproposé dans Swipe. Pour la watchlist, utilise le bouton Voir plus tard juste sous l’affiche. Les détails du film sont sous les options." data-swipe-top="' + movie.id + '">' +
       '<div class="swipe-poster">' +
         posterHtml(movie) +
         '<span class="swipe-badge swipe-badge-vu" aria-hidden="true">Vu<small>déjà vu</small></span>' +
@@ -6058,15 +6168,26 @@
   }
   function renderSwipe(){
     var deck = $("swipe-deck");
-    if (!deck || swipeDragging || swipeAnimating) return;
+    /* Hors onglet Swipe, on ne construit ni n'affiche rien : aucun film
+       n'est « proposé » tant qu'il n'a pas été réellement vu en tête
+       de pile, onglet ouvert. */
+    if (!deck || swipeDragging || swipeAnimating || $("page-swipe").hidden) return;
     if (swipeSignature !== swipeSig()) buildSwipeQueue();
     pruneSwipeQueue();
     var visible = swipeVisible();
+    if (visible.length){
+      swipeActiveId = visible[0].id;
+      /* Mémorisé sur l'appareil dès l'affichage en tête : relance ou
+         retour sur l'onglet, il ne reviendra pas. Derrière la pop-up
+         de note, il n'est pas encore visible : closeRateDialog
+         relance renderSwipe à la fermeture pour le marquer là. */
+      if (!(rateDialog && rateDialog.open)) markSwipeProposed(visible[0].id);
+    } else swipeActiveId = null;
     var details = $("swipe-details");
     if (!visible.length){
       deck.innerHTML =
         '<div class="swipe-empty"><div><h2>T’as tout trié, champion !</h2>' +
-        "<p>Plus aucun film dans la pile avec tes plateformes et tes genres actuels : tout est déjà vu, déjà dans ta watchlist ou écarté pour cette session.</p>" +
+        "<p>Plus aucun film dans la pile avec tes plateformes et tes genres actuels : tout est déjà vu, déjà dans ta watchlist ou déjà proposé dans Swipe.</p>" +
         '<a class="btn btn-green" href="#liste">Voir ma watchlist</a></div></div>';
       if (details){ details.innerHTML = ""; details.hidden = true; }
     } else {
@@ -6138,6 +6259,7 @@
     }
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTimeout(function(){
+      markSwipeProposed(movie.id);
       swipeHistory.push({ id:movie.id, dir:dir,
         prevSeen: seen.has(movie.id) ? seen.get(movie.id) : undefined,
         prevSaved: saved.has(movie.id) });
@@ -6149,8 +6271,8 @@
         saved.add(movie.id);
         toast(movie.title + " ajouté à ta watchlist, à voir plus tard.");
       } else {
-        /* Pas vu : rien d'enregistré (ni vu, ni watchlist, pas de
-           syncFilm), juste écarté de la pile pour cette session. */
+        /* Pas vu : ni vu ni watchlist (pas de syncFilm), mais mémorisé
+           comme proposé sur l'appareil : jamais reproposé dans Swipe. */
         swipeSkipped.add(movie.id);
       }
       swipePos++;
@@ -6174,8 +6296,14 @@
     else seen.set(last.id, last.prevSeen);
     if (last.prevSaved) saved.add(last.id); else saved.delete(last.id);
     swipeSkipped.delete(last.id);
+    /* Annulation volontaire : le film sort de la mémoire des proposés
+       le temps de revenir en tête (renderSwipe le remémorisera dès
+       son réaffichage). */
+    if (swipeProposed.delete(last.id)) saveSwipeProposed();
     var idx = swipeQueue.indexOf(movie);
     if (idx !== -1) swipePos = idx;
+    else { swipeQueue.splice(swipePos, 0, movie); }
+    swipeActiveId = last.id;
     if (last.dir !== "skip") syncFilm(last.id);
     toast("Swipe annulé : " + movie.title + " revient dans la pile.");
     refresh();
