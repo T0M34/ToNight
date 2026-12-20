@@ -92,7 +92,8 @@
     background:rgba(0,0,0,.72);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
     border-bottom:1px solid var(--line);
   }
-  .topbar-inner{display:flex;align-items:center;gap:10px;padding-top:11px;padding-bottom:11px;flex-wrap:wrap}
+  .topbar .wrap{max-width:1360px}
+  .topbar-inner{display:flex;align-items:center;gap:8px;padding-top:11px;padding-bottom:11px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:10px;text-decoration:none;line-height:1;white-space:nowrap}
   /* Logo v4 « Titre cinéma moderne » : ToNight gras blanc, le o en bobine */
   .wordmark{display:inline-flex;align-items:baseline;font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1;white-space:nowrap}
@@ -101,8 +102,8 @@
   .brand small{display:block;font-size:.78rem;font-weight:500;color:var(--muted);margin-top:2px}
   .main-nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
   .main-nav a{
-    color:var(--muted);text-decoration:none;font-weight:500;font-size:.95rem;
-    padding:8px 7px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
+    color:var(--muted);text-decoration:none;font-weight:500;font-size:.93rem;
+    padding:8px 6px;white-space:nowrap;border-radius:999px;display:inline-flex;align-items:center;gap:6px;
   }
   .main-nav a:hover{color:#fff}
   .main-nav a[aria-current="page"]{color:#fff;background:var(--panel-2)}
@@ -110,11 +111,11 @@
   .top-search{position:relative}
   .top-search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .top-search input{
-    width:112px;min-height:40px;border:1px solid transparent;border-radius:999px;
+    width:96px;min-height:40px;border:1px solid transparent;border-radius:999px;
     background:var(--panel);color:var(--ink);padding:8px 16px;font-size:.92rem;
   }
   .top-search input::placeholder{color:var(--faint)}
-  .suggest-btn{white-space:nowrap;padding:10px 13px;border-radius:999px;font-weight:600}
+  .suggest-btn{white-space:nowrap;padding:10px 12px;border-radius:999px;font-weight:600}
   .account-btn{
     max-width:min(240px,62vw);padding:8px 13px 8px 8px;border-radius:999px;
     background:var(--panel-2);color:var(--ink);border:1px solid transparent;
@@ -570,6 +571,95 @@
   footer{padding:52px 0 90px;color:var(--faint)}
   footer .wordmark{font-size:1.7rem;margin-bottom:12px}
 
+
+  /* ---------- Swipe (trier les films au doigt) ---------- */
+  .swipe-wrap{max-width:460px;margin:0 auto}
+  .swipe-legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 16px}
+  .swipe-legend span{
+    border:1px solid var(--line);background:var(--panel);border-radius:999px;
+    padding:7px 13px;font-size:.88rem;font-weight:700;color:var(--muted);white-space:nowrap;
+  }
+  .swipe-legend b{color:var(--ink)}
+  .swipe-legend .to-vu b{color:#ff9f9a}
+  .swipe-legend .to-later b{color:#30d158}
+  .swipe-deck{position:relative;height:clamp(345px,calc(100dvh - 472px),560px)}
+  .swipe-card{
+    position:absolute;inset:0;border-radius:24px;overflow:hidden;background:var(--panel-2);
+    border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(0,0,0,.6);
+    touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    will-change:transform;
+  }
+  .swipe-card.behind-1{transform:translateY(12px) scale(.965);filter:brightness(.72)}
+  .swipe-card.behind-2{transform:translateY(24px) scale(.93);filter:brightness(.5)}
+  .swipe-card.top{cursor:grab;z-index:3}
+  .swipe-card.top.dragging{cursor:grabbing;transition:none !important}
+  .swipe-card.top.snap{transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}
+  .swipe-card.top.fly{transition:transform .34s ease-in,opacity .34s ease-in}
+  .swipe-card .poster-wrap{position:absolute;inset:0;height:100%}
+  .swipe-card .poster-wrap img{width:100%;height:100%;object-fit:cover;color:transparent;pointer-events:none}
+  .swipe-card .typo-poster{height:100%;aspect-ratio:auto}
+  .swipe-shade{
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(0deg,rgba(0,0,0,.94) 4%,rgba(0,0,0,.55) 34%,transparent 58%),
+               linear-gradient(180deg,rgba(0,0,0,.35),transparent 26%);
+  }
+  .swipe-badge{
+    position:absolute;top:22px;z-index:4;pointer-events:none;opacity:0;
+    border:3px solid currentColor;border-radius:12px;padding:5px 14px;
+    font-size:1.35rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;line-height:1.15;
+    background:rgba(0,0,0,.35);text-align:center;
+  }
+  .swipe-badge small{display:block;font-size:.62rem;letter-spacing:.12em;font-weight:800}
+  .swipe-badge-vu{right:18px;color:#ff6961;transform:rotate(10deg)}
+  .swipe-badge-later{left:18px;color:#30d158;transform:rotate(-10deg)}
+  .swipe-info{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:20px 20px 18px;pointer-events:none}
+  .swipe-info h2{font-size:clamp(1.55rem,6vw,2.1rem);color:#fff;line-height:1.08}
+  .swipe-info h2 .year{color:rgba(255,255,255,.72);font-size:.62em;font-weight:600}
+  .swipe-meta{color:rgba(255,255,255,.85);font-weight:700;font-size:.92rem;margin-top:6px}
+  .swipe-pitch{
+    color:rgba(255,255,255,.92);line-height:1.5;margin-top:8px;font-size:.98rem;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .swipe-offers{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .swipe-offers .offer{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);padding:4px 10px;font-size:.8rem}
+  .swipe-fiche{
+    pointer-events:auto;margin-top:13px;min-height:40px;
+    border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;
+    border-radius:999px;padding:8px 15px;font-weight:700;font-size:.88rem;backdrop-filter:blur(8px);
+  }
+  .swipe-controls{
+    display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:20px;
+  }
+  .swipe-btn{
+    min-height:58px;border-radius:999px;font-weight:800;font-size:1rem;padding:12px 10px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.15;
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    transition:transform .12s ease,background .15s ease,opacity .15s ease;
+  }
+  .swipe-btn:active{transform:scale(.96)}
+  .swipe-btn:disabled{opacity:.38;cursor:default}
+  .swipe-btn-vu{border-color:rgba(255,105,97,.55);color:#ff9f9a}
+  .swipe-btn-later{background:#f5f5f7;border-color:#f5f5f7;color:#000}
+  .swipe-btn-undo{width:58px;height:58px;min-height:58px;border-radius:50%;padding:0;font-size:1.35rem}
+  .swipe-status{text-align:center;color:var(--muted);font-weight:600;margin-top:14px;line-height:1.55}
+  .swipe-status b{color:var(--ink)}
+  .swipe-empty{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    background:var(--panel);border:1.5px dashed #48484a;border-radius:24px;padding:30px 24px;
+  }
+  .swipe-empty h2{font-size:1.5rem;margin-bottom:10px}
+  .swipe-empty p{color:var(--muted);line-height:1.6;margin-bottom:18px}
+  @media (max-width:640px){
+    .swipe-btn{font-size:.95rem}
+    .swipe-pitch{-webkit-line-clamp:2}
+    .swipe-info{padding:16px 18px 14px}
+  }
+  #page-swipe .page-head{margin-bottom:14px}
+  #page-swipe .page-head h1{font-size:clamp(1.9rem,6vw,3rem)}
+  .swipe-card .typo-poster .tp-title,.swipe-card .typo-poster .tp-year,
+  .swipe-card .typo-poster .tp-initial{display:none}
+  .swipe-card .typo-poster{justify-content:flex-start}
+
   /* ---------- Navigation mobile ---------- */
   .mobile-nav{
     display:none;position:fixed;left:10px;right:10px;z-index:45;
@@ -580,10 +670,10 @@
   }
   .mobile-nav a{
     flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
-    color:var(--muted);text-decoration:none;font-weight:700;font-size:.6rem;min-width:0;white-space:nowrap;
-    padding:7px 2px;border-radius:11px;line-height:1.15;text-align:center;
+    color:var(--muted);text-decoration:none;font-weight:700;font-size:.56rem;min-width:0;white-space:nowrap;
+    padding:7px 1px;border-radius:11px;line-height:1.15;text-align:center;letter-spacing:-.01em;
   }
-  .mobile-nav a svg{width:21px;height:21px}
+  .mobile-nav a svg{width:20px;height:20px;flex:none}
   .mobile-nav a[aria-current="page"]{background:#3a3a3c;color:#fff}
 
   /* ---------- Fiche film (dialogue) ---------- */
@@ -826,6 +916,7 @@
     <nav class="main-nav" aria-label="Navigation principale">
       <a href="#accueil" data-nav="accueil">Accueil</a>
       <a href="#catalogue" data-nav="catalogue">Films</a>
+      <a href="#swipe" data-nav="swipe">Swipe</a>
       <a href="#choisir" data-nav="choisir">Suggestions</a>
       <a href="#actualites" data-nav="actualites">Actualités</a>
       <a href="#liste" data-nav="liste">Watchlist <span class="nav-count" id="nav-list-count" hidden>0</span></a>
@@ -928,14 +1019,14 @@
       })();
       </script>
       <h1 id="accueil-title">Note tes films.<br>Garde ta watchlist.<br><em>Découvre le prochain.</em></h1>
-      <p class="lead">Tu dis ce que t’aimes, ce que tu veux jamais voir et <strong>tes plateformes</strong>. ToNight te suggère <strong>un film à la fois</strong>, pensé pour tes plateformes, pioché dans un catalogue de <strong id="lead-films">28 018 films</strong> — sans scroller 40 minutes pour rien : un seul film, le bon, pour ce soir.</p>
+      <p class="lead">Tu dis ce que t’aimes, ce que tu veux jamais voir et <strong>tes plateformes</strong>. ToNight te suggère <strong>un film à la fois</strong>, pensé pour tes plateformes, pioché dans un catalogue de <strong id="lead-films">26 000 films</strong> — sans scroller 40 minutes pour rien : un seul film, le bon, pour ce soir.</p>
       <div class="hero-actions">
         <a class="btn btn-green" href="#choisir">+ Suggère-moi un film</a>
         <a class="btn" href="#catalogue">Parcourir les films</a>
         <button class="btn install-btn" type="button" hidden>Installer l’appli</button>
       </div>
       <div class="hero-stats">
-        <div><b id="stat-films">28 018</b><span>films au catalogue</span></div>
+        <div><b id="stat-films">26 000</b><span>films au catalogue</span></div>
         <div><b>7</b><span>plateformes suivies</span></div>
         <div><b id="stat-seen">0</b><span>films vus par toi</span></div>
         <div><b id="stat-watchlist">0</b><span>dans ta watchlist</span></div>
@@ -975,7 +1066,7 @@
   <section class="page" id="page-catalogue" aria-labelledby="catalogue-title" hidden>
     <div class="page-head">
       <h1 id="catalogue-title">Films</h1>
-      <p>28 018 films, filtrés selon tes plateformes (disponibilités indicatives), avec tes genres bannis déjà retirés. Empile les critères autant que tu veux — plusieurs genres à la fois, décennie précise, durée au quart d’heure, ta note en étoiles, ambiance, niveau d’attention, avec qui, origine… il restera toujours des films. Et si ta combinaison est vraiment unique, on te montre les plus proches au lieu d’un écran vide. Disponibilités indicatives selon le studio et la plateforme : la fiche de chaque film renvoie vers JustWatch pour la dispo exacte en France. Ici, tu vois simplement tous les films, <strong>60 par page</strong> : les pages numérotées sont en bas, pour aller directement à la page que tu veux.</p>
+      <p>26 000 films, filtrés selon tes plateformes (disponibilités indicatives), avec tes genres bannis déjà retirés. Empile les critères autant que tu veux — plusieurs genres à la fois, décennie précise, durée au quart d’heure, ta note en étoiles, ambiance, niveau d’attention, avec qui, origine… il restera toujours des films. Et si ta combinaison est vraiment unique, on te montre les plus proches au lieu d’un écran vide. Disponibilités indicatives selon le studio et la plateforme : la fiche de chaque film renvoie vers JustWatch pour la dispo exacte en France. Ici, tu vois simplement tous les films, <strong>60 par page</strong> : les pages numérotées sont en bas, pour aller directement à la page que tu veux.</p>
     </div>
     <div class="panel">
       <div class="filters-head">
@@ -1121,6 +1212,27 @@
     <div class="empty" id="empty">
       <p id="empty-text">Aucun film ne correspond à ces choix, champion.</p>
       <button class="btn btn-green" id="empty-reset" type="button">Remettre les filtres par défaut</button>
+    </div>
+  </section>
+
+  <!-- ================= SWIPE ================= -->
+  <section class="page" id="page-swipe" aria-labelledby="swipe-title" hidden>
+    <div class="page-head">
+      <h1 id="swipe-title">Swipe <em>tes films</em></h1>
+      <p>Un film à la fois : <strong>gauche = déjà vu</strong>, <strong>droite = à voir plus tard</strong> dans ta watchlist. Les films déjà vus ou déjà gardés ne reviennent pas dans la pile.</p>
+    </div>
+    <div class="swipe-wrap">
+      <div class="swipe-legend" aria-hidden="true">
+        <span class="to-vu">← Gauche : <b>Vu</b></span>
+        <span class="to-later"><b>Voir plus tard</b> : droite →</span>
+      </div>
+      <div class="swipe-deck" id="swipe-deck"></div>
+      <div class="swipe-controls">
+        <button class="swipe-btn swipe-btn-vu" id="swipe-vu-btn" type="button" aria-label="Marquer ce film comme vu">← Vu</button>
+        <button class="swipe-btn swipe-btn-undo" id="swipe-undo-btn" type="button" aria-label="Annuler le dernier swipe" title="Annuler le dernier swipe" disabled>↩</button>
+        <button class="swipe-btn swipe-btn-later" id="swipe-later-btn" type="button" aria-label="Ajouter ce film à ta watchlist, à voir plus tard">Voir plus tard →</button>
+      </div>
+      <p class="swipe-status" id="swipe-status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -1333,7 +1445,7 @@
       <p id="watchlist-count"></p>
     </div>
     <div class="poster-grid compact" id="watchlist-grid"></div>
-    <p class="list-empty" id="list-empty">Ta watchlist est vide pour l’instant. Survole une affiche et touche l’horloge pour y garder un film.</p>
+    <p class="list-empty" id="list-empty">Ta watchlist est vide pour l’instant. Va dans l’onglet Swipe et swipe un film vers la droite pour le garder ici, à voir plus tard.</p>
     <div class="list-actions">
       <button class="btn btn-green" id="copy-list-btn" type="button">Copier ma watchlist</button>
       <button class="btn btn-ghost" id="clear-list-btn" type="button">Tout enlever</button>
@@ -1674,6 +1786,7 @@
 <nav class="mobile-nav" aria-label="Navigation principale">
   <a href="#accueil" data-nav="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>Accueil</a>
   <a href="#catalogue" data-nav="catalogue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Films</a>
+  <a href="#swipe" data-nav="swipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="13" height="16" rx="2.5"/><path d="M4 8v10a2.5 2.5 0 0 0 2.5 2.5H17"/></svg>Swipe</a>
   <a href="#choisir" data-nav="choisir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/><circle cx="12" cy="12" r="3.2"/></svg>Suggère</a>
   <a href="#actualites" data-nav="actualites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2Z"/><path d="M17 8h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/></svg>Actus</a>
   <a href="#liste" data-nav="liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Watchlist</a>
@@ -1818,13 +1931,17 @@
 <script src="/assets/data-2.js"></script>
 <script src="/assets/data-3.js"></script>
 <script src="/assets/data-4.js"></script>
-<script src="/assets/data-5.js"></script>
+<!-- Lot +10 000 films (20/12/2026) : data-6.js … data-10.js, 2 000 films chacun.
+     DÉPLOIEMENT PRODUCTION (obligatoire) : insérer la balise de chargement de assets/data-5.js
+     juste avant celle de data-6.js (lot horaire +1 000 déjà en production, absent de cet
+     espace Muse volontairement : espace = 27 000 films, production = 27 000),
+     porter les compteurs statiques « 27 000 » à « 27 000 », et ajouter
+     data-6.js … data-10.js au CORE du /sw.js racine. Ne pas écraser data-5.js. -->
 <script src="/assets/data-6.js"></script>
 <script src="/assets/data-7.js"></script>
 <script src="/assets/data-8.js"></script>
 <script src="/assets/data-9.js"></script>
 <script src="/assets/data-10.js"></script>
-<script src="/assets/data-11.js"></script>
 <script>
 (function(){
   "use strict";
@@ -3169,8 +3286,8 @@
      l'entrée du dessus au lieu d'en empiler une nouvelle, donc la flèche
      retour du téléphone ramène toujours à l'accueil, jamais à l'onglet
      d'avant. */
-  var PAGES = ["accueil","catalogue","choisir","actualites","liste","gouts"];
-  var HASH_ALIASES = { films:"catalogue", suggestions:"choisir", suggere:"choisir", watchlist:"liste", profil:"gouts", actus:"actualites", info:"actualites", news:"actualites", quiz:"choisir", filtres:"catalogue", top:"accueil" };
+  var PAGES = ["accueil","catalogue","swipe","choisir","actualites","liste","gouts"];
+  var HASH_ALIASES = { films:"catalogue", suggestions:"choisir", suggere:"choisir", watchlist:"liste", profil:"gouts", actus:"actualites", info:"actualites", news:"actualites", tinder:"swipe", trier:"swipe", quiz:"choisir", filtres:"catalogue", top:"accueil" };
   var currentPage = "accueil";
   var onTabEntry = false;
   function normalizePage(name){
@@ -3374,7 +3491,8 @@
         "</button>" +
         badge +
         '<span class="duration">' + esc(movie.duration) + "</span>" +
-        '<div class="film-actions">' + iconBtn("watch", movie) + iconBtn("save", movie) + "</div>" +
+        (opts.noStatus ? "" :
+          '<div class="film-actions">' + iconBtn("watch", movie) + iconBtn("save", movie) + "</div>") +
       "</div>" +
       '<div class="film-cap">' +
         "<h3>" + esc(movie.title) + ' <span class="year">' + movie.year + "</span></h3>" +
@@ -3810,7 +3928,7 @@
     renderPagination(list.length);
     var start = (catalogPage - 1) * CATALOG_PAGE_SIZE;
     $("movie-grid").innerHTML = list.slice(start, start + CATALOG_PAGE_SIZE)
-      .map(function(m){ return filmCard(m); }).join("");
+      .map(function(m){ return filmCard(m, { noStatus:true }); }).join("");
     $("empty").classList.remove("show");
   }
   function renderCatalog(){
@@ -3851,7 +3969,7 @@
         " — ta combinaison est très précise. Voici les " + closest.length +
         " films les plus proches, avec le ou les critères manquants écrits sous chaque affiche. Relâche un seul critère et tu retombes sur des films exacts.";
       $("movie-grid").innerHTML = closest.map(function(entry){
-        return filmCard(entry.movie, { missed:entry.missed });
+        return filmCard(entry.movie, { missed:entry.missed, noStatus:true });
       }).join("");
       $("pagination").hidden = true;
       $("count").innerHTML = '<span class="n">' + closest.length + "</span> films les plus proches de tes critères";
@@ -4550,7 +4668,7 @@
   /* ---------- Watchlist, journal, favoris ---------- */
   function renderLists(){
     var watch = Array.from(saved).map(function(id){ return byId[id]; });
-    $("watchlist-grid").innerHTML = watch.map(function(m){ return filmCard(m); }).join("");
+    $("watchlist-grid").innerHTML = watch.map(function(m){ return filmCard(m, { noStatus:true }); }).join("");
     $("list-empty").style.display = saved.size ? "none" : "block";
     $("watchlist-count").textContent = saved.size ? saved.size + (saved.size > 1 ? " films à regarder" : " film à regarder") : "";
     var liked = Array.from(likedFilms).map(function(id){ return byId[id]; });
@@ -5354,6 +5472,221 @@
     window.addEventListener("focus", checkReminders);
   })();
 
+
+  /* ---------- Swipe : trier les films au doigt ----------
+     Gauche = Vu, droite = Voir plus tard (watchlist). La pile exclut les
+     films déjà vus et ceux déjà dans la watchlist, respecte les plateformes
+     cochées et les genres bannis, et mélange genres/époques
+     (diversifiedOrder). Les statuts partent dans la même sauvegarde compte
+     que partout ailleurs (syncFilm -> Supabase quand connecté). */
+  var swipeQueue = [], swipePos = 0, swipeHistory = [];
+  var swipeSignature = null, swipeAnimating = false, swipeDragging = false;
+  function swipeSig(){
+    return [Array.from(state.platforms).sort().join(","),
+            Array.from(state.banned).sort().join(","),
+            Array.from(state.liked).sort().join(",")].join("|");
+  }
+  function buildSwipeQueue(){
+    var base = relaxedPool().filter(function(m){ return !seen.has(m.id) && !saved.has(m.id); });
+    swipeQueue = diversifiedOrder(base, 300);
+    swipePos = 0;
+    swipeHistory = [];
+    swipeSignature = swipeSig();
+  }
+  function pruneSwipeQueue(){
+    while (swipePos < swipeQueue.length &&
+           (seen.has(swipeQueue[swipePos].id) || saved.has(swipeQueue[swipePos].id)))
+      swipePos++;
+  }
+  function swipeVisible(){
+    var out = [];
+    for (var i = swipePos; i < swipeQueue.length && out.length < 3; i++){
+      var m = swipeQueue[i];
+      if (!seen.has(m.id) && !saved.has(m.id)) out.push(m);
+    }
+    return out;
+  }
+  function swipeRemaining(){
+    var n = 0;
+    for (var i = swipePos; i < swipeQueue.length; i++)
+      if (!seen.has(swipeQueue[i].id) && !saved.has(swipeQueue[i].id)) n++;
+    return n;
+  }
+  function swipeCardHtml(movie, cls, isTop){
+    var offers = offersOnMyPlatforms(movie);
+    if (!offers.length) offers = movie.offers;
+    return '<article class="swipe-card ' + cls + '"' +
+      (isTop
+        ? ' tabindex="0" role="group" aria-label="Film à trier : ' + esc(movie.title) + " (" + movie.year +
+          '). Flèche gauche : marqué vu. Flèche droite : voir plus tard." data-swipe-top="' + movie.id + '"'
+        : ' aria-hidden="true"') + ">" +
+      posterHtml(movie) +
+      '<div class="swipe-shade"></div>' +
+      '<span class="swipe-badge swipe-badge-vu" aria-hidden="true">Vu<small>déjà vu</small></span>' +
+      '<span class="swipe-badge swipe-badge-later" aria-hidden="true">Plus tard<small>watchlist</small></span>' +
+      '<div class="swipe-info">' +
+        "<h2>" + esc(movie.title) + ' <span class="year">' + movie.year + "</span></h2>" +
+        '<p class="swipe-meta">' + esc(movie.genres.join(" · ")) + " · " + esc(movie.duration) + "</p>" +
+        '<p class="swipe-pitch">' + esc(movie.pitch) + "</p>" +
+        '<div class="swipe-offers">' + offersHtml(offers.slice(0, 2)) + "</div>" +
+        (isTop
+          ? '<button class="swipe-fiche" type="button" data-act="details" data-id="' + movie.id +
+            '" aria-label="Voir la fiche de ' + esc(movie.title) + '">Voir la fiche</button>'
+          : "") +
+      "</div></article>";
+  }
+  function renderSwipe(){
+    var deck = $("swipe-deck");
+    if (!deck || swipeDragging || swipeAnimating) return;
+    if (swipeSignature !== swipeSig()) buildSwipeQueue();
+    pruneSwipeQueue();
+    var visible = swipeVisible();
+    if (!visible.length){
+      deck.innerHTML =
+        '<div class="swipe-empty"><div><h2>T’as tout trié, champion !</h2>' +
+        "<p>Plus aucun film dans la pile avec tes plateformes et tes genres actuels : tout est déjà vu ou déjà dans ta watchlist.</p>" +
+        '<a class="btn btn-green" href="#liste">Voir ma watchlist</a></div></div>';
+    } else {
+      var html = "";
+      for (var i = visible.length - 1; i >= 1; i--)
+        html += swipeCardHtml(visible[i], "behind-" + i, false);
+      html += swipeCardHtml(visible[0], "top", true);
+      deck.innerHTML = html;
+      wireSwipeCard(deck.querySelector("[data-swipe-top]"));
+    }
+    var vuBtn = $("swipe-vu-btn"), laterBtn = $("swipe-later-btn"), undoBtn = $("swipe-undo-btn");
+    vuBtn.disabled = !visible.length;
+    laterBtn.disabled = !visible.length;
+    undoBtn.disabled = !swipeHistory.length;
+    var vuCount = swipeHistory.filter(function(h){ return h.dir === "vu"; }).length;
+    var laterCount = swipeHistory.length - vuCount;
+    $("swipe-status").innerHTML = visible.length
+      ? "<b>" + swipeRemaining().toLocaleString("fr-FR") + "</b> films dans la pile" +
+        (swipeHistory.length
+          ? " · cette session : <b>" + vuCount + "</b> vu" + (vuCount > 1 ? "s" : "") +
+            ", <b>" + laterCount + "</b> à voir plus tard"
+          : " · glisse la carte, ou utilise les boutons")
+      : "";
+  }
+  function commitSwipe(dir){
+    if (swipeAnimating) return;
+    pruneSwipeQueue();
+    var movie = swipeQueue[swipePos];
+    if (!movie) return;
+    var card = $("swipe-deck").querySelector("[data-swipe-top]");
+    swipeAnimating = true;
+    swipeDragging = false;
+    $("swipe-vu-btn").disabled = true;
+    $("swipe-later-btn").disabled = true;
+    $("swipe-undo-btn").disabled = true;
+    var sign = dir === "later" ? 1 : -1;
+    if (card){
+      var badge = card.querySelector(dir === "later" ? ".swipe-badge-later" : ".swipe-badge-vu");
+      if (badge) badge.style.opacity = "1";
+      card.classList.remove("dragging", "snap");
+      card.classList.add("fly");
+      var flyX = sign * (window.innerWidth * 0.85 + 220);
+      card.style.transform = "translate(" + flyX + "px,-46px) rotate(" + (sign * 16) + "deg)";
+      card.style.opacity = "0.92";
+    }
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function(){
+      swipeHistory.push({ id:movie.id, dir:dir,
+        prevSeen: seen.has(movie.id) ? seen.get(movie.id) : undefined,
+        prevSaved: saved.has(movie.id) });
+      if (dir === "vu"){
+        seen.set(movie.id, null);
+        saved.delete(movie.id);
+        if (dayMovie && dayMovie.id === movie.id) dayMovie = null;
+        toast(movie.title + " marqué comme vu.");
+      } else {
+        saved.add(movie.id);
+        toast(movie.title + " ajouté à ta watchlist, à voir plus tard.");
+      }
+      swipePos++;
+      swipeAnimating = false;
+      syncFilm(movie.id);
+      refresh();
+    }, reduced ? 30 : 330);
+  }
+  function undoSwipe(){
+    if (swipeAnimating || !swipeHistory.length) return;
+    var last = swipeHistory.pop();
+    var movie = byId[last.id];
+    if (!movie) return;
+    if (last.prevSeen === undefined) seen.delete(last.id);
+    else seen.set(last.id, last.prevSeen);
+    if (last.prevSaved) saved.add(last.id); else saved.delete(last.id);
+    var idx = swipeQueue.indexOf(movie);
+    if (idx !== -1) swipePos = idx;
+    syncFilm(last.id);
+    toast("Swipe annulé : " + movie.title + " revient dans la pile.");
+    refresh();
+  }
+  function wireSwipeCard(card){
+    if (!card) return;
+    var startX = 0, startY = 0, dx = 0, dy = 0, pointerId = null;
+    var lastX = 0, lastT = 0, velocity = 0;
+    var badgeVu = card.querySelector(".swipe-badge-vu");
+    var badgeLater = card.querySelector(".swipe-badge-later");
+    var behind = card.parentNode.querySelector(".behind-1");
+    function threshold(){ return Math.min(115, Math.max(72, card.offsetWidth * 0.27)); }
+    function paint(){
+      card.style.transform = "translate(" + dx + "px," + (dy * 0.32) + "px) rotate(" + (dx / 17) + "deg)";
+      var p = Math.min(1, Math.abs(dx) / threshold());
+      if (badgeVu) badgeVu.style.opacity = dx < 0 ? String(p) : "0";
+      if (badgeLater) badgeLater.style.opacity = dx > 0 ? String(p) : "0";
+      if (behind) behind.style.transform =
+        "translateY(" + (12 * (1 - p)) + "px) scale(" + (0.965 + 0.035 * p) + ")";
+    }
+    card.addEventListener("pointerdown", function(event){
+      if (swipeAnimating || pointerId !== null) return;
+      if (event.target.closest && event.target.closest("button")) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      pointerId = event.pointerId;
+      startX = lastX = event.clientX; startY = event.clientY;
+      dx = 0; dy = 0; velocity = 0; lastT = event.timeStamp;
+      swipeDragging = true;
+      card.classList.remove("snap");
+      card.classList.add("dragging");
+      try { card.setPointerCapture(pointerId); } catch (e) { /* capture optionnelle */ }
+    });
+    card.addEventListener("pointermove", function(event){
+      if (pointerId === null || event.pointerId !== pointerId) return;
+      dx = event.clientX - startX;
+      dy = event.clientY - startY;
+      var dt = event.timeStamp - lastT;
+      if (dt > 0) velocity = (event.clientX - lastX) / dt;
+      lastX = event.clientX; lastT = event.timeStamp;
+      paint();
+    });
+    function endDrag(event, cancelled){
+      if (pointerId === null || event.pointerId !== pointerId) return;
+      pointerId = null;
+      card.classList.remove("dragging");
+      var flick = Math.abs(velocity) > 0.55 && Math.abs(dx) > 38 &&
+                  Math.sign(velocity) === Math.sign(dx);
+      if (!cancelled && (Math.abs(dx) >= threshold() || flick)){
+        commitSwipe(dx > 0 ? "later" : "vu");
+        return;
+      }
+      swipeDragging = false;
+      dx = 0; dy = 0;
+      card.classList.add("snap");
+      paint();
+      if (behind) behind.style.transform = "";
+    }
+    card.addEventListener("pointerup", function(event){ endDrag(event, false); });
+    card.addEventListener("pointercancel", function(event){ endDrag(event, true); });
+    card.addEventListener("keydown", function(event){
+      if (event.key === "ArrowLeft"){ event.preventDefault(); commitSwipe("vu"); }
+      else if (event.key === "ArrowRight"){ event.preventDefault(); commitSwipe("later"); }
+    });
+  }
+  $("swipe-vu-btn").addEventListener("click", function(){ commitSwipe("vu"); });
+  $("swipe-later-btn").addEventListener("click", function(){ commitSwipe("later"); });
+  $("swipe-undo-btn").addEventListener("click", undoSwipe);
+
   /* ---------- Rafraîchissement global ---------- */
   function refresh(){
     tasteCache = null;
@@ -5368,6 +5701,7 @@
     checkCompatNotifications();
     renderDuel();
     renderLists();
+    renderSwipe();
     renderHistory();
     renderProfile();
     renderAccountUI();
