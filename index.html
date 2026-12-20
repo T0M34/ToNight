@@ -459,6 +459,16 @@
   .avatar-crop-zoom input{flex:1;min-height:44px;accent-color:#f5f5f7}
   .avatar-crop-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   .avatar-crop-actions .btn{width:100%}
+  /* Modifier son pseudo (Profil) : bouton + date du prochain
+     changement possible (un changement tous les 7 jours réels). */
+  .pseudo-edit-row{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:12px}
+  .pseudo-edit-btn svg{width:15px;height:15px;flex:none}
+  .pseudo-next{color:var(--muted);font-size:.9rem;font-weight:600;line-height:1.45}
+  .pseudo-dialog{width:min(480px,calc(100vw - 28px))}
+  .pseudo-dialog .auth-form{margin-top:20px}
+  .pseudo-dialog .auth-message{margin-top:16px}
+  .pseudo-cancel{width:100%}
+  .auth-field input:disabled{opacity:.55}
   .profile-stats{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}
   .profile-stats div{text-align:center}
   .profile-stats b{font-size:1.55rem;display:block;line-height:1.1;color:#fff}
@@ -1697,6 +1707,10 @@
       <div>
         <h1 id="gouts-title">Ton profil</h1>
         <p class="handle" id="profile-handle">Tes goûts, tes règles — les suggestions suivent ça partout sur le site.</p>
+        <div class="pseudo-edit-row" id="pseudo-edit-row" hidden>
+          <button class="btn btn-small pseudo-edit-btn" id="pseudo-edit-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>Modifier mon pseudo</button>
+          <p class="pseudo-next" id="pseudo-next-change" aria-live="polite"></p>
+        </div>
       </div>
       <div class="profile-stats">
         <div><b id="profile-seen">0</b><span>Films vus</span></div>
@@ -2191,6 +2205,23 @@
         <button class="btn btn-green" id="avatar-crop-validate" type="button">Valider</button>
       </div>
     </div>
+  </div>
+</dialog>
+<dialog class="account-dialog pseudo-dialog" id="pseudo-dialog" aria-labelledby="pseudo-dialog-title">
+  <div class="account-dialog-inner">
+    <button class="dialog-close" id="pseudo-close" type="button" aria-label="Fermer">×</button>
+    <h2 id="pseudo-dialog-title">Modifier ton pseudo</h2>
+    <p class="intro" id="pseudo-dialog-intro">Ton nouveau pseudo doit être unique : personne d’autre ne peut prendre le même, majuscules ou pas. Tu peux le changer une fois tous les 7 jours.</p>
+    <p class="auth-message" id="pseudo-message" role="alert" aria-live="polite"></p>
+    <form class="auth-form" id="pseudo-form" novalidate>
+      <div class="auth-field">
+        <label for="pseudo-new">Nouveau pseudo</label>
+        <input id="pseudo-new" name="pseudo" type="text" autocomplete="nickname" maxlength="40" required placeholder="Ton nouveau pseudo sur ToNight">
+        <small id="pseudo-form-hint"></small>
+      </div>
+      <button class="btn btn-green auth-submit" id="pseudo-submit" type="submit">Valider mon nouveau pseudo</button>
+      <button class="btn btn-ghost pseudo-cancel" id="pseudo-cancel" type="button">Annuler</button>
+    </form>
   </div>
 </dialog>
 <input id="avatar-import-input" type="file" accept="image/*" hidden aria-label="Importer une photo de profil depuis la galerie">
@@ -3035,6 +3066,15 @@
   var supabaseClient = null;
   var currentUser = null;
   var currentPseudo = "";
+  /* Modification du pseudo (Profil) : un changement tous les 7 jours
+     réels (7 × 24 h). La date du dernier changement vient du serveur
+     (profiles.pseudo_changed_at) ; null = jamais changé, donc premier
+     changement possible tout de suite. */
+  var PSEUDO_CHANGE_DELAY_MS = 7 * 24 * 60 * 60 * 1000;
+  var currentPseudoChangedAt = null;
+  var pseudoChangedAtKnown = false;
+  var pseudoChangeBusy = false;
+  var pseudoUnlockTimer = null;
   var accountReady = false;
   var accountUnavailable = false;
   var authListenerRegistered = false;
@@ -3558,6 +3598,252 @@
       (currentUser && currentUser.user_metadata && currentUser.user_metadata.pseudo) ||
       "Ton compte";
   }
+  /* ---------- Modifier son pseudo (Profil) ----------
+     Unique (jamais celui d'un autre, sans tenir compte des
+     majuscules/minuscules) et un seul changement tous les 7 jours
+     réels : la date du dernier changement est lue et écrite côté
+     serveur dans profiles.pseudo_changed_at, et la date du prochain
+     changement possible est affichée dans le Profil et la pop-up. */
+  function pseudoNextChangeDate(){
+    if (!currentPseudoChangedAt) return null;
+    var changed = new Date(currentPseudoChangedAt).getTime();
+    if (!isFinite(changed)) return null;
+    return new Date(changed + PSEUDO_CHANGE_DELAY_MS);
+  }
+  function pseudoChangeWaitMs(){
+    var next = pseudoNextChangeDate();
+    return next ? next.getTime() - Date.now() : 0;
+  }
+  function formatPseudoDate(date){
+    function pad(n){ return (n < 10 ? "0" : "") + n; }
+    return pad(date.getDate()) + "/" + pad(date.getMonth() + 1) +
+      " à " + date.getHours() + "h" + pad(date.getMinutes());
+  }
+  function pseudoWaitText(waitMs){
+    var hours = Math.ceil(waitMs / 3600000);
+    if (hours < 24) return hours <= 1 ? "dans moins d’une heure" : "dans " + hours + " h";
+    var days = Math.ceil(waitMs / 86400000);
+    return "dans " + days + (days > 1 ? " jours" : " jour");
+  }
+  function pseudoTooEarlyMessage(){
+    var next = pseudoNextChangeDate();
+    var wait = pseudoChangeWaitMs();
+    if (!next || wait <= 0) return "";
+    return "Trop tôt : tu pourras changer ton pseudo le " + formatPseudoDate(next) +
+      " (" + pseudoWaitText(wait) + "). Un seul changement tous les 7 jours.";
+  }
+  function pseudoStatusText(){
+    var next = pseudoNextChangeDate();
+    if (next && pseudoChangeWaitMs() > 0)
+      return "Prochain changement possible le " + formatPseudoDate(next) + ".";
+    if (pseudoChangedAtKnown)
+      return "Tu peux changer ton pseudo maintenant. Ensuite, un changement tous les 7 jours.";
+    return "Un changement tous les 7 jours.";
+  }
+  function paintPseudoEdit(){
+    var row = $("pseudo-edit-row");
+    if (!row) return;
+    row.hidden = !currentUser;
+    $("pseudo-next-change").textContent = currentUser ? pseudoStatusText() : "";
+    /* Si le délai se termine pendant que la page reste ouverte, on
+       réaffiche l'état débloqué tout seul, sans recharger. */
+    clearTimeout(pseudoUnlockTimer);
+    pseudoUnlockTimer = null;
+    var wait = pseudoChangeWaitMs();
+    if (currentUser && wait > 0 && wait <= PSEUDO_CHANGE_DELAY_MS + 86400000){
+      pseudoUnlockTimer = setTimeout(function(){
+        renderAccountUI();
+        if ($("pseudo-dialog").open) paintPseudoDialog();
+      }, wait + 1000);
+    }
+  }
+  function showPseudoMessage(message, type){
+    var el = $("pseudo-message");
+    el.textContent = message || "";
+    el.className = "auth-message" + (message ? " show " + (type || "error") : "");
+  }
+  function paintPseudoDialog(){
+    $("pseudo-dialog-intro").textContent =
+      "Ton pseudo actuel : " + accountDisplayName() + ". Le nouveau doit être unique : " +
+      "personne d’autre ne peut prendre le même, majuscules ou pas. " +
+      "Tu peux le changer une fois tous les 7 jours.";
+    $("pseudo-form-hint").textContent = pseudoStatusText();
+    var tooEarly = pseudoTooEarlyMessage();
+    if (tooEarly) showPseudoMessage(tooEarly, "error");
+    var locked = pseudoChangeBusy || !!tooEarly;
+    $("pseudo-new").disabled = locked;
+    $("pseudo-submit").disabled = locked;
+    $("pseudo-submit").textContent = pseudoChangeBusy
+      ? "Modification…" : "Valider mon nouveau pseudo";
+  }
+  function isPseudoChangedAtSchemaError(error){
+    return /pseudo_changed_at|column|schema cache/i
+      .test(String((error && error.message) || error || ""));
+  }
+  /* Relit pseudo + date du dernier changement côté serveur (la source
+     de vérité : un changement fait sur un autre appareil compte).
+     Si la colonne pseudo_changed_at n'existe pas encore côté serveur,
+     on relit juste le pseudo et le délai repartira de la colonne dès
+     qu'elle sera créée. */
+  async function refreshPseudoFromServer(){
+    if (!supabaseClient || !currentUser) return false;
+    var userId = currentUser.id;
+    try {
+      var result = await supabaseClient.from("profiles")
+        .select("pseudo,pseudo_changed_at").eq("id", userId).maybeSingle();
+      if (result.error && isPseudoChangedAtSchemaError(result.error))
+        result = await supabaseClient.from("profiles")
+          .select("pseudo").eq("id", userId).maybeSingle();
+      if (result.error || !currentUser || currentUser.id !== userId) return false;
+      if (result.data){
+        if (result.data.pseudo) currentPseudo = result.data.pseudo;
+        if ("pseudo_changed_at" in result.data){
+          currentPseudoChangedAt = result.data.pseudo_changed_at || null;
+          pseudoChangedAtKnown = true;
+        }
+      }
+      renderAccountUI();
+      if ($("pseudo-dialog").open) paintPseudoDialog();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function openPseudoDialog(){
+    if (!currentUser){ openAccountDialog("login"); return; }
+    $("pseudo-new").value = "";
+    showPseudoMessage("");
+    paintPseudoDialog();
+    var dialogEl = $("pseudo-dialog");
+    if (typeof dialogEl.showModal === "function"){
+      if (!dialogEl.open) dialogEl.showModal();
+    } else dialogEl.setAttribute("open", "");
+    if (!$("pseudo-new").disabled) $("pseudo-new").focus();
+    else $("pseudo-cancel").focus();
+    refreshPseudoFromServer();
+  }
+  function closePseudoDialog(){
+    var dialogEl = $("pseudo-dialog");
+    if (typeof dialogEl.close === "function" && dialogEl.open) dialogEl.close();
+    else dialogEl.removeAttribute("open");
+  }
+  function isPseudoDuplicateError(error){
+    var message = String((error && error.message) || error || "").toLowerCase();
+    return (message.indexOf("pseudo") !== -1 || message.indexOf("profiles_pseudo") !== -1) &&
+      (message.indexOf("duplicate") !== -1 || message.indexOf("unique") !== -1 ||
+       message.indexOf("already") !== -1);
+  }
+  /* Écrit le nouveau pseudo + la date du changement côté serveur.
+     La contrainte unique sur profiles.pseudo reste le garde-fou final
+     si deux personnes prennent le même pseudo en même temps. */
+  async function savePseudoToServer(userId, newPseudo, nowIso){
+    var result = await supabaseClient.from("profiles")
+      .update({ pseudo:newPseudo, pseudo_changed_at:nowIso })
+      .eq("id", userId).select("pseudo,pseudo_changed_at").maybeSingle();
+    if (result.error && isPseudoChangedAtSchemaError(result.error))
+      result = await supabaseClient.from("profiles")
+        .update({ pseudo:newPseudo }).eq("id", userId).select("pseudo").maybeSingle();
+    if (!result.error && !result.data){
+      /* Pas encore de ligne profiles pour ce compte : on la crée. */
+      result = await supabaseClient.from("profiles")
+        .upsert({ id:userId, pseudo:newPseudo, pseudo_changed_at:nowIso }, { onConflict:"id" })
+        .select("pseudo,pseudo_changed_at").maybeSingle();
+      if (result.error && isPseudoChangedAtSchemaError(result.error))
+        result = await supabaseClient.from("profiles")
+          .upsert({ id:userId, pseudo:newPseudo }, { onConflict:"id" })
+          .select("pseudo").maybeSingle();
+    }
+    return result;
+  }
+  $("pseudo-edit-btn").addEventListener("click", openPseudoDialog);
+  $("pseudo-close").addEventListener("click", closePseudoDialog);
+  $("pseudo-cancel").addEventListener("click", closePseudoDialog);
+  $("pseudo-dialog").addEventListener("click", function(event){
+    var rect = $("pseudo-dialog").getBoundingClientRect();
+    var inside = event.clientX >= rect.left && event.clientX <= rect.right &&
+                 event.clientY >= rect.top && event.clientY <= rect.bottom;
+    if (!inside && !pseudoChangeBusy) closePseudoDialog();
+  });
+  $("pseudo-form").addEventListener("submit", async function(event){
+    event.preventDefault();
+    if (pseudoChangeBusy) return;
+    if (!supabaseClient || !currentUser){
+      showPseudoMessage("Connecte-toi à ton compte pour modifier ton pseudo.", "error");
+      return;
+    }
+    var userId = currentUser.id;
+    var newPseudo = $("pseudo-new").value.trim().replace(/\s+/g, " ");
+    if (newPseudo.length < 2){
+      showPseudoMessage("Choisis un pseudo d’au moins 2 caractères.", "error");
+      $("pseudo-new").focus();
+      return;
+    }
+    if (newPseudo.toLowerCase() === accountDisplayName().toLowerCase()){
+      showPseudoMessage("C’est déjà ton pseudo, choisis-en un différent.", "error");
+      $("pseudo-new").focus();
+      $("pseudo-new").select();
+      return;
+    }
+    var tooEarly = pseudoTooEarlyMessage();
+    if (tooEarly){ showPseudoMessage(tooEarly, "error"); paintPseudoDialog(); return; }
+    pseudoChangeBusy = true;
+    showPseudoMessage("");
+    paintPseudoDialog();
+    try {
+      /* Re-vérification côté serveur juste avant d'écrire : la date du
+         dernier changement a pu bouger depuis l'ouverture de la page
+         (autre appareil, autre onglet). */
+      await refreshPseudoFromServer();
+      if (!currentUser || currentUser.id !== userId) return;
+      tooEarly = pseudoTooEarlyMessage();
+      if (tooEarly){ showPseudoMessage(tooEarly, "error"); return; }
+      if (newPseudo.toLowerCase() === accountDisplayName().toLowerCase()){
+        showPseudoMessage("C’est déjà ton pseudo, choisis-en un différent.", "error");
+        return;
+      }
+      if (await pseudoIsTaken(newPseudo)){
+        showPseudoMessage(PSEUDO_TAKEN_MESSAGE, "error");
+        return;
+      }
+      var nowIso = new Date().toISOString();
+      var result = await savePseudoToServer(userId, newPseudo, nowIso);
+      if (result.error){
+        if (isPseudoDuplicateError(result.error)){
+          showPseudoMessage(PSEUDO_TAKEN_MESSAGE, "error");
+          return;
+        }
+        throw result.error;
+      }
+      currentPseudo = (result.data && result.data.pseudo) || newPseudo;
+      currentPseudoChangedAt =
+        (result.data && result.data.pseudo_changed_at) || nowIso;
+      pseudoChangedAtKnown = true;
+      /* Métadonnées du compte alignées aussi (best effort) : sinon un
+         ancien pseudo pourrait réapparaître à la reconnexion. */
+      try {
+        await supabaseClient.auth.updateUser({ data:{ pseudo:currentPseudo } });
+      } catch (e) { /* profiles reste la source de vérité */ }
+      if (!currentUser || currentUser.id !== userId) return;
+      renderAccountUI();
+      closePseudoDialog();
+      toast("Pseudo mis à jour : " + currentPseudo +
+        ". Prochain changement possible le " +
+        formatPseudoDate(pseudoNextChangeDate()) + ".");
+    } catch (error) {
+      showPseudoMessage(
+        "Impossible de modifier ton pseudo pour le moment. Vérifie ta connexion et réessaie.",
+        "error");
+    } finally {
+      pseudoChangeBusy = false;
+      if ($("pseudo-dialog").open){
+        paintPseudoDialog();
+        if (!$("pseudo-new").disabled && $("pseudo-message").textContent){
+          $("pseudo-new").focus();
+          $("pseudo-new").select();
+        }
+      } else paintPseudoEdit();
+    }
+  });
   function syncStatusText(){
     if (lastAccountLoadError) return "Compte connecté, mais tes films sauvegardés n’ont pas pu être chargés.";
     if (syncPending > 0) return "Sauvegarde en cours…";
@@ -3615,6 +3901,7 @@
       $("profile-handle").textContent = "Tes goûts, tes règles — les suggestions suivent ça partout sur le site.";
     }
     paintAvatar();
+    paintPseudoEdit();
     document.querySelectorAll("[data-account-panel]").forEach(function(panel){
       panel.innerHTML = accountPanelHtml(panel.getAttribute("data-account-panel"));
     });
@@ -3853,7 +4140,10 @@
         await Promise.all(Object.keys(syncChains).map(function(id){ return syncChains[id]; }));
         if (token !== accountLoadToken || !currentUser || currentUser.id !== user.id) return false;
         var profileResult = await supabaseClient.from("profiles")
-          .select("pseudo").eq("id", user.id).maybeSingle();
+          .select("pseudo,pseudo_changed_at").eq("id", user.id).maybeSingle();
+        if (profileResult.error && isPseudoChangedAtSchemaError(profileResult.error))
+          profileResult = await supabaseClient.from("profiles")
+            .select("pseudo").eq("id", user.id).maybeSingle();
         var filmsResult = await supabaseClient.from("user_films")
           .select("film_id,statut,note,favori").eq("user_id", user.id);
         if (filmsResult.error && isFavoriSchemaError(filmsResult.error))
@@ -3865,6 +4155,11 @@
           currentPseudo = profileResult.data.pseudo;
         else if (user.user_metadata && user.user_metadata.pseudo)
           currentPseudo = user.user_metadata.pseudo;
+        if (!profileResult.error && profileResult.data &&
+            "pseudo_changed_at" in profileResult.data){
+          currentPseudoChangedAt = profileResult.data.pseudo_changed_at || null;
+          pseudoChangedAtKnown = true;
+        }
 
         var mergeLocal = !localDataOwnerId || localDataOwnerId === user.id;
         var mergedSaved = new Set();
@@ -3963,6 +4258,8 @@
       if (currentUser) accountLoadToken++;
       currentUser = null;
       currentPseudo = "";
+      currentPseudoChangedAt = null;
+      pseudoChangedAtKnown = false;
       loadedAccountId = null;
       lastAccountLoadError = false;
       restoreAvatarAfterLogout();
@@ -3970,7 +4267,14 @@
       return Promise.resolve(false);
     }
     currentUser = user;
-    if (user.user_metadata && user.user_metadata.pseudo) currentPseudo = user.user_metadata.pseudo;
+    /* Pseudo des métadonnées seulement à l'arrivée sur le compte :
+       ensuite profiles fait foi, pour qu'un pseudo fraîchement changé
+       ne soit pas écrasé par d'anciennes métadonnées. */
+    if (user.user_metadata && user.user_metadata.pseudo && loadedAccountId !== user.id){
+      currentPseudo = user.user_metadata.pseudo;
+      currentPseudoChangedAt = null;
+      pseudoChangedAtKnown = false;
+    }
     syncAvatarWithAccount(user);
     renderAccountUI();
     if (typeof mergeAccountReminders === "function") mergeAccountReminders();
