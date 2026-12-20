@@ -1,70 +1,20 @@
-/* ToNight — service worker : installation PWA + cache de base.
-   Déploiement Vercel/GitHub : copier ce fichier en /sw.js à la racine
-   (à côté d'index.html) pour qu'il contrôle tout le site ; le code
-   d'enregistrement dans index.html choisit alors automatiquement
-   "sw.js" sur le domaine Vercel, et "assets/sw.js" ailleurs. */
-var CACHE = "tonight-v1";
-var SCOPE = self.registration.scope;
-var BASE = /\/assets\/$/.test(SCOPE) ? SCOPE.replace(/assets\/$/, "") : SCOPE;
-var CORE = [
-  BASE,
-  BASE + "index.html",
-  BASE + "assets/manifest.webmanifest",
-  BASE + "assets/icon-192.png",
-  BASE + "assets/icon-512.png"
-];
-
-self.addEventListener("install", function (event) {
-  event.waitUntil(
-    caches.open(CACHE).then(function (cache) {
-      return Promise.all(CORE.map(function (url) {
-        return cache.add(url).catch(function () { /* un fichier absent ne bloque pas l'installation */ });
-      }));
-    }).then(function () { return self.skipWaiting(); })
-  );
-});
-
-self.addEventListener("activate", function (event) {
-  event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (key) { return key !== CACHE; })
-        .map(function (key) { return caches.delete(key); }));
-    }).then(function () { return self.clients.claim(); })
-  );
-});
-
-self.addEventListener("fetch", function (event) {
-  var request = event.request;
-  if (request.method !== "GET") return;
-  var url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; /* affiches distantes : réseau direct */
-
-  if (request.mode === "navigate") {
-    /* Page : réseau d'abord (catalogue toujours à jour), cache en secours hors-ligne. */
-    event.respondWith(
-      fetch(request).then(function (response) {
-        var copy = response.clone();
-        caches.open(CACHE).then(function (cache) { cache.put(BASE + "index.html", copy); });
-        return response;
-      }).catch(function () {
-        return caches.match(BASE + "index.html").then(function (cached) {
-          return cached || caches.match(BASE);
-        });
-      })
-    );
-    return;
-  }
-
-  /* Icônes, manifest et autres fichiers du site : cache d'abord, puis réseau. */
-  event.respondWith(
-    caches.match(request).then(function (cached) {
-      return cached || fetch(request).then(function (response) {
-        if (response && response.ok) {
-          var copy = response.clone();
-          caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
-        }
-        return response;
-      });
-    })
-  );
-});
+/* ToNight — catalogue, partie 1/3 + crédits en data-4.js. Chargé avant le script principal. */
+window.TONIGHT_RAW = (window.TONIGHT_RAW || []).concat([
+/* Animation et famille */
+["Vice-Versa",2015,95,"animation famille humour","douceur rire reflechir","e","tp","int","d","Les émotions d’une petite fille prennent vie dans sa tête pendant un déménagement difficile."],
+["Vice-Versa 2",2024,97,"animation famille humour","douceur rire reflechir","e","tp","int","d","Riley devient ado et de nouvelles émotions débarquent, Anxiété en tête."],
+["Toy Story",1995,81,"animation famille humour aventure","rire douceur vibrer","d","tp","int","d","Woody le cow-boy voit son statut de jouet préféré menacé par Buzz l’éclair."],
+["Toy Story 3",2010,103,"animation famille humour aventure","douceur rire vibrer","e","tp","int","d","Les jouets d’Andy finissent dans une crèche… qui ressemble vite à une prison."],
+["Le Monde de Nemo",2003,100,"animation famille aventure","douceur vibrer rire","d","tp","int","d","Un poisson-clown peureux traverse l’océan pour retrouver son fils."],
+["Ratatouille",2007,111,"animation famille humour","rire douceur reflechir","e","tp","int","d","Un rat parisien rêve de devenir un grand chef cuisinier."],
+["WALL-E",2008,98,"animation sf famille romance","douceur reflechir rire","e","tp","int","d","Un petit robot nettoyeur tombe amoureux sur une Terre abandonnée."],
+["Là-haut",2009,96,"animation famille aventure","douceur vibrer rire","d","tp","int","d","Un vieil homme accroche des ballons à sa maison et s’envole vers l’aventure."],
+["Les Indestructibles",2004,115,"animation action famille humour","vibrer rire","e","fam","int","d","Une famille de super-héros reprend du service en secret."],
+["Monstres et Cie",2001,92,"animation famille humour fantastique","rire douceur","d","tp","int","d","Deux monstres découvrent qu’une petite fille n’est pas si effrayante que ça."],
+["Le Roi Lion",1994,88,"animation famille drame aventure","douceur vibrer","d","tp","int","d","Simba doit affronter son passé pour reprendre sa place de roi."],
+["La Reine des neiges",2013,102,"animation famille fantastique","douceur rire vibrer","d","tp","int","d","Anna part chercher sa sœur Elsa, qui a plongé le royaume dans l’hiver."],
+["Vaiana",2016,107,"animation aventure famille fantastique","vibrer douceur rire","d","tp","int","d","Une jeune navigatrice traverse l’océan avec le demi-dieu Maui."],
+["Vaiana 2",2024,100,"animation aventure famille fantastique","vibrer rire douceur","d","tp","int","d","Vaiana repart en mer pour une nouvelle quête aux côtés de Maui."],
+["Zootopie",2016,108,"animation mystere humour famille","enqueter rire vibrer","e","tp","int","d","Une lapine policière et un renard escroc enquêtent dans une ville d’animaux."],
+["Encanto",2021,102,"animation famille fantastique","douceur rire","d","tp","int","d","Dans une famille aux pouvoirs magiques, Mirabel est la seule sans don."],
+["Luca",2021,95,
