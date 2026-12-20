@@ -2415,7 +2415,7 @@
     <div class="settings-group">
       <h2>Notifications</h2>
       <div class="settings-list">
-        <div class="settings-row"><span class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span><span class="s-text"><b>Compatibilité &gt; 95 %</b><small>Te prévenir quand un nouveau film dépasse 95 % de compatibilité avec tes goûts</small></span><button class="switch" id="settings-compat-notif" type="button" role="switch" aria-checked="true" aria-label="Notifications de compatibilité au-dessus de 95 %"><i aria-hidden="true"></i></button></div>
+        <div class="settings-row"><span class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span><span class="s-text"><b>Compatibilité ≥ 98 %</b><small>Te prévenir quand un nouveau film atteint 98 % de compatibilité avec tes goûts</small></span><button class="switch" id="settings-compat-notif" type="button" role="switch" aria-checked="true" aria-label="Notifications de compatibilité à 98 % ou plus"><i aria-hidden="true"></i></button></div>
         <button class="settings-row" id="settings-browser-notif" type="button"><span class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><span class="s-text"><b>Notifications du navigateur</b><small id="settings-browser-notif-status">Pour recevoir les alertes sur ton téléphone</small></span><span class="s-value" id="settings-browser-notif-value"></span><span class="s-chevron" aria-hidden="true">›</span></button>
         <a class="settings-row" href="#actualites"><span class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="s-text"><b>Rappels de sorties</b><small>48 h avant, la veille et le jour J, depuis les Actualités</small></span><span class="s-value" id="settings-reminders-count"></span><span class="s-chevron" aria-hidden="true">›</span></a>
       </div>
@@ -2739,8 +2739,8 @@
      assets/data-5.js juste avant celle de data-6.js, puis les balises de
      assets/data-11.js … assets/data-22.js juste après celle de data-10.js
      (lots horaires déjà en production, absents de cet espace Muse
-     volontairement : espace = 44 030 films, production = 44 030 au 20/12/2026
-     au soir, +3 000/heure ensuite), porter les compteurs statiques « 44 030 »
+     volontairement : espace = 47 030 films, production = 47 030 au 20/12/2026
+     au soir, +3 000/heure ensuite), porter les compteurs statiques « 47 030 »
      au total production du moment, et ajouter les mêmes fichiers au CORE du
      /sw.js racine. Ne jamais écraser les fichiers de lots en production. -->
 <script src="/assets/data-5.js"></script>
@@ -2761,6 +2761,9 @@
 <script src="/assets/data-20.js"></script>
 <script src="/assets/data-21.js"></script>
 <script src="/assets/data-22.js"></script>
+<script src="/assets/data-23.js"></script>
+<script src="/assets/data-24.js"></script>
+<script src="/assets/data-25.js"></script>
 <script>
 (function(){
   "use strict";
@@ -3341,7 +3344,7 @@
   }
 
   /* ---------- Compatibilité apprise de tes films, PAR THÈME ----------
-     Le % de compatibilité (et les notifications > 95 %) se calcule par
+     Le % de compatibilité (et les notifications ≥ 98 %) se calcule par
      thème, jamais en moyennant tous tes goûts entre eux. Tes films
      marqués — favoris (poids fort), films vus et notés (étoiles données),
      watchlist — sont regroupés en thèmes séparés selon leur proximité
@@ -3679,7 +3682,7 @@
             (community.count / (community.count + 5));
       }
       /* Plafond selon la force du thème retenu : un seul favori ne
-         produit pas des 98 % (ni des notifications > 95 %) pour tous
+         produit pas des 98 % (ni des notifications ≥ 98 %) pour tous
          les films du même style ; il faut un thème nourri par
          plusieurs films aimés pour approcher le maximum. */
       var cap = detail.cluster
@@ -3752,7 +3755,7 @@
   }
 
   /* ---------- Scan compatibilité en arrière-plan ----------
-     « Tu vas sûrement aimer » et les notifications > 95 % demandent le %
+     « Tu vas sûrement aimer » et les notifications ≥ 98 % demandent le %
      de tout le catalogue. Ce scan tourne en tranches courtes quand le
      navigateur souffle (requestIdleCallback), jamais pendant un clic :
      l'interface reste fluide, les sections se mettent à jour à la fin.
@@ -3806,7 +3809,7 @@
             bucket.sort(function(a, b){ return b.pct - a.pct; });
             bucket.length = 60;
           }
-          if (pct > 95 && !notifiedFilmIds.has(movie.id))
+          if (pct >= 98 && !notifiedFilmIds.has(movie.id))
             compatScan.crossers.push({ movie:movie, pct:pct });
         }
       }
@@ -7817,13 +7820,13 @@
   })();
 
   /* ---------- Panneau compatibilité, « Tu vas sûrement aimer », notifications ----------
-     Notifications : uniquement quand un nouveau film dépasse 95 % de
+     Notifications : uniquement quand un nouveau film atteint 98 % de
      compatibilité, une seule fois par film (les films déjà signalés sont
      mémorisés sur l'appareil, comme le réglage pour les couper), au maximum
      3 notifications navigateur d'un coup et 20 entrées dans le centre de
      notifications du site. La détection tourne à chaque refresh() : quand
      tes goûts changent (favori, vu, note, watchlist, plateformes) ou quand
-     le catalogue s'agrandit, les nouveaux films > 95 % non encore signalés
+     le catalogue s'agrandit, les nouveaux films ≥ 98 % non encore signalés
      sont détectés. La notification navigateur/PWA n'est envoyée que si
      l'autorisation a été accordée, demandée uniquement sur clic. */
   var NOTIF_STORAGE_KEY = "tonight-compat-notifs-v1";
@@ -7896,7 +7899,8 @@
     /* Basées uniquement sur tes films aimés, vus et notés (et la moyenne
        des utilisateurs quand elle est connue) : aucun filtre choisi —
        ni plateformes cochées, ni genres bannis — ne bloque ou ne crée
-       une notification. Seuil strict : au-dessus de 95 %, rien en dessous. */
+       une notification. Seuil : 98 % ou plus, rien en dessous (le % est
+       plafonné à 98, donc « que à 98 % » = ≥ 98). */
     var crossers = compatScan.crossers.filter(function(c){
       return !notifiedFilmIds.has(c.movie.id) &&
         !seen.has(c.movie.id) && !likedFilms.has(c.movie.id) && !saved.has(c.movie.id);
@@ -7919,7 +7923,7 @@
   function notifButtonsHtml(withSort){
     var html = '<div class="compat-actions">';
     html += '<button class="btn btn-ghost btn-small" type="button" data-compat-action="toggle-notif">' +
-      (notifOff ? "Réactiver les notifications > 95 %" : "Couper les notifications > 95 %") + "</button>";
+      (notifOff ? "Réactiver les notifications ≥ 98 %" : "Couper les notifications ≥ 98 %") + "</button>";
     var permission = notifPermission();
     if (!notifOff && permission === "default")
       html += '<button class="btn btn-ghost btn-small" type="button" data-compat-action="permission">Activer les notifications du navigateur</button>';
@@ -7943,7 +7947,7 @@
           if (!$("notif-panel").hidden) renderNotifPanel();
           toast(notifOff
             ? "Notifications de compatibilité coupées."
-            : "Notifications de compatibilité réactivées : uniquement au-dessus de 95 %.");
+            : "Notifications de compatibilité réactivées : uniquement à 98 % ou plus.");
         } else if (action === "permission" && "Notification" in window){
           Notification.requestPermission().then(function(){
             renderCompatPanel();
@@ -7960,7 +7964,7 @@
     if (!profile.films){
       if (!setHtml(panel,
         "<h2>Ta compatibilité n’est pas encore calculée</h2>" +
-        "<p>Mets un film en <strong>favori</strong>, marque-en un comme <strong>vu</strong> ou <strong>note-le</strong> : ToNight apprendra tes thèmes préférés à partir de tes films aimés, vus et notés — <strong>pas de tes filtres</strong> — chacun de son côté, en parallèle, et affichera un <strong>% de compatibilité</strong> dans les suggestions. Plus tu marques de films, plus le % devient précis. Et on te préviendra uniquement quand un nouveau film dépassera <strong>95 %</strong> pour toi, jamais deux fois pour le même film.</p>" +
+        "<p>Mets un film en <strong>favori</strong>, marque-en un comme <strong>vu</strong> ou <strong>note-le</strong> : ToNight apprendra tes thèmes préférés à partir de tes films aimés, vus et notés — <strong>pas de tes filtres</strong> — chacun de son côté, en parallèle, et affichera un <strong>% de compatibilité</strong> dans les suggestions. Plus tu marques de films, plus le % devient précis. Et on te préviendra uniquement pour les nouveaux films à <strong>98 % ou plus</strong>, jamais deux fois pour le même film.</p>" +
         notifButtonsHtml(false))) return;
       wireCompatActions(panel);
       return;
@@ -7994,7 +7998,7 @@
         ? " Tes goûts restent en parallèle, jamais mélangés : " + themesHtml +
           ". Chaque film est noté par rapport au thème dont il est le plus proche."
         : "") +
-      " Il se met à jour dès que tu ajoutes ou retires un favori, un vu ou une note, et on te prévient uniquement quand un nouveau film dépasse <strong>95 %</strong>.</p>" +
+      " Il se met à jour dès que tu ajoutes ou retires un favori, un vu ou une note, et on te prévient uniquement pour les nouveaux films à <strong>98 % ou plus</strong>.</p>" +
       '<div class="compat-meter" aria-hidden="true"><i style="width:' + meter + '%"></i></div>' +
       '<p class="compat-precision">' + precision + "</p>" +
       notifButtonsHtml(true))) return;
@@ -8069,12 +8073,12 @@
             (notif.reason ? "<small>" + esc(notif.reason) + "</small>" : "") +
             "</button></li>";
         }).join("") + "</ul>"
-      : '<p class="notif-empty">Rien pour l’instant côté compatibilité. Mets des films en favori ou note-les : dès qu’un nouveau film dépassera 95 % de compatibilité avec tes goûts, il apparaîtra ici — une seule fois par film.</p>';
+      : '<p class="notif-empty">Rien pour l’instant côté compatibilité. Mets des films en favori ou note-les : dès qu’un nouveau film atteindra 98 % de compatibilité avec tes goûts, il apparaîtra ici — une seule fois par film.</p>';
     if (!setHtml(panel,
       "<h2>Notifications</h2>" +
-      '<p class="notif-intro"><strong>Rappels de sorties</strong> que tu as activés dans les Actualités (48 h avant, la veille et le jour J), et films à plus de <strong>95 % de compatibilité</strong> avec tes goûts. Pas de spam.</p>' +
+      '<p class="notif-intro"><strong>Rappels de sorties</strong> que tu as activés dans les Actualités (48 h avant, la veille et le jour J), et films à <strong>98 % de compatibilité ou plus</strong> avec tes goûts. Pas de spam.</p>' +
       notifButtonsHtml(false) + reminderList +
-      '<p class="notif-section-title">Compatibilité &gt; 95 %</p>' + list)) return;
+      '<p class="notif-section-title">Compatibilité ≥ 98 %</p>' + list)) return;
     wireCompatActions(panel);
     panel.querySelectorAll("[data-reminder-notif]").forEach(function(button){
       button.addEventListener("click", function(){
@@ -8175,7 +8179,7 @@
     renderSettings();
     toast(notifOff
       ? "Notifications de compatibilité coupées."
-      : "Notifications de compatibilité réactivées : uniquement au-dessus de 95 %.");
+      : "Notifications de compatibilité réactivées : uniquement à 98 % ou plus.");
   });
   $("settings-browser-notif").addEventListener("click", function(){
     if (!("Notification" in window)){
@@ -10163,13 +10167,13 @@
   ["Note moyenne des utilisateurs ToNight : pas encore disponible.","Average ToNight users' rating: not available yet.","Nota media de los usuarios ToNight: aún no disponible.","Durchschnittsbewertung der ToNight-Nutzer: noch nicht verfügbar.","Voto medio degli utenti ToNight: non ancora disponibile.","Nota média dos utilizadores ToNight: ainda não disponível."],
   ["Pas encore de note des utilisateurs.","No user ratings yet.","Aún no hay notas de usuarios.","Noch keine Nutzerbewertungen.","Ancora nessun voto degli utenti.","Ainda sem notas de utilizadores."],
   ["· note moyenne des utilisateurs ToNight","· average ToNight users' rating","· nota media de los usuarios ToNight","· Durchschnittsbewertung der ToNight-Nutzer","· voto medio degli utenti ToNight","· nota média dos utilizadores ToNight"],
-  ["Réactiver les notifications > 95 %","Turn >95% notifications back on","Reactivar las notificaciones > 95 %","Benachrichtigungen > 95 % wieder aktivieren","Riattiva le notifiche > 95 %","Reativar as notificações > 95 %"],
-  ["Couper les notifications > 95 %","Turn off >95% notifications","Desactivar las notificaciones > 95 %","Benachrichtigungen > 95 % ausschalten","Disattiva le notifiche > 95 %","Desligar as notificações > 95 %"],
+  ["Réactiver les notifications ≥ 98 %","Turn ≥98% notifications back on","Reactivar las notificaciones ≥ 98 %","Benachrichtigungen ≥ 98 % wieder aktivieren","Riattiva le notifiche ≥ 98 %","Reativar as notificações ≥ 98 %"],
+  ["Couper les notifications ≥ 98 %","Turn off ≥98% notifications","Desactivar las notificaciones ≥ 98 %","Benachrichtigungen ≥ 98 % ausschalten","Disattiva le notifiche ≥ 98 %","Desligar as notificações ≥ 98 %"],
   ["Activer les notifications du navigateur","Enable browser notifications","Activar las notificaciones del navegador","Browser-Benachrichtigungen aktivieren","Attiva le notifiche del browser","Ativar as notificações do navegador"],
   ["Notifications du navigateur activées","Browser notifications enabled","Notificaciones del navegador activadas","Browser-Benachrichtigungen aktiviert","Notifiche del browser attivate","Notificações do navegador ativadas"],
   ["Notifications du navigateur bloquées dans ton navigateur","Browser notifications blocked in your browser","Notificaciones del navegador bloqueadas en tu navegador","Browser-Benachrichtigungen in deinem Browser blockiert","Notifiche del browser bloccate nel tuo browser","Notificações do navegador bloqueadas no teu navegador"],
   ["Notifications de compatibilité coupées.","Compatibility notifications off.","Notificaciones de compatibilidad desactivadas.","Kompatibilitäts-Benachrichtigungen aus.","Notifiche di compatibilità disattivate.","Notificações de compatibilidade desligadas."],
-  ["Notifications de compatibilité réactivées : uniquement au-dessus de 95 %.","Compatibility notifications back on: only above 95%.","Notificaciones de compatibilidad reactivadas: solo por encima del 95 %.","Kompatibilitäts-Benachrichtigungen wieder an: nur über 95 %.","Notifiche di compatibilità riattivate: solo sopra il 95 %.","Notificações de compatibilidade reativadas: só acima de 95 %."],
+  ["Notifications de compatibilité réactivées : uniquement à 98 % ou plus.","Compatibility notifications back on: only at 98% or above.","Notificaciones de compatibilidad reactivadas: solo con un 98 % o más.","Kompatibilitäts-Benachrichtigungen wieder an: nur ab 98 %.","Notifiche di compatibilità riattivate: solo dal 98 % in su.","Notificações de compatibilidade reativadas: só a partir de 98 %."],
   ["Ta compatibilité n’est pas encore calculée","Your compatibility isn't calculated yet","Tu compatibilidad aún no está calculada","Deine Kompatibilität ist noch nicht berechnet","La tua compatibilità non è ancora calcolata","A tua compatibilidade ainda não está calculada"],
   ["Mets un film en","Favourite a film, mark one as","Pon una película en","Markiere einen Film als","Metti un film tra i","Põe um filme nos"],
   ["favori","favourite","favorito","Favorit","preferito","favorito"],
@@ -10181,20 +10185,22 @@
   ["pas de tes filtres","not from your filters","no de tus filtros","nicht aus deinen Filtern","non dai tuoi filtri","não dos teus filtros"],
   ["— et affichera un","— and will show a","— y mostrará un","— und zeigt ein","— e mostrerà una","— e mostra uma"],
   ["% de compatibilité","% compatibility","% de compatibilidad","% Kompatibilität","% di compatibilità","% de compatibilidade"],
-  ["dans les suggestions. Plus tu marques de films, plus le % devient précis. Et on te préviendra uniquement quand un nouveau film dépassera","in the suggestions. The more films you mark, the more precise the % gets. And we'll only notify you when a new film goes over","en las sugerencias. Cuantas más películas marques, más preciso será el %. Y solo te avisaremos cuando una nueva película supere el","in den Vorschlägen. Je mehr Filme du markierst, desto genauer wird das %. Und wir benachrichtigen dich nur, wenn ein neuer Film über","nei suggerimenti. Più film segni, più la % diventa precisa. E ti avviseremo solo quando un nuovo film supererà il","nas sugestões. Quanto mais filmes marcares, mais precisa fica a %. E só te avisamos quando um novo filme passar os"],
-  ["pour toi, jamais deux fois pour le même film.","for you, never twice for the same film.","para ti, nunca dos veces para la misma película.","für dich liegt, nie zweimal für denselben Film.","per te, mai due volte per lo stesso film.","para ti, nunca duas vezes para o mesmo filme."],
+  ["dans les suggestions. Plus tu marques de films, plus le % devient précis. Et on te préviendra uniquement pour les nouveaux films à","in the suggestions. The more films you mark, the more precise the % gets. And we'll only notify you about new films at","en las sugerencias. Cuantas más películas marques, más preciso será el %. Y solo te avisaremos de las nuevas películas con un","in den Vorschlägen. Je mehr Filme du markierst, desto genauer wird das %. Und wir benachrichtigen dich nur bei neuen Filmen mit","nei suggerimenti. Più film segni, più la % diventa precisa. E ti avviseremo solo per i nuovi film al","nas sugestões. Quanto mais filmes marcares, mais precisa fica a %. E só te avisamos dos novos filmes com"],
+  [", jamais deux fois pour le même film.",", never twice for the same film.",", nunca dos veces para la misma película.",", nie zweimal für denselben Film.",", mai due volte per lo stesso film.",", nunca duas vezes para o mesmo filme."],
   ["Ton % de compatibilité, appris de tes films","Your compatibility %, learned from your films","Tu % de compatibilidad, aprendido de tus películas","Dein Kompatibilitäts-%, gelernt aus deinen Filmen","La tua % di compatibilità, imparata dai tuoi film","A tua % de compatibilidade, aprendida com os teus filmes"],
   ["— jamais à partir de tes filtres. Quand la note moyenne des utilisateurs ToNight d’un film est connue, elle compte aussi un peu.","— never from your filters. When a film's average ToNight users' rating is known, it counts a little too.","— nunca a partir de tus filtros. Cuando se conoce la nota media de los usuarios ToNight de una película, también cuenta un poco.","— nie aus deinen Filtern. Wenn die Durchschnittsbewertung der ToNight-Nutzer für einen Film bekannt ist, zählt sie auch ein wenig.","— mai dai tuoi filtri. Quando il voto medio degli utenti ToNight di un film è noto, conta anche un po'.","— nunca a partir dos teus filtros. Quando a nota média dos utilizadores ToNight de um filme é conhecida, também conta um pouco."],
-  ["Il se met à jour dès que tu ajoutes ou retires un favori, un vu ou une note, et on te prévient uniquement quand un nouveau film dépasse","It updates as soon as you add or remove a favourite, a seen or a rating, and we only notify you when a new film goes over","Se actualiza en cuanto añades o quitas un favorito, una vista o una nota, y solo te avisamos cuando una nueva película supera el","Es aktualisiert sich, sobald du einen Favoriten, ein Gesehen oder eine Bewertung hinzufügst oder entfernst, und wir benachrichtigen dich nur, wenn ein neuer Film über","Si aggiorna appena aggiungi o rimuovi un preferito, un visto o un voto, e ti avvisiamo solo quando un nuovo film supera il","Atualiza-se assim que adicionas ou removes um favorito, um visto ou uma nota, e só te avisamos quando um novo filme passa os"],
+  ["Il se met à jour dès que tu ajoutes ou retires un favori, un vu ou une note, et on te prévient uniquement pour les nouveaux films à","It updates as soon as you add or remove a favourite, a seen or a rating, and we only notify you about new films at","Se actualiza en cuanto añades o quitas un favorito, una vista o una nota, y solo te avisamos de las nuevas películas con un","Es aktualisiert sich, sobald du einen Favoriten, ein Gesehen oder eine Bewertung hinzufügst oder entfernst, und wir benachrichtigen dich nur bei neuen Filmen mit","Si aggiorna appena aggiungi o rimuovi un preferito, un visto o un voto, e ti avvisiamo solo per i nuovi film al","Atualiza-se assim que adicionas ou removes um favorito, um visto ou uma nota, e só te avisamos dos novos filmes com"],
   ["Précision : en apprentissage — marque encore quelques films pour affiner.","Precision: learning — mark a few more films to refine it.","Precisión: aprendiendo: marca algunas películas más para afinar.","Genauigkeit: lernend — markiere noch ein paar Filme zum Verfeinern.","Precisione: in apprendimento — segna ancora qualche film per affinare.","Precisão: a aprender — marca mais alguns filmes para afinar."],
   ["Précision : bonne — elle s’améliore à chaque film marqué.","Precision: good — it improves with every film marked.","Precisión: buena: mejora con cada película marcada.","Genauigkeit: gut — sie verbessert sich mit jedem markierten Film.","Precisione: buona — migliora a ogni film segnato.","Precisão: boa — melhora a cada filme marcado."],
   ["Précision : très bonne — ton profil de goûts est bien rempli.","Precision: very good — your taste profile is well filled.","Precisión: muy buena: tu perfil de gustos está bien completo.","Genauigkeit: sehr gut — dein Geschmacksprofil ist gut gefüllt.","Precisione: molto buona — il tuo profilo di gusti è ben pieno.","Precisão: muito boa — o teu perfil de gostos está bem preenchido."],
-  ["Rien pour l’instant côté compatibilité. Mets des films en favori ou note-les : dès qu’un nouveau film dépassera 95 % de compatibilité avec tes goûts, il apparaîtra ici — une seule fois par film.","Nothing on the compatibility side yet. Favourite films or rate them: as soon as a new film goes over 95% compatibility with your tastes, it will appear here — once per film.","Nada por ahora en compatibilidad. Pon películas en favoritos o puntúalas: en cuanto una nueva supere el 95 % de compatibilidad con tus gustos, aparecerá aquí, una sola vez por película.","Noch nichts bei der Kompatibilität. Markiere Filme als Favoriten oder bewerte sie: Sobald ein neuer Film über 95 % Kompatibilität mit deinem Geschmack liegt, erscheint er hier — einmal pro Film.","Niente per ora sul lato compatibilità. Metti film tra i preferiti o votati: appena un nuovo film supererà il 95 % di compatibilità con i tuoi gusti, apparirà qui — una sola volta per film.","Nada por agora do lado da compatibilidade. Põe filmes nos favoritos ou avalia-os: assim que um novo filme passar 95 % de compatibilidade com os teus gostos, aparece aqui — uma só vez por filme."],
+  ["Rien pour l’instant côté compatibilité. Mets des films en favori ou note-les : dès qu’un nouveau film atteindra 98 % de compatibilité avec tes goûts, il apparaîtra ici — une seule fois par film.","Nothing on the compatibility side yet. Favourite films or rate them: as soon as a new film reaches 98% compatibility with your tastes, it will appear here — once per film.","Nada por ahora en compatibilidad. Pon películas en favoritos o puntúalas: en cuanto una nueva alcance el 98 % de compatibilidad con tus gustos, aparecerá aquí, una sola vez por película.","Noch nichts bei der Kompatibilität. Markiere Filme als Favoriten oder bewerte sie: Sobald ein neuer Film 98 % Kompatibilität mit deinem Geschmack erreicht, erscheint er hier — einmal pro Film.","Niente per ora sul lato compatibilità. Metti film tra i preferiti o votati: appena un nuovo film raggiungerà il 98 % di compatibilità con i tuoi gusti, apparirà qui — una sola volta per film.","Nada por agora do lado da compatibilidade. Põe filmes nos favoritos ou avalia-os: assim que um novo filme atingir 98 % de compatibilidade com os teus gostos, aparece aqui — uma só vez por filme."],
   ["Rappels de sorties","Release reminders","Recordatorios de estrenos","Release-Erinnerungen","Promemoria uscite","Lembretes de estreias"],
-  ["que tu as activés dans les Actualités (48 h avant, la veille et le jour J), et films à plus de","you enabled in News (48h before, the day before and on the day), and films over","que activaste en Noticias (48 h antes, la víspera y el día D), y películas con más del","die du in den News aktiviert hast (48 Std. vorher, am Vortag und am Tag selbst), und Filme über","che hai attivato nelle Notizie (48 h prima, la vigilia e il giorno stesso), e film sopra il","que ativaste nas Notícias (48 h antes, na véspera e no dia), e filmes acima de"],
+  ["que tu as activés dans les Actualités (48 h avant, la veille et le jour J), et films à","you enabled in News (48h before, the day before and on the day), and films at","que activaste en Noticias (48 h antes, la víspera y el día D), y películas con un","die du in den News aktiviert hast (48 Std. vorher, am Vortag und am Tag selbst), und Filme mit","che hai attivato nelle Notizie (48 h prima, la vigilia e il giorno stesso), e film al","que ativaste nas Notícias (48 h antes, na véspera e no dia), e filmes com"],
   ["de compatibilité","compatibility","de compatibilidad","Kompatibilität","di compatibilità","de compatibilidade"],
   ["avec tes goûts. Pas de spam.","with your tastes. No spam.","con tus gustos. Sin spam.","mit deinem Geschmack. Kein Spam.","con i tuoi gusti. Niente spam.","com os teus gostos. Sem spam."],
-  ["Compatibilité > 95 %","Compatibility > 95%","Compatibilidad > 95 %","Kompatibilität > 95 %","Compatibilità > 95 %","Compatibilidade > 95 %"],
+  ["Compatibilité ≥ 98 %","Compatibility ≥ 98%","Compatibilidad ≥ 98 %","Kompatibilität ≥ 98 %","Compatibilità ≥ 98 %","Compatibilidade ≥ 98 %"],
+  ["98 % ou plus","98% or more","98 % o más","98 % oder mehr","98 % o più","98 % ou mais"],
+  ["98 % de compatibilité ou plus","98% compatibility or more","98 % de compatibilidad o más","98 % Kompatibilität oder mehr","98 % di compatibilità o più","98 % de compatibilidade ou mais"],
   ["Me le rappeler","Remind me","Recuérdamelo","Erinnere mich","Ricordamelo","Lembra-me"],
   ["Rappel activé ✓","Reminder on ✓","Recordatorio activado ✓","Erinnerung aktiv ✓","Promemoria attivo ✓","Lembrete ativado ✓"],
   ["Me le rappeler · date à confirmer","Remind me · date to be confirmed","Recuérdamelo · fecha por confirmar","Erinnere mich · Datum noch offen","Ricordamelo · data da confermare","Lembra-me · data por confirmar"],
@@ -10594,7 +10600,7 @@
   ["Langue", "Language", "Idioma", "Sprache", "Lingua", "Língua"],
   ["34 langues, mémorisée sur cet appareil et sur ton compte", "34 languages, saved on this device and your account", "34 idiomas, guardado en este dispositivo y en tu cuenta", "34 Sprachen, auf diesem Gerät und deinem Konto gespeichert", "34 lingue, salvata su questo dispositivo e sul tuo account", "34 línguas, guardada neste aparelho e na tua conta"],
   ["Sans choix de ta part, ToNight prend automatiquement la langue de ton téléphone.", "If you don't choose, ToNight automatically uses your phone's language.", "Si no eliges, ToNight usa automáticamente el idioma de tu teléfono.", "Ohne deine Wahl nimmt ToNight automatisch die Sprache deines Handys.", "Se non scegli, ToNight usa automaticamente la lingua del tuo telefono.", "Sem escolha tua, o ToNight usa automaticamente a língua do teu telemóvel."],
-  ["Te prévenir quand un nouveau film dépasse 95 % de compatibilité avec tes goûts", "Tell you when a new film goes over 95% compatibility with your tastes", "Avisarte cuando una nueva película supere el 95 % de compatibilidad con tus gustos", "Dich benachrichtigen, wenn ein neuer Film über 95 % Kompatibilität mit deinem Geschmack liegt", "Avvisarti quando un nuovo film supera il 95 % di compatibilità con i tuoi gusti", "Avisar-te quando um novo filme passar 95 % de compatibilidade com os teus gostos"],
+  ["Te prévenir quand un nouveau film atteint 98 % de compatibilité avec tes goûts", "Tell you when a new film reaches 98% compatibility with your tastes", "Avisarte cuando una nueva película alcance el 98 % de compatibilidad con tus gustos", "Dich benachrichtigen, wenn ein neuer Film 98 % Kompatibilität mit deinem Geschmack erreicht", "Avvisarti quando un nuovo film raggiunge il 98 % di compatibilità con i tuoi gusti", "Avisar-te quando um novo filme atingir 98 % de compatibilidade com os teus gostos"],
   ["Notifications du navigateur", "Browser notifications", "Notificaciones del navegador", "Browser-Benachrichtigungen", "Notifiche del browser", "Notificações do navegador"],
   ["Pour recevoir les alertes sur ton téléphone", "To get alerts on your phone", "Para recibir las alertas en tu teléfono", "Um die Meldungen auf dein Handy zu bekommen", "Per ricevere gli avvisi sul tuo telefono", "Para receberes os alertas no telemóvel"],
   ["Rappels de sorties", "Release reminders", "Recordatorios de estrenos", "Start-Erinnerungen", "Promemoria delle uscite", "Lembretes de estreias"],
