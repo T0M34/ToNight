@@ -759,7 +759,78 @@
   <!-- ================= ACCUEIL ================= -->
   <section class="page" id="page-accueil" aria-labelledby="accueil-title">
     <div class="hero">
-      <div class="hero-bg"><img src="https://m.media-amazon.com/images/M/MV5BNWIyNmU5MGYtZDZmNi00ZjAwLWJlYjgtZTc0ZGIxMDE4ZGYwXkEyXkFqcGc@._V1_UX780_.jpg" alt=""></div>
+      <div class="hero-bg"><img id="hero-img" alt="" decoding="async" referrerpolicy="no-referrer"></div>
+      <script>
+      /* Image d'accueil tournante : une vingtaine d'affiches de films variées
+         (mêmes affiches IMDb que le catalogue). À chaque lancement du site —
+         et quand on y revient après l'avoir quitté (restauration bfcache) —
+         on en tire une au hasard, jamais la même que la fois d'avant :
+         l'index précédent est gardé en localStorage. Le script est collé à
+         l'image pour changer la source avant le premier affichage. */
+      (function(){
+        var HERO_POSTERS = [
+          "M/MV5BNWIyNmU5MGYtZDZmNi00ZjAwLWJlYjgtZTc0ZGIxMDE4ZGYwXkEyXkFqcGc@", /* Dune */
+          "M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@", /* Interstellar */
+          "M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@", /* Inception */
+          "M/MV5BNzY3OWQ5NDktNWQ2OC00ZjdlLThkMmItMDhhNDk3NTFiZGU4XkEyXkFqcGc@", /* Joker */
+          "M/MV5BOTgyOGQ1NDItNGU3Ny00MjU3LTg2YWEtNmEyYjBiMjI1Y2M5XkEyXkFqcGc@", /* Fight Club */
+          "M/MV5BYjk1Y2U4MjQtY2ZiNS00OWQyLWI3MmYtZWUwNmRjYWRiNWNhXkEyXkFqcGc@", /* Parasite */
+          "M/MV5BN2JkMDc5MGQtZjg3YS00NmFiLWIyZmQtZTJmNTM5MjVmYTQ4XkEyXkFqcGc@", /* Oppenheimer */
+          "M/MV5BMjMwNDkxMTgzOF5BMl5BanBnXkFtZTgwNTkwNTQ3NjM@", /* Spider-Man : New Generation */
+          "M/MV5BNTEyNmEwOWUtYzkyOC00ZTQ4LTllZmUtMjk0Y2YwOGUzYjRiXkEyXkFqcGc@", /* Le Voyage de Chihiro */
+          "M/MV5BMDIyM2E2NTAtMzlhNy00ZGUxLWI1NjgtZDY5MzhiMDc5NGU3XkEyXkFqcGc@", /* Coco */
+          "M/MV5BZmM3ZjE0NzctNjBiOC00MDZmLTgzMTUtNGVlOWFlOTNiZDJiXkEyXkFqcGc@", /* Retour vers le futur */
+          "M/MV5BMjM2MDgxMDg0Nl5BMl5BanBnXkFtZTgwNTM2OTM5NDE@", /* Jurassic Park */
+          "M/MV5BMTYxNDA3MDQwNl5BMl5BanBnXkFtZTcwNTU4Mzc1Nw@@", /* Intouchables */
+          "M/MV5BOTNmYzY0MWQtZGZmNy00Y2Y4LWFmMDQtMTZjYTdiYzEwZGQ2XkEyXkFqcGc@", /* Amélie Poulain */
+          "M/MV5BNzA3ZjZlNzYtMTdjMy00NjMzLTk5ZGYtMTkyYzNiOGM1YmM3XkEyXkFqcGc@", /* The Truman Show */
+          "M/MV5BZDU5ZTRkYmItZjg0Mi00ZTQwLThjMWItNWM3MTMxMzVjZmVjXkEyXkFqcGc@", /* À couteaux tirés */
+          "M/MV5BZTZkYjA5MDEtMjY1ZC00ODk5LThjOTUtZDYxODEzYWNjMTU2XkEyXkFqcGc@", /* Soul */
+          "M/MV5BNTU1MzgyMDMtMzBlZS00YzczLThmYWEtMjU3YmFlOWEyMjE1XkEyXkFqcGc@", /* Harry Potter à l'école des sorciers */
+          "M/MV5BNzIxMDQ2YTctNDY4MC00ZTRhLTk4ODQtMTVlOWY4NTdiYmMwXkEyXkFqcGc@", /* Le Seigneur des anneaux */
+          "M/MV5BN2NmN2VhMTQtMDNiOS00NDlhLTliMjgtODE2ZTY0ODQyNDRhXkEyXkFqcGc@", /* Matrix */
+          "M/MV5BZGRiZDZhZjItM2M3ZC00Y2IyLTk3Y2MtMWY5YjliNDFkZTJlXkEyXkFqcGc@", /* Le Roi Lion */
+          "M/MV5BOTgxMDQwMDk0OF5BMl5BanBnXkFtZTgwNjU5OTg2NDE@" /* Vice-Versa */
+        ];
+        var KEY = "tonight-hero-v1";
+        var img = document.getElementById("hero-img");
+        if (!img) return;
+        var current = -1, tries = 0;
+        function lastIndex(){
+          try {
+            var n = parseInt(window.localStorage.getItem(KEY), 10);
+            return (n >= 0 && n < HERO_POSTERS.length) ? n : -1;
+          } catch (e) { return current; }
+        }
+        function show(index){
+          current = index;
+          try { window.localStorage.setItem(KEY, String(index)); } catch (e) { /* session seulement */ }
+          img.style.opacity = "0";
+          img.src = "https://m.media-amazon.com/images/" + HERO_POSTERS[index] + "._V1_UX780_.jpg";
+        }
+        function rotate(){
+          var last = lastIndex(), next = last;
+          while (next === last) next = Math.floor(Math.random() * HERO_POSTERS.length);
+          tries = 0;
+          show(next);
+        }
+        img.addEventListener("load", function(){
+          img.style.transition = "opacity .6s ease";
+          img.style.opacity = "1";
+        });
+        img.addEventListener("error", function(){
+          /* Une affiche qui ne charge pas : on passe à la suivante, jamais de trou. */
+          if (++tries >= HERO_POSTERS.length){ img.remove(); return; }
+          show((current + 1) % HERO_POSTERS.length);
+        });
+        rotate();
+        /* Retour sur le site sans rechargement (bfcache, appli rouverte) :
+           nouvelle image aussi. */
+        window.addEventListener("pageshow", function(event){
+          if (event.persisted) rotate();
+        });
+      })();
+      </script>
       <h1 id="accueil-title">Note tes films.<br>Garde ta watchlist.<br><em>Découvre le prochain.</em></h1>
       <p class="lead">Tu dis ce que t’aimes, ce que tu veux jamais voir et <strong>tes plateformes</strong>. ToNight te suggère <strong>un film à la fois</strong>, pensé pour tes plateformes, pioché dans un catalogue de <strong id="lead-films">16 000 films</strong> — sans scroller 40 minutes pour rien : un seul film, le bon, pour ce soir.</p>
       <div class="hero-actions">
@@ -2911,6 +2982,7 @@
   document.addEventListener("error", function(event){
     var img = event.target;
     if (!img || img.tagName !== "IMG") return;
+    if (img.id === "hero-img") return; /* l'image d'accueil a son propre repli : affiche suivante */
     if (img.closest && img.closest(".hero-bg")){ img.remove(); return; }
     var backdropId = img.getAttribute("data-backdrop-id");
     if (backdropId && byId[backdropId]){

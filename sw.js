@@ -21,4 +21,9 @@ window.TONIGHT_RAW = (window.TONIGHT_RAW || []).concat([
 ["Élémentaire",2023,101,"animation romance famille humour","douceur rire","d","tp","int","d","Une fille de feu et un garçon d’eau se rencontrent à Element City."],
 ["Aladdin",1992,90,"animation famille fantastique humour","rire vibrer douceur","d","tp","int","d","Un voleur des rues trouve une lampe magique et un génie surexcité."],
 ["La Belle et la Bête",1991,84,"animation romance famille fantastique","douceur rire","d","tp","int","d","Belle apprend à voir au-delà des apparences de la Bête."],
-["Mulan",1998,88,"animation action famille drame","vibrer douceur rire","d","tp",
+["Mulan",1998,88,"animation action famille drame","vibrer douceur rire","d","tp","int","d","Mulan se déguise en soldat pour prendre la place de son père."],
+["Tarzan",1999,88,"animation aventure famille drame","vibrer douceur","d","tp","int","d","Élevé par les gorilles, Tarzan rencontre pour la première fois des humains."],
+["Lilo et Stitch",2002,85,"animation famille sf humour","rire douceur","d","tp","int","d","Une petite Hawaïenne adopte un extraterrestre très turbulent."],
+["Kuzco, l’empereur mégalo",2000,78,"animation humour famille","rire","d","tp","int","d","Un empereur égoïste transformé en lama doit retrouver son trône."],
+["Raiponce",2010,100,"animation famille romance humour aventure","rire douceur vibrer","d","tp","int","d","Raiponce quitte enfin sa tour pour découvrir le monde."],
+["Les Nouve
