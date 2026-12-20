@@ -616,9 +616,9 @@
     padding:7px 13px;font-size:.88rem;font-weight:700;color:var(--muted);white-space:nowrap;
   }
   .swipe-legend b{color:var(--ink)}
-  .swipe-legend .to-vu b{color:#ff9f9a}
-  .swipe-legend .to-later b{color:#30d158}
-  .swipe-legend .to-skip b{color:#f5f5f7}
+  .swipe-legend .to-vu b{color:#d8b4ac}
+  .swipe-legend .to-later b{color:#9fc6cf}
+  .swipe-legend .to-skip b{color:#d6dae2}
   /* Affiche directement en grand, affichée en intégrale : ratio d'affiche
      2/3 respecté, object-fit:contain, aucun côté coupé ni rogné, aucun
      voile ni ombre dessus. Juste en dessous : les trois options, visibles
@@ -654,11 +654,11 @@
     background:rgba(0,0,0,.35);text-align:center;
   }
   .swipe-badge small{display:block;font-size:.62rem;letter-spacing:.12em;font-weight:800}
-  .swipe-badge-vu{right:18px;color:#ff6961;transform:rotate(10deg)}
-  /* Geste droite = Pas vu (badge à gauche) ; le badge vert « Plus tard »
+  .swipe-badge-vu{right:18px;color:#e3c0b8;transform:rotate(10deg)}
+  /* Geste droite = Pas vu (badge à gauche) ; le badge « Plus tard »
      n'apparaît qu'au clic du bouton du milieu, jamais au swipe. */
-  .swipe-badge-skip{left:18px;color:#f5f5f7;transform:rotate(-10deg)}
-  .swipe-badge-later{left:50%;color:#30d158;transform:translateX(-50%) rotate(-4deg);white-space:nowrap}
+  .swipe-badge-skip{left:18px;color:#e8ebf1;transform:rotate(-10deg)}
+  .swipe-badge-later{left:50%;color:#b7d9e0;transform:translateX(-50%) rotate(-4deg);white-space:nowrap}
   /* Le gros pavé, après les options : titre, pitch, crédits, plateformes.
      Tout est là, rien de tronqué, en descendant. */
   .swipe-details{
@@ -685,9 +685,10 @@
   .swipe-platform-note{color:var(--muted);line-height:1.55;margin-top:11px;font-size:.92rem}
   .swipe-info .external-note{margin-top:14px}
   /* Trois boutons : Vu (gauche), Voir plus tard (milieu, un peu plus
-     petit mais lisible), Pas vu (droite). Pleine lumière, aussi
-     lumineux que l'affiche : fonds vifs pleins, aucun voile, aucune
-     ombre portée ni assombrissement qui les éteint. */
+     petit mais lisible), Pas vu (droite). Sobres, dans le thème sombre
+     du site : ardoise/marine, accents discrets, texte clair bien
+     lisible. Aucun voile, aucune ombre ni assombrissement qui les
+     éteint : ils restent éclairés, juste pas flashy. */
   .swipe-controls{
     display:grid;grid-template-columns:1fr .8fr 1fr;gap:9px;align-items:center;margin-top:14px;
     position:relative;z-index:5;
@@ -700,12 +701,16 @@
   }
   .swipe-btn:active{transform:scale(.96)}
   .swipe-btn:disabled{cursor:default}
-  .swipe-btn-vu{background:#ff453a;border-color:#ff453a;color:#fff}
+  .swipe-btn:focus-visible{outline:2px solid #8fb6c4;outline-offset:2px}
+  .swipe-btn-vu{background:#39435a;border-color:#5a6884;color:#f7f8fa}
+  .swipe-btn-vu:hover{background:#434f68}
   .swipe-btn-later{
-    background:#30d158;border-color:#30d158;color:#fff;
+    background:#2c4356;border-color:#4d7186;color:#eef6f8;
     min-height:50px;font-size:.9rem;padding:9px 6px;
   }
-  .swipe-btn-skip{background:#f5f5f7;border-color:#f5f5f7;color:#000}
+  .swipe-btn-later:hover{background:#355065}
+  .swipe-btn-skip{background:#2e323b;border-color:#565e6c;color:#f2f3f6}
+  .swipe-btn-skip:hover{background:#383e49}
   .swipe-undo-row{text-align:center;margin-top:12px}
   .swipe-undo-btn{
     min-height:40px;border:1px solid var(--line);background:transparent;color:var(--muted);
@@ -2308,6 +2313,11 @@
   });
   var byId = {};
   movies.forEach(function(m){ byId[m.id] = m; });
+  /* Rang dans le catalogue : les films connus et curatés sont en tête
+     (sélection de départ, puis films les plus votés), les ajouts en
+     masse inconnus arrivent après. Sert de signal de notoriété pour
+     la pile Swipe (swipeFame). */
+  movies.forEach(function(m, i){ m.catalogRank = i; });
 
   /* ---------- État ---------- */
   var DEFAULT_PLATFORMS = ["netflix","prime","canal"];
@@ -5718,8 +5728,11 @@
      cette session (swipeSkipped,
      en mémoire seulement, jamais sauvegardé). La pile exclut les films
      déjà vus et ceux déjà dans la watchlist, respecte les plateformes
-     cochées et les genres bannis, et mélange genres/époques
-     (diversifiedOrder). La watchlist (« Voir plus tard ») se fait
+     cochées et les genres bannis, et varie fort (swipeOrder) : films
+     connus dont Disney/animation famille, blockbusters récents,
+     comédies, thrillers, classiques et découvertes en rotation, sans
+     jamais enchaîner même genre ni même décennie. La watchlist
+     (« Voir plus tard ») se fait
      uniquement en cliquant le bouton du milieu, jamais au swipe.
      Les statuts Vu / Voir plus tard partent dans la même sauvegarde
      compte que partout ailleurs (syncFilm -> Supabase). */
@@ -5730,9 +5743,231 @@
             Array.from(state.banned).sort().join(","),
             Array.from(state.liked).sort().join(",")].join("|");
   }
+  /* ---------- Ordre de la pile Swipe : varier fort ----------
+     Avant, la pile sortait surtout de vieux films inconnus : aucun
+     signal de notoriété, et les bonus de rareté genre/époque
+     remontaient les films obscurs. Maintenant on construit la tête
+     de pile (360 films) en rotation de « cases » : animation/famille
+     (Disney bienvenu), film connu, découverte, blockbuster récent,
+     film connu, animation/famille, découverte, film français, film
+     connu, classique, découverte, récent — puis on recommence.
+     Résultat : ~3 films connus sur 4, une découverte tous les 4
+     films (récente, jamais un vieux inconnu), de l'animation/Disney
+     régulièrement, et un changement net de genre et de décennie à
+     chaque film (jamais deux fois le même genre ni la même décennie
+     de suite, ni la même franchise dans les 8 derniers). Le reste du
+     catalogue suit, mélangé, pour garder toute la pile triable. */
+  var SWIPE_GENRES = ["animation","humour","action","drame","aventure","thriller","sf",
+    "mystere","horreur","romance","fantastique","famille","western","guerre","reflexion"];
+  var SWIPE_GENRE_TARGETS = [.16,.14,.12,.12,.10,.09,.08,.07,.06,.05,.06,.03,.02,.02,.02];
+  /* Notoriété estimée à partir des signaux du catalogue : rang (les
+     curatés et plus votés sont en tête), présence dans la sélection
+     de titres connus (TITLE_ALIASES), dispo incluse sur une
+     plateforme, Disney+, vrai résumé, crédits, affiche. */
+  function swipeFame(movie){
+    var rank = movie.catalogRank || 99999, score = 0;
+    score += rank < 600 ? 50 : rank < 1600 ? 42 : rank < 3500 ? 30 :
+             rank < 6000 ? 20 : rank < 11000 ? 12 : rank < 16000 ? 6 : 0;
+    if (TITLE_ALIASES[movie.id]) score += 35;
+    var inclus = false, disney = false;
+    for (var i = 0; i < movie.offers.length; i++){
+      var o = movie.offers[i];
+      if (o.access === "inclus"){ inclus = true; if (o.platform === "disney") disney = true; }
+    }
+    if (inclus) score += 8;
+    if (disney) score += 6;
+    if (movie.pitch && movie.pitch.length > 40 && movie.pitch.indexOf("Un film ") !== 0) score += 5;
+    if (movie.director) score += 4;
+    score += movie.poster ? 3 : -20;
+    return score;
+  }
+  function swipeShuffle(list){
+    for (var i = list.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1)), tmp = list[i];
+      list[i] = list[j]; list[j] = tmp;
+    }
+    return list;
+  }
+  function swipeOrder(base){
+    var all = base.map(function(movie){
+      var disney = false, mask = 0, i;
+      for (i = 0; i < movie.offers.length; i++)
+        if (movie.offers[i].platform === "disney" && movie.offers[i].access === "inclus") disney = true;
+      for (i = 0; i < movie.tags.length; i++){
+        var gi = SWIPE_GENRES.indexOf(movie.tags[i]);
+        if (gi >= 0) mask |= 1 << gi;
+      }
+      return {
+        movie:movie, year:movie.year, fame:swipeFame(movie),
+        genre:movie.tags[0] || "",
+        genreIdx:Math.max(0, SWIPE_GENRES.indexOf(movie.tags[0])),
+        decade:decadeKey(movie.year), mask:mask,
+        anim:movie.tags.indexOf("animation") !== -1,
+        family:movie.tags.indexOf("famille") !== -1 || movie.public !== "ados",
+        disney:disney, fr:movie.origin === "francais",
+        jitter:Math.random(), inUnion:false, taken:false,
+        franchiseId:-1, bonus:null, fameScore:0
+      };
+    });
+    var byFame = all.slice().sort(function(a, b){ return b.fame - a.fame; });
+    var union = [];
+    function add(list, n){
+      var c = 0;
+      for (var i = 0; i < list.length && c < n; i++){
+        if (!list[i].inUnion){ list[i].inUnion = true; union.push(list[i]); c++; }
+      }
+    }
+    if (base.length < 800) add(all, all.length);
+    else {
+      /* Vivier de tête : les plus connus, des découvertes récentes,
+         et de quoi remplir chaque case (animation/famille, français,
+         récents, Disney) même si leur notoriété est moyenne. */
+      add(byFame.filter(function(e){ return e.fame >= 38; }), 1800);
+      add(swipeShuffle(all.filter(function(e){
+        return e.fame >= 24 && e.fame < 48 && e.year >= 1990 && e.movie.poster;
+      })), 1600);
+      add(byFame.filter(function(e){ return e.anim || e.family; }), 320);
+      add(byFame.filter(function(e){ return e.fr; }), 280);
+      add(byFame.filter(function(e){ return e.year >= 2018; }), 380);
+      add(byFame.filter(function(e){ return e.disney; }), 280);
+    }
+    var franchiseIds = {}, nextFranchise = 0;
+    var titleStop = { le:1, la:1, les:1, de:1, des:1, du:1, un:1, une:1, the:1, et:1, a:1, au:1, aux:1 };
+    union.forEach(function(e){
+      var key = slugifyTitle(e.movie.title).split("-")
+        .filter(function(w){ return w && !titleStop[w]; }).slice(0, 2).join("-");
+      if (franchiseIds[key] === undefined) franchiseIds[key] = nextFranchise++;
+      e.franchiseId = franchiseIds[key];
+      var m = e.movie;
+      var knownBonus = e.fame >= 55 ? 18 : e.fame < 35 ? -80 : 0;
+      var oldPenalty = e.year < 1990 ? -10 : 0;
+      var posterPenalty = m.poster ? 0 : -120;
+      var tasteBonus = (matchScore(m) - 50) * 0.15;
+      /* Bonus par case : 0 animation/famille, 1 connu, 2 découverte,
+         3 récent, 4 français, 5 classique, 6 très vieux classique. */
+      e.bonus = [
+        knownBonus + (e.anim ? 45 : e.family ? 25 : -70) + (e.disney ? 22 : 0) + oldPenalty + posterPenalty + tasteBonus,
+        knownBonus + oldPenalty + posterPenalty + tasteBonus,
+        20 - Math.abs(e.fame - 36) * 0.9 + (e.year < 1990 ? -65 : 0) + (e.year >= 2000 ? 10 : 0) +
+          (m.pitch && m.pitch.indexOf("Un film ") === 0 ? -12 : 0) +
+          (e.fame >= 55 ? -70 : 0) + (e.fame < 15 ? -50 : 0) + posterPenalty + tasteBonus,
+        knownBonus + (e.year >= 2022 ? 35 : e.year >= 2018 ? 28 : e.year >= 2015 ? 12 : e.year < 2010 ? -60 : 0) +
+          (["action","aventure","sf","animation","fantastique"].indexOf(e.genre) !== -1 ? 10 : 0) +
+          (e.fame >= 70 ? 10 : 0) + posterPenalty + tasteBonus,
+        knownBonus + (e.fr ? 55 : -70) + oldPenalty + posterPenalty + tasteBonus,
+        knownBonus + (e.year >= 1980 && e.year < 2000 ? 35 : e.year >= 1960 && e.year < 1980 ? 22 :
+          e.year < 1960 ? 8 : e.year >= 2010 ? -60 : 0) + posterPenalty + tasteBonus,
+        knownBonus + (e.year < 1960 ? 30 : e.year < 1980 ? 42 : e.year < 1990 ? 10 : -50) +
+          posterPenalty + tasteBonus
+      ];
+      e.fameScore = Math.min(e.fame, 88) * 0.5;
+    });
+    var pools = [
+      union.filter(function(e){ return e.anim || (e.family && e.fame >= 45); }),
+      union.filter(function(e){ return e.fame >= 40; }),
+      union.filter(function(e){ return e.fame < 55 && e.year >= 1990; }),
+      union.filter(function(e){ return e.year >= 2016; }),
+      union.filter(function(e){ return e.fr; }),
+      union.filter(function(e){ return e.year < 2010 && e.fame >= 45; }),
+      union.filter(function(e){ return e.year < 1990 && e.fame >= 45; })
+    ];
+    var pattern = [0,1,2,3,1,0,2,4,1,5,2,3];
+    var genreTargets = SWIPE_GENRE_TARGETS.slice();
+    var animWanted = state.liked.has("animation");
+    if (animWanted) genreTargets[0] = .24;
+    var selected = [], genreCounts = SWIPE_GENRES.map(function(){ return 0; });
+    var disneyCount = 0, animCount = 0, frCount = 0;
+    var total = Math.min(360, union.length);
+    function popcount(x){
+      x = x - ((x >> 1) & 0x5555);
+      x = (x & 0x3333) + ((x >> 2) & 0x3333);
+      return (((x + (x >> 4)) & 0x0f0f) * 0x0101) >> 8;
+    }
+    while (selected.length < total){
+      var n = selected.length, slot = pattern[n % 12];
+      /* Un classique sur trois vient d'avant 1980 (connu, jamais obscur). */
+      if (slot === 5 && Math.floor(n / 12) % 3 === 2) slot = 6;
+      var prev = selected[n - 1], prev2 = selected[n - 2];
+      var animLast2 = selected.slice(-2).some(function(x){ return x.anim; });
+      var disneyLast3 = selected.slice(-3).some(function(x){ return x.disney; });
+      var pre90Last3 = selected.slice(-3).some(function(x){ return x.year < 1990; });
+      var pre60Last11 = selected.slice(-11).some(function(x){ return x.year < 1960; });
+      var frLast4 = selected.slice(-4).some(function(x){ return x.fr; });
+      var lastFranchises = selected.slice(-8).map(function(x){ return x.franchiseId; });
+      var jitterScale = n < 12 ? 14 : 26, genreBase = Math.max(n, 12);
+      var pool = pools[slot].length ? pools[slot] : union;
+      var best = null, bestScore = -Infinity;
+      for (var i = 0; i < pool.length; i++){
+        var e = pool[i];
+        if (e.taken) continue;
+        var score = e.fameScore + e.jitter * jitterScale + e.bonus[slot];
+        if (prev){
+          if (e.genreIdx === prev.genreIdx) score -= 120;
+          if (e.decade === prev.decade) score -= 120;
+          score -= popcount(e.mask & prev.mask) * 6;
+        }
+        if (prev2){
+          if (e.genreIdx === prev2.genreIdx) score -= 70;
+          if (e.decade === prev2.decade) score -= 45;
+        }
+        score -= Math.max(-30, Math.min(70,
+          (genreCounts[e.genreIdx] - genreTargets[e.genreIdx] * genreBase) * 7));
+        if (e.anim && slot !== 0){
+          if (animLast2) score -= 55;
+          if (!animWanted && n >= 12 && animCount > n * 0.20) score -= 45;
+        }
+        if (e.disney){
+          if (disneyLast3) score -= 45;
+          if (n >= 12 && disneyCount > n * 0.24) score -= 40;
+        }
+        if (e.year < 1990 && pre90Last3) score -= 70;
+        if (e.year < 1960 && pre60Last11) score -= 90;
+        if (e.fr){
+          if (prev && prev.fr) score -= 35;
+          if (!frLast4) score += 14;
+          if (n >= 12 && frCount > n * 0.22) score -= 35;
+        }
+        if (lastFranchises.indexOf(e.franchiseId) !== -1) score -= 60;
+        if (score > bestScore){ bestScore = score; best = e; }
+      }
+      if (!best){
+        for (var k = 0; k < union.length; k++)
+          if (!union[k].taken){ best = union[k]; break; }
+        if (!best) break;
+      }
+      best.taken = true;
+      selected.push(best);
+      genreCounts[best.genreIdx]++;
+      if (best.disney) disneyCount++;
+      if (best.anim) animCount++;
+      if (best.fr) frCount++;
+    }
+    /* Reste de la pile : les films du vivier non utilisés (connus et
+       découvertes) entrelacés avec le reste du catalogue mélangé,
+       pour ne pas retomber sur que des inconnus après la tête. */
+    var leftover = swipeShuffle(all.filter(function(e){ return e.inUnion && !e.taken; }));
+    var rest = swipeShuffle(all.filter(function(e){ return !e.inUnion; }));
+    var queue = selected.slice(), li = 0, ri = 0;
+    while (li < leftover.length || ri < rest.length){
+      if (li < leftover.length) queue.push(leftover[li++]);
+      for (var t = 0; t < 2 && ri < rest.length; t++) queue.push(rest[ri++]);
+    }
+    /* Évite les enchaînements même genre + même décennie dans la queue. */
+    for (var q = 1; q < queue.length; q++){
+      if (queue[q].genre === queue[q - 1].genre && queue[q].decade === queue[q - 1].decade){
+        for (var j = q + 1; j < Math.min(queue.length, q + 61); j++){
+          if (queue[j].genre !== queue[q - 1].genre || queue[j].decade !== queue[q - 1].decade){
+            var tmp = queue[q]; queue[q] = queue[j]; queue[j] = tmp;
+            break;
+          }
+        }
+      }
+    }
+    return queue.map(function(e){ return e.movie; });
+  }
   function buildSwipeQueue(){
     var base = relaxedPool().filter(function(m){ return !seen.has(m.id) && !saved.has(m.id); });
-    swipeQueue = diversifiedOrder(base, 300);
+    swipeQueue = swipeOrder(base);
     swipePos = 0;
     swipeHistory = [];
     swipeSignature = swipeSig();
