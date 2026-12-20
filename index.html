@@ -602,7 +602,14 @@
 
 
   /* ---------- Swipe (trier les films au doigt) ---------- */
-  .swipe-wrap{max-width:560px;margin:0 auto}
+  /* Largeur calée sur la hauteur d'écran : l'affiche entière (ratio 2/3)
+     + les trois options juste en dessous tiennent à l'écran, sans
+     descendre. Le gros pavé de texte vient après les boutons. */
+  .swipe-wrap{
+    max-width:560px;
+    max-width:min(560px,max(300px,calc((100dvh - 362px) * 2 / 3)));
+    margin:0 auto;
+  }
   .swipe-legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 12px}
   .swipe-legend span{
     border:1px solid var(--line);background:var(--panel);border-radius:999px;
@@ -612,32 +619,34 @@
   .swipe-legend .to-vu b{color:#ff9f9a}
   .swipe-legend .to-later b{color:#30d158}
   .swipe-legend .to-skip b{color:#f5f5f7}
-  /* Fiche complète directement en grand, sans bouton « Voir la fiche » :
-     grande affiche quasi plein écran, puis toute la fiche en dessous
-     (on descend pour tout voir), et les trois options sous la fiche. */
+  /* Affiche directement en grand, affichée en intégrale : ratio d'affiche
+     2/3 respecté, object-fit:contain, aucun côté coupé ni rogné, aucun
+     voile ni ombre dessus. Juste en dessous : les trois options, visibles
+     sans descendre. Après les boutons : le gros pavé (titre, pitch,
+     crédits, plateformes), en descendant. */
   .swipe-deck{position:relative;scroll-margin-top:84px}
   .swipe-card{
-    border-radius:24px;overflow:hidden;background:var(--panel);
-    border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 60px rgba(0,0,0,.6);
+    border-radius:24px;overflow:hidden;background:#000;
+    border:1px solid rgba(255,255,255,.16);box-shadow:none;
     touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
     will-change:transform;
   }
-  .swipe-card.behind-1,.swipe-card.behind-2{position:absolute;inset:0;background:var(--panel-2)}
-  .swipe-card.behind-1{transform:translateY(12px) scale(.965);filter:brightness(.72)}
-  .swipe-card.behind-2{transform:translateY(24px) scale(.93);filter:brightness(.5)}
+  .swipe-card.behind-1,.swipe-card.behind-2{position:absolute;inset:0;background:#000}
+  .swipe-card.behind-1{transform:translateY(12px) scale(.965)}
+  .swipe-card.behind-2{transform:translateY(24px) scale(.93)}
   .swipe-card.top{position:relative;cursor:grab;z-index:3}
   .swipe-card.top.dragging{cursor:grabbing;transition:none !important}
   .swipe-card.top.snap{transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}
   .swipe-card.top.fly{transition:transform .34s ease-in,opacity .34s ease-in}
-  .swipe-poster{position:relative;height:clamp(500px,calc(100dvh - 215px),800px)}
+  .swipe-poster{position:relative;width:100%;aspect-ratio:2/3;background:#000}
   .swipe-card.behind-1 .poster-wrap,.swipe-card.behind-2 .poster-wrap{position:absolute;inset:0;height:100%}
   .swipe-poster .poster-wrap{position:absolute;inset:0;height:100%}
-  .swipe-card .poster-wrap img{width:100%;height:100%;object-fit:cover;color:transparent;pointer-events:none}
-  .swipe-card .typo-poster{height:100%;aspect-ratio:auto}
-  .swipe-shade{
-    position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg,rgba(0,0,0,.38),transparent 24%);
+  .swipe-card .poster-wrap img{
+    width:100%;height:100%;object-fit:contain;object-position:center;
+    color:transparent;pointer-events:none;filter:none;
   }
+  .swipe-card .typo-poster{height:100%;aspect-ratio:auto;padding:20px}
+  .swipe-card .typo-poster::after{display:none}
   .swipe-badge{
     position:absolute;top:22px;z-index:4;pointer-events:none;opacity:0;
     border:3px solid currentColor;border-radius:12px;padding:5px 14px;
@@ -650,7 +659,14 @@
      n'apparaît qu'au clic du bouton du milieu, jamais au swipe. */
   .swipe-badge-skip{left:18px;color:#f5f5f7;transform:rotate(-10deg)}
   .swipe-badge-later{left:50%;color:#30d158;transform:translateX(-50%) rotate(-4deg);white-space:nowrap}
-  /* La fiche sous l'affiche : tout est là, rien de tronqué. */
+  /* Le gros pavé, après les options : titre, pitch, crédits, plateformes.
+     Tout est là, rien de tronqué, en descendant. */
+  .swipe-details{
+    background:var(--panel);border:1px solid rgba(255,255,255,.16);
+    border-radius:24px;margin-top:16px;overflow:hidden;
+    transition:opacity .3s ease,transform .3s ease;
+  }
+  .swipe-details.swipe-details-out{opacity:0;transform:translateY(10px)}
   .swipe-info{padding:22px 22px 26px}
   .swipe-genres{color:var(--muted);font-weight:700;font-size:.9rem;margin-bottom:6px}
   .swipe-info h2{font-size:clamp(1.85rem,6vw,2.5rem);line-height:1.08;letter-spacing:-.02em}
@@ -663,7 +679,9 @@
   .swipe-credits p{line-height:1.55;color:var(--body)}
   .swipe-credits b{color:var(--ink)}
   .swipe-section-title{font-size:.95rem;font-weight:800;margin:21px 0 4px}
+  .swipe-info > .swipe-section-title:first-child{margin-top:0}
   .swipe-info .offers{margin-top:10px}
+  .swipe-details-foot{border-top:1px solid var(--line);margin-top:22px;padding-top:19px}
   .swipe-platform-note{color:var(--muted);line-height:1.55;margin-top:11px;font-size:.92rem}
   .swipe-info .external-note{margin-top:14px}
   /* Trois boutons : Vu (gauche), Voir plus tard (milieu, un peu plus
@@ -671,7 +689,7 @@
      lumineux que l'affiche : fonds vifs pleins, aucun voile, aucune
      ombre portée ni assombrissement qui les éteint. */
   .swipe-controls{
-    display:grid;grid-template-columns:1fr .8fr 1fr;gap:9px;align-items:center;margin-top:18px;
+    display:grid;grid-template-columns:1fr .8fr 1fr;gap:9px;align-items:center;margin-top:14px;
     position:relative;z-index:5;
   }
   .swipe-btn{
@@ -704,20 +722,17 @@
   .swipe-empty h2{font-size:1.5rem;margin-bottom:10px}
   .swipe-empty p{color:var(--muted);line-height:1.6;margin-bottom:18px}
   @media (max-width:640px){
-    .swipe-legend{gap:6px;margin-bottom:10px}
-    .swipe-legend span{font-size:.78rem;padding:6px 10px}
+    /* Sur téléphone, la légende ferait descendre les options sous l'écran :
+       l'intro juste au-dessus dit déjà les gestes. */
+    .swipe-legend{display:none}
     .swipe-btn{font-size:.95rem}
     .swipe-btn-later{font-size:.88rem}
-    .swipe-poster{height:clamp(460px,calc(100dvh - 200px),800px)}
     .swipe-info{padding:19px 18px 22px}
   }
-  #page-swipe{padding-top:16px}
+  #page-swipe{padding-top:12px}
   #page-swipe .page-head{margin-bottom:10px}
-  #page-swipe .page-head h1{font-size:clamp(1.6rem,5vw,2.4rem)}
-  #page-swipe .page-head p{font-size:.96rem;margin-top:5px}
-  .swipe-card .typo-poster .tp-title,.swipe-card .typo-poster .tp-year,
-  .swipe-card .typo-poster .tp-initial{display:none}
-  .swipe-card .typo-poster{justify-content:flex-start}
+  #page-swipe .page-head h1{font-size:clamp(1.5rem,5vw,2.2rem)}
+  #page-swipe .page-head p{font-size:.93rem;line-height:1.45;margin-top:4px}
 
   /* ---------- Navigation mobile ---------- */
   .mobile-nav{
@@ -1317,7 +1332,7 @@
   <section class="page" id="page-swipe" aria-labelledby="swipe-title" hidden>
     <div class="page-head">
       <h1 id="swipe-title">Swipe <em>tes films</em></h1>
-      <p>La <strong>fiche complète, directement en grand</strong> : descends pour tout voir, les trois options sont juste en dessous. <strong>Gauche = Vu</strong> (+ note sur 5 étoiles), <strong>droite = Pas vu</strong> (suivant, sans rien enregistrer). <strong>Voir plus tard</strong> (watchlist), c’est uniquement avec le bouton du milieu.</p>
+      <p><strong>Gauche = Vu</strong> (+ note sur 5 étoiles) · <strong>droite = Pas vu</strong> · <strong>Voir plus tard</strong> (watchlist) : bouton du milieu uniquement. Les options sont juste sous l’affiche, les détails après.</p>
     </div>
     <div class="swipe-wrap">
       <div class="swipe-legend" aria-hidden="true">
@@ -1335,6 +1350,8 @@
       <div class="swipe-undo-row" id="swipe-undo-row" hidden>
         <button class="swipe-undo-btn" id="swipe-undo-btn" type="button">↩ Annuler le dernier swipe</button>
       </div>
+      <!-- Le gros pavé (titre, pitch, crédits, plateformes) : après les options -->
+      <section class="swipe-details" id="swipe-details" aria-label="Détails du film" hidden></section>
     </div>
   </section>
 
@@ -5741,15 +5758,29 @@
       if (!swipeOut(swipeQueue[i].id)) n++;
     return n;
   }
-  /* Fiche complète directement dans la carte, en grand : grande affiche,
-     puis titre, année, genres, durée, pitch entier, crédits et plateformes
-     en descendant. Pas de bouton « Voir la fiche » : les trois options
-     (Vu / Voir plus tard / Pas vu) sont sous la fiche. Les cartes
-     derrière ne montrent que leur affiche, en aperçu de la pile. */
+  /* Ordre dans Swipe : l'affiche en grand et en intégrale (aucun côté
+     coupé, aucun voile), puis les trois options juste en dessous
+     (Vu / Voir plus tard / Pas vu, visibles sans descendre), puis le
+     gros pavé de texte en descendant. Les cartes derrière ne montrent
+     que leur affiche, en aperçu de la pile. */
   function swipeCardHtml(movie, cls, isTop){
     if (!isTop)
       return '<article class="swipe-card ' + cls + '" aria-hidden="true">' +
-        posterHtml(movie) + "</article>";
+        '<div class="swipe-poster">' + posterHtml(movie) + "</div></article>";
+    return '<article class="swipe-card ' + cls + '"' +
+      ' tabindex="0" role="group" aria-label="Affiche du film à trier : ' + esc(movie.title) + " (" + movie.year +
+      '). Flèche gauche : marqué vu, puis pop-up pour le noter. Flèche droite : pas vu, sans rien enregistrer. Pour la watchlist, utilise le bouton Voir plus tard juste sous l’affiche. Les détails du film sont sous les options." data-swipe-top="' + movie.id + '">' +
+      '<div class="swipe-poster">' +
+        posterHtml(movie) +
+        '<span class="swipe-badge swipe-badge-vu" aria-hidden="true">Vu<small>déjà vu</small></span>' +
+        '<span class="swipe-badge swipe-badge-skip" aria-hidden="true">Pas vu<small>suivant</small></span>' +
+        '<span class="swipe-badge swipe-badge-later" aria-hidden="true">Plus tard<small>watchlist</small></span>' +
+      "</div></article>";
+  }
+  /* Le gros pavé, rendu après les trois options, dans cet ordre strict :
+     1) où le trouver (plateformes), 2) pitch, 3) crédits,
+     4) détails (titre, année, genres, durée). */
+  function swipeDetailsHtml(movie){
     var originalTitle = movie.originalTitle || TITLE_ALIASES[movie.id] || "";
     var credits = "";
     if (movie.director)
@@ -5758,27 +5789,7 @@
       credits += "<p><b>Avec :</b> " + esc(movie.actors.join(", ")) + "</p>";
     if (movie.writer)
       credits += "<p><b>Scénariste :</b> " + esc(movie.writer) + "</p>";
-    return '<article class="swipe-card ' + cls + '"' +
-      ' tabindex="0" role="group" aria-label="Fiche du film à trier : ' + esc(movie.title) + " (" + movie.year +
-      '). Flèche gauche : marqué vu, puis pop-up pour le noter. Flèche droite : pas vu, sans rien enregistrer. Pour la watchlist, utilise le bouton Voir plus tard sous la fiche." data-swipe-top="' + movie.id + '">' +
-      '<div class="swipe-poster">' +
-        posterHtml(movie) +
-        '<div class="swipe-shade"></div>' +
-        '<span class="swipe-badge swipe-badge-vu" aria-hidden="true">Vu<small>déjà vu</small></span>' +
-        '<span class="swipe-badge swipe-badge-skip" aria-hidden="true">Pas vu<small>suivant</small></span>' +
-        '<span class="swipe-badge swipe-badge-later" aria-hidden="true">Plus tard<small>watchlist</small></span>' +
-      "</div>" +
-      '<div class="swipe-info">' +
-        '<p class="swipe-genres">' + esc(movie.genres.join(" · ")) + "</p>" +
-        "<h2>" + esc(movie.title) + ' <span class="year">' + movie.year + "</span></h2>" +
-        (originalTitle && normalize(originalTitle) !== normalize(movie.title)
-          ? '<p class="swipe-original">Titre original : ' + esc(originalTitle) + "</p>" : "") +
-        '<div class="meta"><span>Durée : ' + esc(movie.duration) + "</span>" +
-          "<span>" + esc(movie.audience) + "</span>" +
-          "<span>Attention : " + esc(ATTENTION_LABELS[movie.attention] || "") + "</span></div>" +
-        '<p class="swipe-pitch">' + esc(movie.pitch) + "</p>" +
-        '<div class="why"><h4>Pourquoi le regarder ?</h4><p>' + esc(movie.why) + "</p></div>" +
-        (credits ? '<div class="swipe-credits">' + credits + "</div>" : "") +
+    return '<div class="swipe-info">' +
         '<h3 class="swipe-section-title">Où le regarder</h3>' +
         '<div class="offers">' + offersHtml(movie.offers) + "</div>" +
         (state.platforms.size && !offersOnMyPlatforms(movie).length
@@ -5787,11 +5798,23 @@
         '<p class="external-note"><a class="offer external" href="https://www.justwatch.com/fr/recherche?q=' +
           encodeURIComponent(movie.title + " " + movie.year) +
           '" target="_blank" rel="noopener">JustWatch : notes du public et où le regarder ↗</a></p>' +
-      "</div></article>";
+        '<p class="swipe-pitch">' + esc(movie.pitch) + "</p>" +
+        '<div class="why"><h4>Pourquoi le regarder ?</h4><p>' + esc(movie.why) + "</p></div>" +
+        (credits ? '<div class="swipe-credits">' + credits + "</div>" : "") +
+        '<div class="swipe-details-foot">' +
+          '<p class="swipe-genres">' + esc(movie.genres.join(" · ")) + "</p>" +
+          "<h2>" + esc(movie.title) + ' <span class="year">' + movie.year + "</span></h2>" +
+          (originalTitle && normalize(originalTitle) !== normalize(movie.title)
+            ? '<p class="swipe-original">Titre original : ' + esc(originalTitle) + "</p>" : "") +
+          '<div class="meta"><span>Durée : ' + esc(movie.duration) + "</span>" +
+            "<span>" + esc(movie.audience) + "</span>" +
+            "<span>Attention : " + esc(ATTENTION_LABELS[movie.attention] || "") + "</span></div>" +
+        "</div>" +
+      "</div>";
   }
-  /* Après un choix fait depuis les boutons sous la fiche (on a descendu
-     pour tout lire), on remonte en haut de la fiche suivante. Si la fiche
-     est déjà en vue (swipe au doigt sur l'affiche), on ne bouge pas. */
+  /* Après un choix fait depuis les boutons (on a pu descendre lire le
+     pavé), on remonte en haut de l'affiche suivante. Si l'affiche est
+     déjà en vue (swipe au doigt dessus), on ne bouge pas. */
   function scrollSwipeTop(){
     var deck = $("swipe-deck");
     if (!deck || $("page-swipe").hidden) return;
@@ -5804,11 +5827,13 @@
     if (swipeSignature !== swipeSig()) buildSwipeQueue();
     pruneSwipeQueue();
     var visible = swipeVisible();
+    var details = $("swipe-details");
     if (!visible.length){
       deck.innerHTML =
         '<div class="swipe-empty"><div><h2>T’as tout trié, champion !</h2>' +
         "<p>Plus aucun film dans la pile avec tes plateformes et tes genres actuels : tout est déjà vu, déjà dans ta watchlist ou écarté pour cette session.</p>" +
         '<a class="btn btn-green" href="#liste">Voir ma watchlist</a></div></div>';
+      if (details){ details.innerHTML = ""; details.hidden = true; }
     } else {
       var html = "";
       for (var i = visible.length - 1; i >= 1; i--)
@@ -5816,6 +5841,12 @@
       html += swipeCardHtml(visible[0], "top", true);
       deck.innerHTML = html;
       wireSwipeCard(deck.querySelector("[data-swipe-top]"));
+      /* Le gros pavé du film du dessus, après les trois options. */
+      if (details){
+        details.innerHTML = swipeDetailsHtml(visible[0]);
+        details.hidden = false;
+        details.classList.remove("swipe-details-out");
+      }
     }
     var vuBtn = $("swipe-vu-btn"), laterBtn = $("swipe-later-btn"),
         skipBtn = $("swipe-skip-btn"), undoBtn = $("swipe-undo-btn");
@@ -5849,6 +5880,8 @@
     $("swipe-skip-btn").disabled = true;
     $("swipe-undo-btn").disabled = true;
     var sign = dir === "skip" ? 1 : -1;
+    var details = $("swipe-details");
+    if (details && !details.hidden) details.classList.add("swipe-details-out");
     if (card){
       var badge = card.querySelector(
         dir === "later" ? ".swipe-badge-later" :
