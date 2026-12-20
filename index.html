@@ -818,6 +818,10 @@
     /* Sur téléphone, la légende ferait descendre les options sous l'écran :
        l'intro juste au-dessus dit déjà les gestes. */
     .swipe-legend{display:none}
+    /* Affiche un peu plus petite sur mobile pour que le bouton
+       bande-annonce (sous les trois options) tienne aussi à l'écran,
+       au-dessus de la barre de navigation du bas. */
+    .swipe-wrap{max-width:min(560px,max(286px,calc((100dvh - 406px) * 2 / 3)))}
     .swipe-btn{font-size:.95rem}
     .swipe-btn-later{font-size:.88rem}
     .swipe-info{padding:19px 18px 22px}
@@ -908,6 +912,26 @@
   .toggle-btn[data-act="save"][aria-pressed="true"]{color:#0a84ff}
   .dialog-rate{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
   .dialog-rate p{font-weight:700;color:var(--ink)}
+  /* Bouton bande-annonce YouTube (films après 2010 uniquement) :
+     fiche + Swipe, un clic ouvre la recherche YouTube du film. */
+  .trailer-row{margin:2px 0 18px}
+  .trailer-btn{
+    display:inline-flex;align-items:center;gap:10px;min-height:48px;
+    padding:8px 20px 8px 10px;border-radius:999px;
+    background:#f5f5f7;color:#000;font-weight:800;font-size:.98rem;
+    text-decoration:none;line-height:1.15;
+    transition:background .15s ease,transform .12s ease;
+  }
+  .trailer-btn:hover{background:#e8e8ed}
+  .trailer-btn:active{transform:scale(.97)}
+  .trailer-play{
+    width:36px;height:25px;border-radius:7px;background:#ff0000;flex:none;
+    display:grid;place-items:center;
+  }
+  .trailer-play svg{width:13px;height:13px;fill:#fff}
+  .trailer-yt{color:#5f5f63;font-weight:700;font-size:.88rem}
+  .swipe-trailer-row{margin-top:10px;position:relative;z-index:5}
+  .swipe-trailer-row .trailer-btn{width:100%;justify-content:center}
   /* Note moyenne des utilisateurs ToNight (fiche + pavé Swipe) */
   .community-rating{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px;color:var(--body);font-size:.98rem;line-height:1.45}
   .community-rating .cr-stars{color:#ffd60a;letter-spacing:2px;font-size:1.05rem}
@@ -1445,6 +1469,7 @@
         <button class="swipe-btn swipe-btn-later" id="swipe-later-btn" type="button" aria-label="Ajouter ce film à ta watchlist, à voir plus tard">Voir plus tard</button>
         <button class="swipe-btn swipe-btn-skip" id="swipe-skip-btn" type="button" aria-label="Pas vu : passer au suivant, ce film ne te sera plus reproposé dans Swipe">Pas vu →</button>
       </div>
+      <div class="swipe-trailer-row" id="swipe-trailer" hidden></div>
       <p class="swipe-status" id="swipe-status" aria-live="polite"></p>
       <div class="swipe-undo-row" id="swipe-undo-row" hidden>
         <button class="swipe-undo-btn" id="swipe-undo-btn" type="button">↩ Annuler le dernier swipe</button>
@@ -2041,6 +2066,7 @@
         <h2 id="dialog-title"></h2>
       <p class="external-note" id="dialog-original" hidden></p>
         <div class="meta" id="dialog-meta"></div>
+        <div class="trailer-row" id="dialog-trailer" hidden></div>
         <p class="pitch" id="dialog-pitch"></p>
         <div class="dialog-actions-row" id="dialog-toggles"></div>
         <div class="dialog-rate">
@@ -2509,6 +2535,27 @@
     });
   }
   function normalize(text){ return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+
+  /* Bande-annonce YouTube : uniquement pour les films après 2010
+     (2010 et avant : pas de bouton). Un clic ouvre la recherche
+     YouTube « titre + année + bande annonce officielle » dans un
+     nouvel onglet / l'appli YouTube. */
+  function trailerButtonHtml(movie){
+    if (!movie || !(movie.year > 2010)) return "";
+    var url = "https://www.youtube.com/results?search_query=" +
+      encodeURIComponent(movie.title + " " + movie.year + " bande annonce officielle");
+    return '<a class="trailer-btn" href="' + url + '" target="_blank" rel="noopener" ' +
+      'aria-label="Voir la bande-annonce YouTube de ' + esc(movie.title) + " (" + movie.year + ')">' +
+      '<span class="trailer-play" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>' +
+      "Bande-annonce" +
+      '<span class="trailer-yt">YouTube ↗</span></a>';
+  }
+  function paintTrailer(el, movie){
+    if (!el) return;
+    el.innerHTML = trailerButtonHtml(movie);
+    el.hidden = !el.innerHTML;
+  }
 
   /* ---------- Filtrage ---------- */
   function offerMatches(offer){
@@ -6108,6 +6155,7 @@
     } else originalEl.hidden = true;
     $("dialog-meta").innerHTML = metaHtml(movie);
     $("dialog-pitch").textContent = movie.pitch;
+    paintTrailer($("dialog-trailer"), movie);
     $("dialog-why").textContent = movie.why;
     $("dialog-offers").innerHTML = offersHtml(movie.offers);
     var platformNote = $("dialog-platform-note");
@@ -7259,6 +7307,7 @@
         details.classList.remove("swipe-details-out");
       }
     }
+    paintTrailer($("swipe-trailer"), visible.length ? visible[0] : null);
     var vuBtn = $("swipe-vu-btn"), laterBtn = $("swipe-later-btn"),
         skipBtn = $("swipe-skip-btn"), undoBtn = $("swipe-undo-btn");
     vuBtn.disabled = !visible.length;
@@ -7527,7 +7576,7 @@
   buttons.forEach(function(btn){
     btn.addEventListener("click", function(){
       if (!deferredPrompt) return;
-      deferredPrompt["prompt"](); /* API d'installation PWA, pas un prompt() natif */
+      deferredPrompt["prompt"](); /* API d'installation PWA native */
       deferredPrompt.userChoice.then(function(){
         deferredPrompt = null;
         setButtonsVisible(false);
