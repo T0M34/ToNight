@@ -1,42 +1,11 @@
-/* ToNight — catalogue, partie 1/3 + crédits en data-4.js. Chargé avant le script principal. */
-window.TONIGHT_RAW = (window.TONIGHT_RAW || []).concat([
-/* Animation et famille */
-["Vice-Versa",2015,95,"animation famille humour","douceur rire reflechir","e","tp","int","d","Les émotions d’une petite fille prennent vie dans sa tête pendant un déménagement difficile."],
-["Vice-Versa 2",2024,97,"animation famille humour","douceur rire reflechir","e","tp","int","d","Riley devient ado et de nouvelles émotions débarquent, Anxiété en tête."],
-["Toy Story",1995,81,"animation famille humour aventure","rire douceur vibrer","d","tp","int","d","Woody le cow-boy voit son statut de jouet préféré menacé par Buzz l’éclair."],
-["Toy Story 3",2010,103,"animation famille humour aventure","douceur rire vibrer","e","tp","int","d","Les jouets d’Andy finissent dans une crèche… qui ressemble vite à une prison."],
-["Le Monde de Nemo",2003,100,"animation famille aventure","douceur vibrer rire","d","tp","int","d","Un poisson-clown peureux traverse l’océan pour retrouver son fils."],
-["Ratatouille",2007,111,"animation famille humour","rire douceur reflechir","e","tp","int","d","Un rat parisien rêve de devenir un grand chef cuisinier."],
-["WALL-E",2008,98,"animation sf famille romance","douceur reflechir rire","e","tp","int","d","Un petit robot nettoyeur tombe amoureux sur une Terre abandonnée."],
-["Là-haut",2009,96,"animation famille aventure","douceur vibrer rire","d","tp","int","d","Un vieil homme accroche des ballons à sa maison et s’envole vers l’aventure."],
-["Les Indestructibles",2004,115,"animation action famille humour","vibrer rire","e","fam","int","d","Une famille de super-héros reprend du service en secret."],
-["Monstres et Cie",2001,92,"animation famille humour fantastique","rire douceur","d","tp","int","d","Deux monstres découvrent qu’une petite fille n’est pas si effrayante que ça."],
-["Le Roi Lion",1994,88,"animation famille drame aventure","douceur vibrer","d","tp","int","d","Simba doit affronter son passé pour reprendre sa place de roi."],
-["La Reine des neiges",2013,102,"animation famille fantastique","douceur rire vibrer","d","tp","int","d","Anna part chercher sa sœur Elsa, qui a plongé le royaume dans l’hiver."],
-["Vaiana",2016,107,"animation aventure famille fantastique","vibrer douceur rire","d","tp","int","d","Une jeune navigatrice traverse l’océan avec le demi-dieu Maui."],
-["Vaiana 2",2024,100,"animation aventure famille fantastique","vibrer rire douceur","d","tp","int","d","Vaiana repart en mer pour une nouvelle quête aux côtés de Maui."],
-["Zootopie",2016,108,"animation mystere humour famille","enqueter rire vibrer","e","tp","int","d","Une lapine policière et un renard escroc enquêtent dans une ville d’animaux."],
-["Encanto",2021,102,"animation famille fantastique","douceur rire","d","tp","int","d","Dans une famille aux pouvoirs magiques, Mirabel est la seule sans don."],
-["Luca",2021,95,"animation famille humour fantastique","douceur rire","d","tp","int","d","Deux jeunes monstres marins découvrent l’été italien… sous forme humaine."],
-["Élémentaire",2023,101,"animation romance famille humour","douceur rire","d","tp","int","d","Une fille de feu et un garçon d’eau se rencontrent à Element City."],
-["Aladdin",1992,90,"animation famille fantastique humour","rire vibrer douceur","d","tp","int","d","Un voleur des rues trouve une lampe magique et un génie surexcité."],
-["La Belle et la Bête",1991,84,"animation romance famille fantastique","douceur rire","d","tp","int","d","Belle apprend à voir au-delà des apparences de la Bête."],
-["Mulan",1998,88,"animation action famille drame","vibrer douceur rire","d","tp","int","d","Mulan se déguise en soldat pour prendre la place de son père."],
-["Tarzan",1999,88,"animation aventure famille drame","vibrer douceur","d","tp","int","d","Élevé par les gorilles, Tarzan rencontre pour la première fois des humains."],
-["Lilo et Stitch",2002,85,"animation famille sf humour","rire douceur","d","tp","int","d","Une petite Hawaïenne adopte un extraterrestre très turbulent."],
-["Kuzco, l’empereur mégalo",2000,78,"animation humour famille","rire","d","tp","int","d","Un empereur égoïste transformé en lama doit retrouver son trône."],
-["Raiponce",2010,100,"animation famille romance humour aventure","rire douceur vibrer","d","tp","int","d","Raiponce quitte enfin sa tour pour découvrir le monde."],
-["Les Nouveaux Héros",2014,102,"animation action famille sf","vibrer douceur rire","e","fam","int","d","Hiro et le robot Baymax forment une équipe de super-héros."],
-["Les Mondes de Ralph",2012,101,"animation humour famille aventure","rire vibrer douceur","d","tp","int","d","Un méchant de jeu vidéo en a marre d’être le méchant."],
-["Shrek",2001,90,"animation humour famille fantastique","rire douceur","d","tp","int","p","Un ogre grognon doit sauver une princesse qui cache un secret."],
-["Shrek 2",2004,93,"animation humour famille fantastique","rire douceur","d","tp","int","p","Shrek rencontre ses beaux-parents, roi et reine de Fort Fort Lointain."],
-["Kung Fu Panda",2008,92,"animation action humour famille","rire vibrer","d","tp","int","p","Un panda maladroit est désigné guerrier dragon."],
-["Kung Fu Panda 4",2024,94,"animation action humour famille","rire vibrer","d","tp","int","p","Po doit trouver un successeur tout en affrontant une nouvelle menace."],
-["Dragons",2010,98,"animation aventure famille fantastique","vibrer douceur rire","e","tp","int","p","Un jeune Viking se lie d’amitié avec le dragon qu’il devait tuer."],
-["Dragons 2",2014,102,"animation aventure famille fantastique","vibrer douceur","e","fam","int","p","Harold et Krokmou découvrent une grotte remplie de dragons sauvages."],
-["Moi, moche et méchant",2010,95,"animation humour famille","rire douceur","d","tp","int","p","Un super-méchant adopte trois orphelines pour son plan diabolique."],
-["Les Minions",2015,91,"animation humour famille","rire","d","tp","int","p","Les Minions cherchent le méchant le plus méchant à servir."],
-["Super Mario Bros. le film",2023,92,"animation aventure humour famille","rire vibrer","d","tp","int","p","Mario et Luigi débarquent dans le Royaume Champignon."],
-["Migration",2023,83,"animation famille humour aventure","rire douceur vibrer","d","tp","int","p","Une famille de canards traverse les États-Unis en volant."],
-["Le Chat potté 2",2022,102,"animation aventure humour famille","rire vibrer douceur","e","tp","int","p","Le Chat potté part en quête de la dernière étoile à vœu."],
-["Madagascar",2005,86,"animation humour famille aventure","rire","d","tp","int","p","Quatre animaux du zoo de New York se r
+const CACHE='tonight-v11';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/manifest.webmanifest']).catch(()=>{})))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  const u=new URL(e.request.url);
+  if(e.request.method!=='GET')return;
+  if(u.origin===location.origin&&u.pathname.startsWith('/assets/data-')){e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(e.request);const net=fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r}).catch(()=>hit);return hit||net}));return}
+  if(e.request.destination==='image'){e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(e.request);if(hit)return hit;const r=await fetch(e.request);if(r.ok||r.type==='opaque')c.put(e.request,r.clone());return r}).catch(()=>fetch(e.request)));return}
+  if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{const cl=r.clone();caches.open(CACHE).then(c=>c.put('/',cl));return r}).catch(()=>caches.match('/')))}
+});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(cs=>{for(const c of cs){if('focus'in c)return c.focus()}return clients.openWindow('/') }))});
