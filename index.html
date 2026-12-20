@@ -611,6 +611,7 @@
   .swipe-legend b{color:var(--ink)}
   .swipe-legend .to-vu b{color:#ff9f9a}
   .swipe-legend .to-later b{color:#30d158}
+  .swipe-legend .to-skip b{color:#f5f5f7}
   /* Fiche complète directement en grand, sans bouton « Voir la fiche » :
      grande affiche quasi plein écran, puis toute la fiche en dessous
      (on descend pour tout voir), et les trois options sous la fiche. */
@@ -645,8 +646,10 @@
   }
   .swipe-badge small{display:block;font-size:.62rem;letter-spacing:.12em;font-weight:800}
   .swipe-badge-vu{right:18px;color:#ff6961;transform:rotate(10deg)}
-  .swipe-badge-later{left:18px;color:#30d158;transform:rotate(-10deg)}
-  .swipe-badge-skip{left:50%;color:#d1d1d6;transform:translateX(-50%) rotate(-4deg);white-space:nowrap}
+  /* Geste droite = Pas vu (badge à gauche) ; le badge vert « Plus tard »
+     n'apparaît qu'au clic du bouton du milieu, jamais au swipe. */
+  .swipe-badge-skip{left:18px;color:#f5f5f7;transform:rotate(-10deg)}
+  .swipe-badge-later{left:50%;color:#30d158;transform:translateX(-50%) rotate(-4deg);white-space:nowrap}
   /* La fiche sous l'affiche : tout est là, rien de tronqué. */
   .swipe-info{padding:22px 22px 26px}
   .swipe-genres{color:var(--muted);font-weight:700;font-size:.9rem;margin-bottom:6px}
@@ -1314,18 +1317,19 @@
   <section class="page" id="page-swipe" aria-labelledby="swipe-title" hidden>
     <div class="page-head">
       <h1 id="swipe-title">Swipe <em>tes films</em></h1>
-      <p>La <strong>fiche complète, directement en grand</strong> : descends pour tout voir, les trois options sont juste en dessous. <strong>Gauche = Vu</strong> (+ note sur 5 étoiles), <strong>droite = Voir plus tard</strong>, <strong>Pas vu</strong> = suivant, sans rien enregistrer.</p>
+      <p>La <strong>fiche complète, directement en grand</strong> : descends pour tout voir, les trois options sont juste en dessous. <strong>Gauche = Vu</strong> (+ note sur 5 étoiles), <strong>droite = Pas vu</strong> (suivant, sans rien enregistrer). <strong>Voir plus tard</strong> (watchlist), c’est uniquement avec le bouton du milieu.</p>
     </div>
     <div class="swipe-wrap">
       <div class="swipe-legend" aria-hidden="true">
         <span class="to-vu">← Gauche : <b>Vu + note</b></span>
-        <span class="to-later"><b>Voir plus tard</b> : droite →</span>
+        <span class="to-later">Bouton : <b>Voir plus tard</b></span>
+        <span class="to-skip"><b>Pas vu</b> : droite →</span>
       </div>
       <div class="swipe-deck" id="swipe-deck"></div>
       <div class="swipe-controls">
         <button class="swipe-btn swipe-btn-vu" id="swipe-vu-btn" type="button" aria-label="Marquer ce film comme vu, puis le noter si tu veux">← Vu</button>
-        <button class="swipe-btn swipe-btn-later" id="swipe-later-btn" type="button" aria-label="Ajouter ce film à ta watchlist, à voir plus tard">Voir plus tard →</button>
-        <button class="swipe-btn swipe-btn-skip" id="swipe-skip-btn" type="button" aria-label="Pas vu : passer au suivant sans rien enregistrer">✕ Pas vu</button>
+        <button class="swipe-btn swipe-btn-later" id="swipe-later-btn" type="button" aria-label="Ajouter ce film à ta watchlist, à voir plus tard">Voir plus tard</button>
+        <button class="swipe-btn swipe-btn-skip" id="swipe-skip-btn" type="button" aria-label="Pas vu : passer au suivant sans rien enregistrer">Pas vu →</button>
       </div>
       <p class="swipe-status" id="swipe-status" aria-live="polite"></p>
       <div class="swipe-undo-row" id="swipe-undo-row" hidden>
@@ -1544,7 +1548,7 @@
       <p id="watchlist-count"></p>
     </div>
     <div class="poster-grid compact" id="watchlist-grid"></div>
-    <p class="list-empty" id="list-empty">Ta watchlist est vide pour l’instant. Va dans l’onglet Swipe et swipe un film vers la droite pour le garder ici, à voir plus tard.</p>
+    <p class="list-empty" id="list-empty">Ta watchlist est vide pour l’instant. Va dans l’onglet Swipe et clique le bouton « Voir plus tard » pour garder un film ici.</p>
     <div class="list-actions">
       <button class="btn btn-green" id="copy-list-btn" type="button">Copier ma watchlist</button>
       <button class="btn btn-ghost" id="clear-list-btn" type="button">Tout enlever</button>
@@ -5692,14 +5696,16 @@
 
 
   /* ---------- Swipe : trier les films au doigt ----------
-     Gauche = Vu (+ pop-up note), droite = Voir plus tard (watchlist),
-     bouton « Pas vu » = on passe sans rien enregistrer : ni vu ni
-     watchlist, juste écarté de la pile pour cette session (swipeSkipped,
+     Gauche = Vu (+ pop-up note), droite = Pas vu : on passe sans rien
+     enregistrer, ni vu ni watchlist, juste écarté de la pile pour
+     cette session (swipeSkipped,
      en mémoire seulement, jamais sauvegardé). La pile exclut les films
      déjà vus et ceux déjà dans la watchlist, respecte les plateformes
      cochées et les genres bannis, et mélange genres/époques
-     (diversifiedOrder). Les statuts Vu / Voir plus tard partent dans la
-     même sauvegarde compte que partout ailleurs (syncFilm -> Supabase). */
+     (diversifiedOrder). La watchlist (« Voir plus tard ») se fait
+     uniquement en cliquant le bouton du milieu, jamais au swipe.
+     Les statuts Vu / Voir plus tard partent dans la même sauvegarde
+     compte que partout ailleurs (syncFilm -> Supabase). */
   var swipeQueue = [], swipePos = 0, swipeHistory = [], swipeSkipped = new Set();
   var swipeSignature = null, swipeAnimating = false, swipeDragging = false;
   function swipeSig(){
@@ -5754,13 +5760,13 @@
       credits += "<p><b>Scénariste :</b> " + esc(movie.writer) + "</p>";
     return '<article class="swipe-card ' + cls + '"' +
       ' tabindex="0" role="group" aria-label="Fiche du film à trier : ' + esc(movie.title) + " (" + movie.year +
-      '). Flèche gauche : marqué vu, puis pop-up pour le noter. Flèche droite : voir plus tard. Flèche bas : pas vu, sans rien enregistrer." data-swipe-top="' + movie.id + '">' +
+      '). Flèche gauche : marqué vu, puis pop-up pour le noter. Flèche droite : pas vu, sans rien enregistrer. Pour la watchlist, utilise le bouton Voir plus tard sous la fiche." data-swipe-top="' + movie.id + '">' +
       '<div class="swipe-poster">' +
         posterHtml(movie) +
         '<div class="swipe-shade"></div>' +
         '<span class="swipe-badge swipe-badge-vu" aria-hidden="true">Vu<small>déjà vu</small></span>' +
+        '<span class="swipe-badge swipe-badge-skip" aria-hidden="true">Pas vu<small>suivant</small></span>' +
         '<span class="swipe-badge swipe-badge-later" aria-hidden="true">Plus tard<small>watchlist</small></span>' +
-        '<span class="swipe-badge swipe-badge-skip" aria-hidden="true">Pas vu</span>' +
       "</div>" +
       '<div class="swipe-info">' +
         '<p class="swipe-genres">' + esc(movie.genres.join(" · ")) + "</p>" +
@@ -5826,7 +5832,7 @@
         (swipeHistory.length
           ? " · cette session : <b>" + vuCount + "</b> vu" + (vuCount > 1 ? "s" : "") +
             ", <b>" + laterCount + "</b> à voir plus tard" +
-            (skipCount ? ", <b>" + skipCount + "</b> écarté" + (skipCount > 1 ? "s" : "") : "")
+            (skipCount ? ", <b>" + skipCount + "</b> pas vu" : "")
           : " · glisse la carte, ou utilise les boutons")
       : "";
   }
@@ -5842,7 +5848,7 @@
     $("swipe-later-btn").disabled = true;
     $("swipe-skip-btn").disabled = true;
     $("swipe-undo-btn").disabled = true;
-    var sign = dir === "later" ? 1 : -1;
+    var sign = dir === "skip" ? 1 : -1;
     if (card){
       var badge = card.querySelector(
         dir === "later" ? ".swipe-badge-later" :
@@ -5850,12 +5856,13 @@
       if (badge) badge.style.opacity = "1";
       card.classList.remove("dragging", "snap");
       card.classList.add("fly");
-      if (dir === "skip"){
-        /* Pas vu : la carte tombe et s'efface, sans partir à gauche
-           (vu) ni à droite (watchlist). */
-        card.style.transform = "translateY(150px) scale(.92) rotate(-3deg)";
+      if (dir === "later"){
+        /* Voir plus tard (bouton du milieu uniquement) : la carte monte
+           et s'efface, sans partir à droite — la droite, c'est Pas vu. */
+        card.style.transform = "translateY(-150px) scale(.92) rotate(3deg)";
         card.style.opacity = "0";
       } else {
+        /* Gauche = Vu, droite = Pas vu : la carte part dans le sens du geste. */
         var flyX = sign * (window.innerWidth * 0.85 + 220);
         card.style.transform = "translate(" + flyX + "px,-46px) rotate(" + (sign * 16) + "deg)";
         card.style.opacity = "0.92";
@@ -5911,14 +5918,14 @@
     var startX = 0, startY = 0, dx = 0, dy = 0, pointerId = null;
     var lastX = 0, lastT = 0, velocity = 0;
     var badgeVu = card.querySelector(".swipe-badge-vu");
-    var badgeLater = card.querySelector(".swipe-badge-later");
+    var badgeSkip = card.querySelector(".swipe-badge-skip");
     var behind = card.parentNode.querySelector(".behind-1");
     function threshold(){ return Math.min(115, Math.max(72, card.offsetWidth * 0.27)); }
     function paint(){
       card.style.transform = "translate(" + dx + "px," + (dy * 0.32) + "px) rotate(" + (dx / 17) + "deg)";
       var p = Math.min(1, Math.abs(dx) / threshold());
       if (badgeVu) badgeVu.style.opacity = dx < 0 ? String(p) : "0";
-      if (badgeLater) badgeLater.style.opacity = dx > 0 ? String(p) : "0";
+      if (badgeSkip) badgeSkip.style.opacity = dx > 0 ? String(p) : "0";
       if (behind) behind.style.transform =
         "translateY(" + (12 * (1 - p)) + "px) scale(" + (0.965 + 0.035 * p) + ")";
     }
@@ -5950,7 +5957,7 @@
       var flick = Math.abs(velocity) > 0.55 && Math.abs(dx) > 38 &&
                   Math.sign(velocity) === Math.sign(dx);
       if (!cancelled && (Math.abs(dx) >= threshold() || flick)){
-        commitSwipe(dx > 0 ? "later" : "vu");
+        commitSwipe(dx > 0 ? "skip" : "vu");
         return;
       }
       swipeDragging = false;
@@ -5963,8 +5970,7 @@
     card.addEventListener("pointercancel", function(event){ endDrag(event, true); });
     card.addEventListener("keydown", function(event){
       if (event.key === "ArrowLeft"){ event.preventDefault(); commitSwipe("vu"); }
-      else if (event.key === "ArrowRight"){ event.preventDefault(); commitSwipe("later"); }
-      else if (event.key === "ArrowDown"){ event.preventDefault(); commitSwipe("skip"); }
+      else if (event.key === "ArrowRight"){ event.preventDefault(); commitSwipe("skip"); }
     });
   }
   $("swipe-vu-btn").addEventListener("click", function(){ commitSwipe("vu"); });
