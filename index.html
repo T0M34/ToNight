@@ -1169,8 +1169,7 @@
   /* ---------- Affiches typographiques (grand catalogue) ---------- */
   .poster-wrap{container-type:inline-size;width:100%;position:relative;aspect-ratio:2/3;background:var(--panel-2)}
   .poster-wrap img{width:100%;height:100%;aspect-ratio:2/3;object-fit:cover;color:transparent}
-  .poster-wrap .poster-skeleton{position:absolute;inset:0}
-  .poster-wrap img.poster-img{position:absolute;inset:0;z-index:1}
+  .poster-wrap img.poster-img{display:block}
   .typo-poster{
     width:100%;height:100%;aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;
     padding:12px;color:#fff;position:relative;overflow:hidden;text-align:left;
@@ -6026,11 +6025,10 @@
   function posterHtml(movie, wrapCls, mini, priority){
     if (!movie.poster)
       return '<div class="poster-wrap ' + (wrapCls || "") + '">' + typoPosterHtml(movie, mini) + "</div>";
-    /* Squelette avec le titre pendant le chargement : jamais de rectangle
-       gris vide, l'affiche réelle recouvre le squelette dès qu'elle arrive. */
-    var skeleton = typoPosterHtml(movie, mini)
-      .replace('class="typo-poster"', 'class="typo-poster poster-skeleton"');
-    return '<div class="poster-wrap ' + (wrapCls || "") + '">' + skeleton +
+    /* Affiche réelle directement (pas de squelette par-dessus : il
+       masquait les affiches dans Swipe). Le fond coloré du conteneur
+       évite le rectangle gris vide pendant le chargement. */
+    return '<div class="poster-wrap ' + (wrapCls || "") + '">' +
       '<img class="poster-img" src="' + esc(movie.poster) + '" alt="Affiche du film ' + esc(movie.title) +
       '" loading="' + (priority ? "eager" : "lazy") + '"' +
       (priority ? ' fetchpriority="high"' : "") +
@@ -9798,12 +9796,12 @@
   function swipeCardHtml(movie, cls, isTop){
     if (!isTop)
       return '<article class="swipe-card ' + cls + '" aria-hidden="true">' +
-        '<div class="swipe-poster">' + posterHtml(movie) + "</div></article>";
+        '<div class="swipe-poster">' + posterHtml(movie, "", false, true) + "</div></article>";
     return '<article class="swipe-card ' + cls + '"' +
       ' tabindex="0" role="group" aria-label="Affiche du film à trier : ' + esc(movie.title) + " (" + movie.year +
       '). Flèche gauche : marqué vu, puis pop-up pour le noter. Flèche droite : pas vu, il ne te sera plus reproposé dans Swipe. Pour la watchlist, utilise le bouton Voir plus tard juste sous l’affiche. Les détails du film sont sous les options." data-swipe-top="' + movie.id + '">' +
       '<div class="swipe-poster">' +
-        posterHtml(movie) +
+        posterHtml(movie, "", false, true) +
         '<span class="swipe-badge swipe-badge-vu" aria-hidden="true">Vu<small>déjà vu</small></span>' +
         '<span class="swipe-badge swipe-badge-skip" aria-hidden="true">Pas vu<small>suivant</small></span>' +
         '<span class="swipe-badge swipe-badge-later" aria-hidden="true">Plus tard<small>watchlist</small></span>' +
@@ -10310,6 +10308,7 @@
   ["Bug — l’appli bug ou lag","Bug — the app is buggy or laggy","","","",""],
   ["Pas assez de films","Not enough films","","","",""],
   ["Idée d’amélioration","Idea to improve the app","","","",""],
+  ["Autre","Other","","","",""],
   ["Ton message","Your message","","","",""],
   ["Explique ce qui ne va pas ou ce que tu aimerais voir dans l’appli…","Explain what's wrong or what you'd like to see in the app…","","","",""],
   ["Envoyer au créateur","Send to the creator","","","",""],
