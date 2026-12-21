@@ -221,9 +221,11 @@
   .top-search{position:relative}
   .top-search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .top-search input{
-    width:96px;min-height:40px;border:1px solid transparent;border-radius:999px;
+    width:172px;min-height:40px;border:1px solid transparent;border-radius:999px;
     background:var(--panel);color:var(--ink);padding:8px 16px;font-size:.92rem;
+    transition:width .2s ease;
   }
+  .top-search input:focus{width:216px}
   .top-search input::placeholder{color:var(--faint)}
   .suggest-btn{white-space:nowrap;padding:10px 12px;border-radius:999px;font-weight:600}
   .account-btn{
@@ -250,8 +252,9 @@
   .avatar{font-weight:800}
 
   /* ---------- Pages ---------- */
-  .page{padding:30px 0 10px;animation:pagein .25s ease}
-  @keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .page{padding:30px 0 10px;animation:pagein .18s ease}
+  @keyframes pagein{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+  #page-parametres{animation:none}
   .page-head{max-width:760px;margin-bottom:22px}
   .page-head h1{font-size:clamp(2.2rem,6vw,3.4rem)}
   .page-head h1 em{font-style:normal;color:var(--muted)}
@@ -480,6 +483,9 @@
   .chip-btn[aria-pressed="true"] .note-stars{color:#b8860b}
   .count{font-weight:700;color:var(--ink)}
   .count .n{color:var(--blue)}
+  .count .count-sub{display:block;margin-top:4px;font-size:.86rem;color:var(--faint);font-weight:600}
+  .access-paid{color:#ffb340;font-weight:700}
+  .access-elsewhere{color:var(--muted);font-weight:700}
   .filters-foot .spacer{flex:1}
   .search{position:relative;min-width:min(280px,100%)}
   .search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -626,10 +632,13 @@
   .news-source{margin-top:auto;padding-top:8px;color:var(--faint);font-size:.82rem}
   .news-source a{color:var(--muted);font-weight:600;text-decoration:none}
   .news-source a:hover{color:#fff;text-decoration:underline}
-  .news-typo{aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;position:relative;overflow:hidden}
+  .news-typo{aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;position:relative;overflow:hidden;isolation:isolate}
   .news-typo::before{content:"";position:absolute;width:120%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.13);top:-78%;right:-45%}
-  .news-typo b{position:relative;font-size:1.7rem;line-height:1.08;letter-spacing:-.02em}
-  .news-typo span{position:relative;font-weight:700;opacity:.9;font-size:.88rem;margin-top:5px}
+  .news-typo::after{content:"Affiche à venir";position:absolute;inset:0;z-index:1;display:flex;align-items:flex-start;padding:13px 15px;
+    font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.88);
+    background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 42%,rgba(0,0,0,.42));pointer-events:none}
+  .news-typo b{position:relative;z-index:2;font-size:1.7rem;line-height:1.08;letter-spacing:-.02em;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+  .news-typo span{position:relative;z-index:2;font-weight:700;opacity:.94;font-size:.88rem;margin-top:5px;text-shadow:0 1px 10px rgba(0,0,0,.55)}
   .news-list{background:var(--panel);border-radius:var(--radius);padding:8px clamp(18px,3vw,26px)}
   .news-list li{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line);line-height:1.55;list-style:none}
   .news-list ul{margin:0;padding:0}
@@ -898,7 +907,18 @@
      éteint : ils restent éclairés, juste pas flashy. */
   .swipe-controls{
     display:grid;grid-template-columns:1fr .8fr 1fr;gap:9px;align-items:center;margin-top:14px;
-    position:relative;z-index:5;
+    position:sticky;z-index:20;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+    padding:8px;border-radius:999px;
+  }
+  @media (max-width:860px){
+    .swipe-controls{bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  }
+  #toast.above-swipe{bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  @media (max-width:860px){
+    #toast.above-swipe{bottom:calc(196px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   }
   .swipe-btn{
     min-height:58px;border-radius:999px;font-weight:800;font-size:1rem;padding:12px 8px;
@@ -1147,8 +1167,10 @@
 
 
   /* ---------- Affiches typographiques (grand catalogue) ---------- */
-  .poster-wrap{container-type:inline-size;width:100%}
+  .poster-wrap{container-type:inline-size;width:100%;position:relative;aspect-ratio:2/3;background:var(--panel-2)}
   .poster-wrap img{width:100%;height:100%;aspect-ratio:2/3;object-fit:cover;color:transparent}
+  .poster-wrap .poster-skeleton{position:absolute;inset:0}
+  .poster-wrap img.poster-img{position:absolute;inset:0;z-index:1}
   .typo-poster{
     width:100%;height:100%;aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;
     padding:12px;color:#fff;position:relative;overflow:hidden;text-align:left;
@@ -1372,8 +1394,9 @@
   .theme-option[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
   .switch{
     width:52px;height:32px;min-height:32px;flex:none;border-radius:999px;border:0;padding:2px;
-    background:#48484a;display:inline-flex;align-items:center;transition:background .18s ease;
+    background:#48484a;display:inline-flex;align-items:center;justify-content:flex-start;transition:background .18s ease;
   }
+  .switch[aria-checked="false"] i{transform:translateX(0)}
   .switch i{width:28px;height:28px;border-radius:50%;background:#fff;display:block;transition:transform .18s ease;box-shadow:0 2px 8px rgba(0,0,0,.3)}
   .switch[aria-checked="true"]{background:#30d158}
   .switch[aria-checked="true"] i{transform:translateX(20px)}
@@ -1595,6 +1618,7 @@
     <div class="panel platform-home">
       <p class="filter-label">Tu as quelles plateformes ?</p>
       <p class="filter-hint">Coche celles que t’as : ToNight filtrera selon celles-là. Disponibilités indicatives selon le studio — vérifie sur JustWatch depuis la fiche du film.</p>
+      <p class="filter-hint" id="platform-default-note">Netflix, Prime Video et Canal+ sont cochés par défaut pour démarrer : ce ne sont pas encore tes choix, coche celles que tu as vraiment.</p>
       <div class="chips" id="platform-chips-accueil" role="group" aria-label="Choisir tes plateformes"></div>
     </div>
 
@@ -1648,9 +1672,10 @@
       </div>
       <div class="filter-row">
         <p class="filter-label">Gratuit ou payant ?</p>
+        <p class="filter-hint">Par défaut, seuls les films <strong>inclus</strong> dans tes abonnements s’affichent. La location / l’achat (payant en plus) n’apparaît que si tu le choisis ici.</p>
         <div class="chips" id="access-chips" role="group" aria-label="Choisir inclus ou location" style="margin-top:11px">
-          <button class="chip-btn" type="button" data-access="tout" aria-pressed="true">Tout me va</button>
-          <button class="chip-btn" type="button" data-access="inclus" aria-pressed="false">Inclus seulement <span style="font-weight:600">(sans payer en plus)</span></button>
+          <button class="chip-btn" type="button" data-access="tout" aria-pressed="false">Tout me va</button>
+          <button class="chip-btn" type="button" data-access="inclus" aria-pressed="true">Inclus seulement <span style="font-weight:600">(sans payer en plus)</span></button>
           <button class="chip-btn" type="button" data-access="payant" aria-pressed="false">Location / achat seulement</button>
         </div>
       </div>
@@ -1952,9 +1977,9 @@
         <p class="q-hint">Inclus dans ton abonnement, ou location / achat à l’unité.</p>
         <div>
           <div class="chips" data-question="access">
-            <button class="chip-btn option" type="button" data-value="inclus" aria-pressed="false">Inclus seulement, sans payer en plus</button>
+            <button class="chip-btn option" type="button" data-value="inclus" aria-pressed="true">Inclus seulement, sans payer en plus</button>
             <button class="chip-btn option" type="button" data-value="payant" aria-pressed="false">Location / achat seulement</button>
-            <button class="chip-btn option any" type="button" data-value="tout" aria-pressed="true">Tout me va, je m’en fous</button>
+            <button class="chip-btn option any" type="button" data-value="tout" aria-pressed="false">Tout me va, je m’en fous</button>
           </div>
         </div>
       </div>
@@ -3083,9 +3108,26 @@
     if (!hit){ hit = text.split(" "); splitCache[text] = hit; }
     return hit;
   }
+  var ADULT_TITLE_RE = /(^|[^a-z])(porno|porn|hentai|erotica|sexo|sexfilm|hardcore)([^a-z]|$)/i;
+  function cleanPitch(text){
+    if (!text) return text;
+    var out = String(text).trim();
+    /* Pitch tronqué au milieu d'une énumération (« … à Los Angeles : Tre, … une… ») :
+       on coupe à la dernière phrase complète plutôt que laisser un bout de phrase. */
+    if (/…$/.test(out)){
+      var colon = out.lastIndexOf(" : ");
+      var dot = Math.max(out.lastIndexOf(". "), out.lastIndexOf("! "), out.lastIndexOf("? "));
+      if (colon > dot && colon > 30) out = out.slice(0, colon) + ".";
+    }
+    out = out.replace(/\s*[:;]\s*$/, ".");
+    return out;
+  }
   RAW_MOVIES.forEach(function(row){
     var title = row[0], year = row[1], minutes = row[2];
     var tags = splitInterned(row[3]), moods = splitInterned(row[4]);
+    /* Correction connue : Boyz n the Hood est un drame, pas un mystère/thriller. */
+    var boyzFix = title.indexOf("Boyz n the Hood") === 0;
+    if (boyzFix){ tags = ["drame"]; moods = ["reflechir", "douceur"]; }
     var attention = ATTENTION_BY_CODE[row[5]];
     var pub = PUBLIC_BY_CODE[row[6]];
     var code = row[8] || "", exclusive = code.indexOf("!") !== -1;
@@ -3109,13 +3151,22 @@
     }
     var hash = 0;
     for (var i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) % 997;
-    var whyList = WHY_TEMPLATES[moods[0]] || WHY_TEMPLATES.reflechir;
+    /* Raison neutre si l'ambiance affirme un genre que les tags ne confirment pas :
+       jamais « un mystère qui se dévoile » pour un film qui n'est ni mystère ni thriller. */
+    var whyMood = moods[0];
+    if (whyMood === "enqueter" && tags.indexOf("mystere") === -1 && tags.indexOf("thriller") === -1)
+      whyMood = "reflechir";
+    else if (whyMood === "frissonner" && tags.indexOf("horreur") === -1 && tags.indexOf("thriller") === -1)
+      whyMood = "vibrer";
+    else if (whyMood === "rire" && tags.indexOf("humour") === -1)
+      whyMood = "douceur";
+    var whyList = WHY_TEMPLATES[whyMood] || WHY_TEMPLATES.reflechir;
     var why = whyList[hash % 3];
     if (attention === "concentre") why += " À regarder concentré, téléphone posé : chaque détail compte.";
     else if (attention === "detente") why += " Facile à suivre, parfait pour décrocher.";
     var h = Math.floor(minutes / 60), m = minutes % 60;
     var movieId = slugifyTitle(title) + "-" + year;
-    var pitch = row[9];
+    var pitch = cleanPitch(row[9]);
     if (!pitch){
       var genreNames = tags.slice(0, 2).map(function(t){ return (TAG_LABELS[t] || t).toLowerCase(); });
       pitch = "Un film " + genreNames.join(" et ") + " de " + year +
@@ -3123,7 +3174,7 @@
     }
     var alias = row[11] || "";
     var credit = CREDITS[movieId] ? CREDITS[movieId].split("|") : EMPTY_ARR;
-    var genres = genresCache[row[3]];
+    var genres = boyzFix ? ["Drame"] : genresCache[row[3]];
     if (!genres){
       genres = tags.slice(0,3).map(function(t){ return TAG_LABELS[t] || t; });
       genresCache[row[3]] = genres;
@@ -3144,6 +3195,7 @@
       originalTitle: alias ? alias.split(" ||| ")[0] : "",
       searchAlias: alias,
       offers:offers, pitch:pitch, why:why,
+      _adult: ADULT_TITLE_RE.test(title + " " + (alias || "")),
       _platIncl:platIncl, _platPaid:platPaid,
       _tagMask:maskOf(tags, GENRE_BIT), _moodMask:maskOf(moods, MOOD_BIT),
       _ctxMask:maskOf(contexts, CONTEXT_BIT)
@@ -3167,6 +3219,8 @@
       curated.writer = creditParts[2] || "";
     }
   }
+  var maskedAdultCount = 0;
+  movies.forEach(function(movie){ if (movie._adult) maskedAdultCount++; });
   var byId = {};
   movies.forEach(function(movie, index){
     byId[movie.id] = movie;
@@ -3198,11 +3252,14 @@
   var DEFAULT_PLATFORMS = ["netflix","prime","canal"];
   var state = {
     platforms: new Set(DEFAULT_PLATFORMS),
-    access:"tout", genres:new Set(), year:"toutes", duration:"toutes", status:"tous", minRating:0,
+    access:"inclus", genres:new Set(), year:"toutes", duration:"toutes", status:"tous", minRating:0,
     vibe:"toutes", context:"tous", attention:"toutes", public:"tous", origin:"toutes",
     query:"", sort:"defaut",
-    liked: new Set(["humour","aventure"]), banned: new Set()
+    liked: new Set(), banned: new Set()
   };
+  /* Les plateformes par défaut ne sont pas un choix de l'utilisateur tant
+     qu'il n'a pas touché aux chips : l'interface le dit clairement. */
+  var platformsChosen = false;
   var saved = new Set();       /* watchlist */
   var seen = new Map();        /* id -> note 1-5 ou null */
   var likedFilms = new Set();  /* favoris choisis par l'utilisateur, vide au départ */
@@ -3280,10 +3337,10 @@
       encodeURIComponent(movie.title + " " + movie.year + " " +
         (window.__tnTrailerQuery || "bande annonce officielle"));
     return '<a class="trailer-btn" href="' + url + '" target="_blank" rel="noopener" ' +
-      'aria-label="Voir la bande-annonce YouTube de ' + esc(movie.title) + " (" + movie.year + ')">' +
+      'aria-label="Chercher la bande-annonce de ' + esc(movie.title) + " (" + movie.year + ') sur YouTube">' +
       '<span class="trailer-play" aria-hidden="true">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>' +
-      "Bande-annonce" +
+      "Chercher la bande-annonce" +
       '<span class="trailer-yt">YouTube ↗</span></a>';
   }
   function paintTrailer(el, movie){
@@ -3339,7 +3396,7 @@
     var out = [];
     for (var i = 0; i < movies.length; i++){
       var movie = movies[i];
-      if ((movie._tagMask & bannedMaskValue) === 0 &&
+      if (!movie._adult && (movie._tagMask & bannedMaskValue) === 0 &&
           ((movie._platIncl | movie._platPaid) & platformMaskValue) !== 0)
         out.push(movie);
     }
@@ -3399,6 +3456,7 @@
     var out = [];
     for (var i = 0; i < movies.length; i++){
       var movie = movies[i];
+      if (movie._adult) continue;
       if (movie._tagMask & bannedMaskValue) continue;
       var plat = (accessMask & 1 ? movie._platIncl : 0) |
                  (accessMask & 2 ? movie._platPaid : 0);
@@ -3441,7 +3499,58 @@
     if (access === "achat") return "Achat indicatif";
     return "Location indicative";
   }
+  function platformNamesOf(offers){
+    var names = [];
+    offers.forEach(function(o){
+      var label = platformLabel[o.platform];
+      if (label && names.indexOf(label) === -1) names.push(label);
+    });
+    return names.slice(0, 2).join(", ");
+  }
+  /* Une seule vérité d'accès, la même sur la carte, la fiche et Swipe :
+     inclus sur tes plateformes, sinon location/achat sur tes plateformes,
+     sinon pas sur tes plateformes (avec où il est annoncé, indicatif). */
+  function accessSummary(movie){
+    var mine = offersOnMyPlatforms(movie);
+    var myIncl = mine.filter(function(o){ return o.access === "inclus"; });
+    var myPaid = mine.filter(function(o){ return o.access !== "inclus"; });
+    if (myIncl.length)
+      return { kind:"inclus", html:'<span class="inclus">Inclus indicatif sur ' +
+        esc(platformNamesOf(myIncl)) + "</span>" };
+    if (myPaid.length)
+      return { kind:"payant", html:'<span class="access-paid">Location / achat indicatif sur ' +
+        esc(platformNamesOf(myPaid)) + "</span>" };
+    var elsewhereIncl = movie.offers.filter(function(o){ return o.access === "inclus"; });
+    if (elsewhereIncl.length)
+      return { kind:"ailleurs", html:'<span class="access-elsewhere">Pas sur tes plateformes · inclus indicatif sur ' +
+        esc(platformNamesOf(elsewhereIncl)) + "</span>" };
+    return { kind:"ailleurs", html:'<span class="access-elsewhere">Pas sur tes plateformes · location / achat indicatif</span>' };
+  }
+  function platformNoteText(movie){
+    if (!state.platforms.size) return "";
+    var mine = offersOnMyPlatforms(movie);
+    var myIncl = mine.filter(function(o){ return o.access === "inclus"; });
+    if (myIncl.length) return "";
+    var myPaid = mine.filter(function(o){ return o.access !== "inclus"; });
+    var elsewhereIncl = movie.offers.filter(function(o){
+      return o.access === "inclus" && !state.platforms.has(o.platform);
+    });
+    var parts = [];
+    if (myPaid.length)
+      parts.push("Pas inclus dans tes abonnements cochés : seulement en location / achat indicatif sur " +
+        platformNamesOf(myPaid) + ".");
+    else
+      parts.push("Pas annoncé sur tes plateformes cochées pour le moment.");
+    if (elsewhereIncl.length)
+      parts.push("Inclus indicatif sur " + platformNamesOf(elsewhereIncl) +
+        ", que tu n’as pas coché.");
+    parts.push("Vérifie sur JustWatch.");
+    return parts.join(" ");
+  }
   function offersHtml(offers){
+    offers = offers.slice().sort(function(a, b){
+      return (a.access === "inclus" ? 0 : 1) - (b.access === "inclus" ? 0 : 1);
+    });
     return offers.map(function(o){
       return '<span class="offer' + (o.access === "inclus" ? " inclus" : "") + '">' +
         '<span class="plat-dot" style="background:' + (PLATFORM_COLORS[o.platform] || "#94a3c4") + '"></span>' +
@@ -3450,10 +3559,7 @@
   }
   var ATTENTION_LABELS = { detente:"Détente", equilibre:"Équilibré", concentre:"Compliqué / concentré" };
   function metaHtml(movie){
-    var offers = matchingOffers(movie);
-    if (!offers.length) offers = movie.offers;
-    var inclus = offers.some(function(o){ return o.access === "inclus"; });
-    return (inclus ? '<span class="inclus">Inclus indicatif dans ton abo</span>' : "<span>Location / achat indicatif</span>") +
+    return "<span>" + accessSummary(movie).html + "</span>" +
       "<span>Durée : " + esc(movie.duration) + "</span><span>" + esc(movie.audience) + "</span>" +
       "<span>Attention : " + esc(ATTENTION_LABELS[movie.attention] || "") + "</span>" +
       "<span>" + esc(movie.genres.join(" · ")) + "</span>" +
@@ -4202,6 +4308,7 @@
     clearTimeout(toastTimer);
     clearTimeout(toastClearTimer);
     el.textContent = message;
+    el.classList.toggle("above-swipe", typeof currentPage !== "undefined" && currentPage === "swipe");
     el.hidden = false;
     void el.offsetWidth;
     el.classList.add("show");
@@ -4760,6 +4867,7 @@
       delete communityRatingRequests[movieId];
       paintCommunityRating(movieId);
     }
+    if (typeof fetch !== "function") return;
     fetch(SUPABASE_URL + "/rest/v1/rpc/film_rating_average", {
       method:"POST",
       headers:{
@@ -5721,15 +5829,16 @@
   });
 
   /* ---------- Navigation ----------
-     Historique tenu à deux entrées maximum : la page de base (accueil) en
-     dessous, et l'onglet courant au-dessus. Changer d'onglet remplace
-     l'entrée du dessus au lieu d'en empiler une nouvelle, donc la flèche
-     retour du téléphone ramène toujours à l'accueil, jamais à l'onglet
-     d'avant. */
+     Vraie pile d'historique : chaque onglet ouvert et chaque fiche film
+     ouverte = une entrée. Le retour du téléphone / du navigateur revient
+     à l'écran précédent (fiche fermée, puis onglet d'avant) et on ne sort
+     de ToNight que depuis l'accueil de départ. */
   var PAGES = ["accueil","catalogue","swipe","choisir","actualites","liste","gouts","parametres","admin"];
   var HASH_ALIASES = { settings:"parametres", reglages:"parametres", support:"parametres", films:"catalogue", suggestions:"choisir", suggere:"choisir", watchlist:"liste", profil:"gouts", actus:"actualites", info:"actualites", news:"actualites", tinder:"swipe", trier:"swipe", quiz:"choisir", filtres:"catalogue", top:"accueil" };
   var currentPage = "accueil";
-  var onTabEntry = false;
+  var historyDepth = 0;
+  var lastHistoryKey = "";
+  var pageScroll = {};
   function normalizePage(name){
     name = HASH_ALIASES[name] || name;
     return PAGES.indexOf(name) === -1 ? "accueil" : name;
@@ -5737,8 +5846,10 @@
   function pageFromHash(){
     return normalizePage((location.hash || "#accueil").replace("#",""));
   }
-  function showPage(name){
+  function showPage(name, restoreScroll){
     var previousPage = currentPage;
+    if (previousPage && previousPage !== normalizePage(name))
+      pageScroll[previousPage] = window.scrollY || 0;
     currentPage = normalizePage(name);
     PAGES.forEach(function(p){ $("page-" + p).hidden = p !== currentPage; });
     /* La watchlist vit dans le Profil : c'est l'onglet Profil qui reste allumé. */
@@ -5761,41 +5872,60 @@
     else if (currentPage === "swipe" && typeof renderSwipe === "function") renderSwipe();
     else if (currentPage === "parametres" && typeof renderSettings === "function") renderSettings();
     else if (currentPage === "admin" && typeof renderAdminPage === "function") renderAdminPage();
-    window.scrollTo({ top:0, behavior:"auto" });
+    window.scrollTo({ top: restoreScroll ? (pageScroll[currentPage] || 0) : 0, behavior:"auto" });
+  }
+  function historyKey(state){
+    state = state || {};
+    return (state.tonightDepth || 0) + "|" + (state.tonightPage || "") + "|" +
+      (state.tonightDialog || "") + "|" + location.hash;
   }
   function goToPage(name){
     name = normalizePage(name);
+    if (name === currentPage && !(history.state && history.state.tonightDialog)){
+      window.scrollTo({ top:0, behavior:"auto" });
+      return;
+    }
     try {
-      if (name === "accueil"){
-        if (onTabEntry){
-          onTabEntry = false;
-          showPage("accueil");
-          history.back();
-          return;
-        }
-        history.replaceState({ tonightTab:false, tonightPage:"accueil" }, "", "#accueil");
-      } else if (onTabEntry){
-        history.replaceState({ tonightTab:true, tonightPage:name }, "", "#" + name);
-      } else {
-        history.pushState({ tonightTab:true, tonightPage:name }, "", "#" + name);
-        onTabEntry = true;
-      }
+      historyDepth++;
+      var entry = { tonightPage:name, tonightDepth:historyDepth };
+      history.pushState(entry, "", "#" + name);
+      lastHistoryKey = historyKey(entry);
     } catch (error) { /* historique indisponible : on affiche quand même la page */ }
     showPage(name);
   }
-  function closeOpenDialogs(){
+  function closeOpenDialogs(exceptMovieDialog){
     document.querySelectorAll("dialog[open]").forEach(function(dialogEl){
+      if (exceptMovieDialog && dialogEl.id === "movie-dialog") return;
       if (typeof dialogEl.close === "function") dialogEl.close();
       else dialogEl.removeAttribute("open");
     });
   }
   function syncFromHistory(){
-    var state = history.state;
-    onTabEntry = state && typeof state.tonightTab !== "undefined"
-      ? !!state.tonightTab
-      : pageFromHash() !== "accueil";
-    closeOpenDialogs();
-    showPage(pageFromHash());
+    var state = history.state || {};
+    var key = historyKey(state);
+    if (key === lastHistoryKey) return; /* popstate + hashchange : un seul passage */
+    lastHistoryKey = key;
+    if (typeof state.tonightDepth === "number") historyDepth = state.tonightDepth;
+    else {
+      /* Hash tapé / collé à la main : le navigateur a déjà créé l'entrée,
+         on la normalise (alias compris) sans en empiler une autre. */
+      historyDepth++;
+      try {
+        history.replaceState({ tonightPage:pageFromHash(), tonightDepth:historyDepth },
+          "", "#" + pageFromHash());
+        lastHistoryKey = historyKey(history.state);
+      } catch (error) {}
+      state = history.state || {};
+    }
+    closeOpenDialogs(true);
+    if (state.tonightDialog && typeof openDialogFromHistory === "function"){
+      if (normalizePage(state.tonightPage || pageFromHash()) !== currentPage)
+        showPage(state.tonightPage || pageFromHash(), true);
+      openDialogFromHistory(state.tonightDialog);
+      return;
+    }
+    if (typeof closeDialogFromHistory === "function") closeDialogFromHistory();
+    showPage(state.tonightPage || pageFromHash(), true);
   }
   window.addEventListener("popstate", syncFromHistory);
   window.addEventListener("hashchange", syncFromHistory);
@@ -5811,14 +5941,15 @@
   function initNavigation(){
     var page = pageFromHash();
     try {
-      history.replaceState({ tonightTab:false, tonightPage:"accueil" }, "", "#accueil");
+      historyDepth = 0;
+      history.replaceState({ tonightPage:"accueil", tonightDepth:0 }, "", "#accueil");
+      lastHistoryKey = historyKey(history.state);
       if (page !== "accueil"){
-        history.pushState({ tonightTab:true, tonightPage:page }, "", "#" + page);
-        onTabEntry = true;
-      } else onTabEntry = false;
-    } catch (error) {
-      onTabEntry = page !== "accueil";
-    }
+        historyDepth = 1;
+        history.pushState({ tonightPage:page, tonightDepth:1 }, "", "#" + page);
+        lastHistoryKey = historyKey(history.state);
+      }
+    } catch (error) { /* historique indisponible : navigation par hash seulement */ }
     showPage(page);
   }
   $("top-suggest").addEventListener("click", function(){
@@ -5892,13 +6023,19 @@
       "</div>";
   }
   /* Affiche réelle quand on l'a, sinon affiche typographique aux couleurs du genre. */
-  function posterHtml(movie, wrapCls, mini){
-    var inner = movie.poster
-      ? '<img src="' + esc(movie.poster) + '" alt="Affiche du film ' + esc(movie.title) +
-        '" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-poster-id="' + esc(movie.id) + '"' +
-        (mini ? ' data-poster-mini="1"' : "") + ">"
-      : typoPosterHtml(movie, mini);
-    return '<div class="poster-wrap ' + (wrapCls || "") + '">' + inner + "</div>";
+  function posterHtml(movie, wrapCls, mini, priority){
+    if (!movie.poster)
+      return '<div class="poster-wrap ' + (wrapCls || "") + '">' + typoPosterHtml(movie, mini) + "</div>";
+    /* Squelette avec le titre pendant le chargement : jamais de rectangle
+       gris vide, l'affiche réelle recouvre le squelette dès qu'elle arrive. */
+    var skeleton = typoPosterHtml(movie, mini)
+      .replace('class="typo-poster"', 'class="typo-poster poster-skeleton"');
+    return '<div class="poster-wrap ' + (wrapCls || "") + '">' + skeleton +
+      '<img class="poster-img" src="' + esc(movie.poster) + '" alt="Affiche du film ' + esc(movie.title) +
+      '" loading="' + (priority ? "eager" : "lazy") + '"' +
+      (priority ? ' fetchpriority="high"' : "") +
+      ' decoding="async" referrerpolicy="no-referrer" data-poster-id="' + esc(movie.id) + '"' +
+      (mini ? ' data-poster-mini="1"' : "") + "></div>";
   }
   function backdropHtml(movie){
     if (movie.poster) return '<img src="' + esc(movie.poster) + '" alt="" decoding="async" referrerpolicy="no-referrer" data-backdrop-id="' + esc(movie.id) + '">';
@@ -5930,9 +6067,6 @@
   }, true);
   function filmCard(movie, opts){
     opts = opts || {};
-    var offers = matchingOffers(movie);
-    if (!offers.length) offers = movie.offers;
-    var inclus = offers.some(function(o){ return o.access === "inclus"; });
     var note = seen.get(movie.id);
     var pct = opts.match ? matchPct(movie) : null;
     var reason = opts.match && pct !== null ? matchReasons(movie) : "";
@@ -5947,7 +6081,7 @@
     return '<article class="film" data-film-id="' + movie.id + '">' +
       '<div class="film-poster">' +
         '<button class="open" type="button" data-act="details" data-id="' + movie.id + '" aria-label="Voir la fiche de ' + esc(movie.title) + '">' +
-          posterHtml(movie) +
+          posterHtml(movie, "", false, !!opts.priority) +
         "</button>" +
         badge +
         '<span class="duration">' + esc(movie.duration) + "</span>" +
@@ -5957,7 +6091,7 @@
       '<div class="film-cap">' +
         "<h3>" + esc(movie.title) + ' <span class="year">' + movie.year + "</span></h3>" +
         '<p class="sub">' +
-          (inclus ? '<span class="inclus">Inclus indicatif</span>' : "Location / achat indicatif") + " · " + esc(movie.genres.join(" · ")) + "</p>" +
+          accessSummary(movie).html + " · " + esc(movie.genres.join(" · ")) + "</p>" +
         (opts.community ? communityLineHtml(opts.community) : "") +
         (pct !== null && pct >= 88 ? '<p class="strong-like">Tu vas sûrement aimer</p>' : "") +
         (reason ? '<p class="match-why">' + esc(reason) + "</p>" : "") +
@@ -6371,6 +6505,8 @@
         communityCount(data.favorites) + (data.favorites > 1 ? " favoris" : " favori"));
     if (!parts.length) parts.push("pas encore de note");
     else if (!data.count) parts.push("pas encore de note");
+    if (data.count > 0 && data.count < 5)
+      parts.push('<span class="cl-few">classement pondéré, encore peu de notes</span>');
     return '<p class="community-line">' + parts.join(" · ") + "</p>";
   }
   function fetchCommunityTop(){
@@ -6386,6 +6522,7 @@
     }
     communityTopLoading = true;
     communityTopFetchedAt = Date.now();
+    if (typeof fetch !== "function"){ communityTop = "unavailable"; communityTopLoading = false; renderCommunity(); return; }
     fetch(SUPABASE_URL + "/rest/v1/rpc/community_top_films", {
       method:"POST",
       headers:{
@@ -6410,9 +6547,16 @@
         return byId[row.id] &&
           ((row.count > 0 && isFinite(row.avg) && row.avg >= 3.5) || row.favorites > 0);
       });
+      /* Classement pondéré : une seule note de 5/5 ne passe plus devant un
+         film aimé par plein de monde (moyenne tirée vers 3,6 tant qu'il y a
+         peu de notes, + petit bonus favoris plafonné). */
+      list.forEach(function(row){
+        var avg = isFinite(row.avg) ? row.avg : 3.6;
+        row.weighted = (avg * row.count + 3.6 * 12) / (row.count + 12) +
+          Math.min(row.favorites, 20) * 0.01;
+      });
       list.sort(function(a, b){
-        var sa = isFinite(a.score) ? a.score : 0, sb = isFinite(b.score) ? b.score : 0;
-        return sb - sa || b.count - a.count || b.favorites - a.favorites;
+        return b.weighted - a.weighted || b.count - a.count || b.favorites - a.favorites;
       });
       communityTop = list;
       communityTopStale = false;
@@ -6457,8 +6601,10 @@
     }
     setHtml(grid, cards.join(""));
     if (note){
-      if (real.length >= COMMUNITY_LIMIT)
+      if (real.length >= COMMUNITY_LIMIT && real.some(function(row){ return row.count >= 5; }))
         note.textContent = "Les films les mieux aimés par les utilisateurs de ToNight : notes moyennes, nombre d’avis et favoris.";
+      else if (real.length >= COMMUNITY_LIMIT)
+        note.textContent = "Premiers avis de la communauté : classement pondéré par le nombre de notes, encore peu d’avis pour l’instant. Note tes films pour le faire bouger !";
       else if (real.length > 0)
         note.textContent = "Les premiers sont déjà mis en avant par vos notes et vos favoris ; les autres sont des films connus très appréciés, en attendant plus d’avis.";
       else if (communityTop === "unavailable")
@@ -6488,6 +6634,19 @@
      un à un (distance d'édition, phonétique soundex, squelette de consonnes),
      sans réutiliser deux fois le même mot du titre. */
   var TITLE_ALIASES = {"spider-man-new-generation-2018": "Spider-Man Into the Spider-Verse", "paddington-2-2017": "Paddington 2", "le-voyage-de-chihiro-2001": "Spirited Away", "retour-vers-le-futur-1985": "Back to the Future", "jurassic-park-1993": "Jurassic Park", "intouchables-2011": "The Intouchables", "le-fabuleux-destin-d-amelie-poulain-2001": "Amelie", "a-couteaux-tires-2019": "Knives Out", "vice-versa-2015": "Inside Out", "vice-versa-2-2024": "Inside Out 2", "le-monde-de-nemo-2003": "Finding Nemo", "la-haut-2009": "Up", "les-indestructibles-2004": "The Incredibles", "monstres-et-cie-2001": "Monsters Inc", "le-roi-lion-1994": "The Lion King", "la-reine-des-neiges-2013": "Frozen", "vaiana-2016": "Moana", "vaiana-2-2024": "Moana 2", "zootopie-2016": "Zootopia", "elementaire-2023": "Elemental", "aladdin-1992": "Aladdin", "la-belle-et-la-bete-1991": "Beauty and the Beast", "kuzco-l-empereur-megalo-2000": "The Emperors New Groove", "raiponce-2010": "Tangled", "les-mondes-de-ralph-2012": "Wreck It Ralph", "shrek-2001": "Shrek", "shrek-2-2004": "Shrek 2", "kung-fu-panda-2008": "Kung Fu Panda", "kung-fu-panda-4-2024": "Kung Fu Panda 4", "dragons-2010": "How to Train Your Dragon", "dragons-2-2014": "How to Train Your Dragon 2", "moi-moche-et-mechant-2010": "Despicable Me", "les-minions-2015": "Minions", "super-mario-bros-le-film-2023": "The Super Mario Bros Movie", "migration-2023": "Migration", "le-chat-potte-2-2022": "Puss in Boots The Last Wish", "madagascar-2005": "Madagascar", "l-age-de-glace-2002": "Ice Age", "rio-2011": "Rio", "trolls-2016": "Trolls", "tous-en-scene-2016": "Sing", "tous-en-scene-2-2021": "Sing 2", "baby-boss-2017": "The Boss Baby", "comme-des-betes-2016": "The Secret Life of Pets", "asterix-le-domaine-des-dieux-2014": "Asterix The Mansions of the Gods", "asterix-le-secret-de-la-potion-magique-2018": "Asterix The Secret of the Magic Potion", "kirikou-et-la-sorciere-1998": "Kirikou and the Sorceress", "le-petit-prince-2015": "The Little Prince", "dilili-a-paris-2018": "Dilili in Paris", "le-sommet-des-dieux-2021": "The Summit of the Gods", "j-ai-perdu-mon-corps-2019": "I Lost My Body", "ernest-et-celestine-2012": "Ernest and Celestine", "ma-vie-de-courgette-2016": "My Life as a Zucchini", "les-triplettes-de-belleville-2003": "The Triplets of Belleville", "persepolis-2007": "Persepolis", "mars-express-2023": "Mars Express", "princesse-mononoke-1997": "Princess Mononoke", "mon-voisin-totoro-1988": "My Neighbor Totoro", "le-chateau-ambulant-2004": "Howls Moving Castle", "ponyo-sur-la-falaise-2008": "Ponyo", "le-garcon-et-le-heron-2023": "The Boy and the Heron", "your-name-2016": "Your Name", "suzume-2022": "Suzume", "akira-1988": "Akira", "ghost-in-the-shell-1995": "Ghost in the Shell", "spider-man-across-the-spider-verse-2023": "Spider-Man Across the Spider-Verse", "chicken-run-2000": "Chicken Run", "shaun-le-mouton-le-film-2015": "Shaun the Sheep Movie", "kubo-et-l-armure-magique-2016": "Kubo and the Two Strings", "coraline-2009": "Coraline", "les-mitchell-contre-les-machines-2021": "The Mitchells vs the Machines", "klaus-2019": "Klaus", "nimona-2023": "Nimona", "le-monstre-des-mers-2022": "The Sea Beast", "frankenweenie-2012": "Frankenweenie", "paranorman-2012": "ParaNorman", "le-chant-de-la-mer-2014": "Song of the Sea", "fantastic-mr-fox-2009": "Fantastic Mr Fox", "l-ile-aux-chiens-2018": "Isle of Dogs", "bob-l-eponge-le-film-2004": "The SpongeBob SquarePants Movie", "la-pat-patrouille-le-film-2021": "PAW Patrol The Movie", "wish-asha-et-la-bonne-etoile-2023": "Wish", "mary-poppins-1964": "Mary Poppins", "le-livre-de-la-jungle-1967": "The Jungle Book", "robin-des-bois-1973": "Robin Hood", "les-aristochats-1970": "The Aristocats", "rox-et-rouky-1981": "The Fox and the Hound", "sonic-le-film-2020": "Sonic the Hedgehog", "sonic-2-le-film-2022": "Sonic the Hedgehog 2", "detective-pikachu-2019": "Pokemon Detective Pikachu", "jumanji-bienvenue-dans-la-jungle-2017": "Jumanji Welcome to the Jungle", "jumanji-next-level-2019": "Jumanji The Next Level", "charlie-et-la-chocolaterie-2005": "Charlie and the Chocolate Factory", "wonka-2023": "Wonka", "matilda-1996": "Matilda", "maman-j-ai-rate-l-avion-1990": "Home Alone", "paddington-2014": "Paddington", "paddington-au-perou-2024": "Paddington in Peru", "aladdin-2019": "Aladdin", "le-roi-lion-2019": "The Lion King", "la-belle-et-la-bete-2017": "Beauty and the Beast", "cruella-2021": "Cruella", "malefique-2014": "Maleficent", "jungle-cruise-2021": "Jungle Cruise", "mufasa-le-roi-lion-2024": "Mufasa The Lion King", "les-gardiens-de-la-galaxie-2014": "Guardians of the Galaxy", "le-seigneur-des-anneaux-la-communaute-de-l-anneau-2001": "The Lord of the Rings The Fellowship of the Ring", "le-seigneur-des-anneaux-les-deux-tours-2002": "The Lord of the Rings The Two Towers", "le-seigneur-des-anneaux-le-retour-du-roi-2003": "The Lord of the Rings The Return of the King", "le-hobbit-un-voyage-inattendu-2012": "The Hobbit An Unexpected Journey", "harry-potter-a-l-ecole-des-sorciers-2001": "Harry Potter and the Philosophers Stone", "harry-potter-et-le-prisonnier-d-azkaban-2004": "Harry Potter and the Prisoner of Azkaban", "harry-potter-et-la-coupe-de-feu-2005": "Harry Potter and the Goblet of Fire", "harry-potter-et-les-reliques-de-la-mort-partie-2-2011": "Harry Potter and the Deathly Hallows Part 2", "pirates-des-caraibes-la-malediction-du-black-pearl-2003": "Pirates of the Caribbean The Curse of the Black Pearl", "les-aventuriers-de-l-arche-perdue-1981": "Raiders of the Lost Ark", "indiana-jones-et-la-derniere-croisade-1989": "Indiana Jones and the Last Crusade", "jurassic-world-2015": "Jurassic World", "star-wars-un-nouvel-espoir-1977": "Star Wars A New Hope", "star-wars-l-empire-contre-attaque-1980": "Star Wars The Empire Strikes Back", "star-wars-le-reveil-de-la-force-2015": "Star Wars The Force Awakens", "rogue-one-a-star-wars-story-2016": "Rogue One A Star Wars Story", "terminator-2-le-jugement-dernier-1991": "Terminator 2 Judgment Day", "alien-le-huitieme-passager-1979": "Alien", "aliens-le-retour-1986": "Aliens", "men-in-black-1997": "Men in Black", "sos-fantomes-1984": "Ghostbusters", "retour-vers-le-futur-2-1989": "Back to the Future Part 2", "seul-sur-mars-2015": "The Martian", "premier-contact-2016": "Arrival", "2001-l-odyssee-de-l-espace-1968": "2001 A Space Odyssey", "e-t-l-extra-terrestre-1982": "ET the Extra Terrestrial", "la-planete-des-singes-les-origines-2011": "Rise of the Planet of the Apes", "piege-de-cristal-1988": "Die Hard", "le-cinquieme-element-1997": "The Fifth Element", "oss-117-le-caire-nid-d-espions-2006": "OSS 117 Cairo Nest of Spies", "asterix-et-obelix-mission-cleopatre-2002": "Asterix and Obelix Mission Cleopatra", "le-comte-de-monte-cristo-2024": "The Count of Monte Cristo", "donjons-et-dragons-l-honneur-des-voleurs-2023": "Dungeons and Dragons Honor Among Thieves", "hugo-cabret-2011": "Hugo", "les-desastreuses-aventures-des-orphelins-baudelaire-2004": "Lemony Snicket A Series of Unfortunate Events", "miss-peregrine-et-les-enfants-particuliers-2016": "Miss Peregrines Home for Peculiar Children", "chair-de-poule-le-film-2015": "Goosebumps", "glass-onion-une-histoire-a-couteaux-tires-2022": "Glass Onion", "le-silence-des-agneaux-1991": "The Silence of the Lambs", "sueurs-froides-1958": "Vertigo", "les-diaboliques-1955": "Diabolique", "le-salaire-de-la-peur-1953": "Wages of Fear", "un-prophete-2009": "A Prophet", "anatomie-d-une-chute-2023": "Anatomy of a Fall", "le-regne-animal-2023": "The Animal Kingdom", "les-autres-2001": "The Others", "sans-un-bruit-2018": "A Quiet Place", "ca-2017": "It", "conjuring-les-dossiers-warren-2013": "The Conjuring", "halloween-la-nuit-des-masques-1978": "Halloween", "les-dents-de-la-mer-1975": "Jaws", "heredite-2018": "Hereditary", "morse-2008": "Let the Right One In", "l-orphelinat-2007": "The Orphanage", "la-cite-de-la-peur-1994": "La Cite de la Peur", "le-diner-de-cons-1998": "The Dinner Game", "les-visiteurs-1993": "The Visitors", "bienvenue-chez-les-ch-tis-2008": "Welcome to the Sticks", "qu-est-ce-qu-on-a-fait-au-bon-dieu-2014": "Serial Bad Weddings", "le-prenom-2012": "Whats in a Name", "les-petits-mouchoirs-2010": "Little White Lies", "la-famille-belier-2014": "The Belier Family", "un-p-tit-truc-en-plus-2024": "A Little Something Extra", "hocus-pocus-1993": "Hocus Pocus", "beetlejuice-1988": "Beetlejuice", "beetlejuice-beetlejuice-2024": "Beetlejuice Beetlejuice", "la-famille-addams-1991": "The Addams Family", "le-dictateur-1940": "The Great Dictator", "les-temps-modernes-1936": "Modern Times", "docteur-folamour-1964": "Dr Strangelove", "les-evades-1994": "The Shawshank Redemption", "la-ligne-verte-1999": "The Green Mile", "le-parrain-1972": "The Godfather", "les-affranchis-1990": "Goodfellas", "le-bon-la-brute-et-le-truand-1966": "The Good the Bad and the Ugly", "il-etait-une-fois-dans-l-ouest-1968": "Once Upon a Time in the West", "l-amour-ouf-2024": "Beating Hearts", "a-bout-de-souffle-1960": "Breathless", "les-quatre-cents-coups-1959": "The 400 Blows", "jules-et-jim-1962": "Jules and Jim", "peau-d-ane-1970": "Donkey Skin", "les-parapluies-de-cherbourg-1964": "The Umbrellas of Cherbourg", "mon-oncle-1958": "Mon Oncle", "les-vacances-de-monsieur-hulot-1953": "Monsieur Hulots Holiday", "le-kid-1921": "The Kid", "nausicaa-de-la-vallee-du-vent-1984": "Nausicaa", "le-chateau-dans-le-ciel-1986": "Castle in the Sky", "harry-potter-et-la-chambre-des-secrets-2002": "Harry Potter and the Chamber of Secrets", "wallace-et-gromit-le-mystere-du-lapin-garou-2005": "Wallace and Gromit The Curse of the Were-Rabbit", "la-maison-hantee-2023": "Haunted Mansion", "dark-shadows-2012": "Dark Shadows", "scooby-doo-2002": "Scooby-Doo", "blanche-neige-et-les-sept-nains-1937": "Snow White", "cendrillon-1950": "Cinderella", "basil-detective-prive-1986": "The Great Mouse Detective", "oliver-et-compagnie-1988": "Oliver and Company", "la-petite-sirene-1989": "The Little Mermaid", "le-bossu-de-notre-dame-1996": "The Hunchback of Notre Dame", "hercule-1997": "Hercules", "atlantide-l-empire-perdu-2001": "Atlantis The Lost Empire", "la-planete-au-tresor-2002": "Treasure Planet", "frere-des-ours-2003": "Brother Bear", "bienvenue-chez-les-robinson-2007": "Meet the Robinsons", "volt-star-malgre-lui-2008": "Bolt", "la-princesse-et-la-grenouille-2009": "The Princess and the Frog", "la-reine-des-neiges-2-2019": "Frozen 2", "raya-et-le-dernier-dragon-2021": "Raya and the Last Dragon", "avalonia-l-etrange-voyage-2022": "Strange World", "1001-pattes-1998": "A Bugs Life", "monstres-academy-2013": "Monsters University", "le-monde-de-dory-2016": "Finding Dory", "rebelle-2012": "Brave", "le-voyage-d-arlo-2015": "The Good Dinosaur", "les-indestructibles-2-2018": "Incredibles 2", "en-avant-2020": "Onward", "alerte-rouge-2022": "Turning Red", "buzz-l-eclair-2022": "Lightyear", "le-prince-d-egypte-1998": "The Prince of Egypt", "spirit-l-etalon-des-plaines-2002": "Spirit Stallion of the Cimarron", "gang-de-requins-2004": "Shark Tale", "les-croods-2013": "The Croods", "les-bad-guys-2022": "The Bad Guys", "le-robot-sauvage-2024": "The Wild Robot", "kiki-la-petite-sorciere-1989": "Kikis Delivery Service", "si-tu-tends-l-oreille-1995": "Whisper of the Heart", "le-royaume-des-chats-2002": "The Cat Returns", "arrietty-le-petit-monde-des-chapardeurs-2010": "Arrietty", "la-colline-aux-coquelicots-2011": "From Up on Poppy Hill", "le-conte-de-la-princesse-kaguya-2013": "The Tale of the Princess Kaguya", "souvenirs-de-marnie-2014": "When Marnie Was There", "aya-et-la-sorciere-2020": "Earwig and the Witch", "les-enfants-du-temps-2019": "Weathering with You", "la-traversee-du-temps-2006": "The Girl Who Leapt Through Time", "les-enfants-loups-ame-et-yuki-2012": "Wolf Children", "le-garcon-et-la-bete-2015": "The Boy and the Beast", "mirai-ma-petite-s-ur-2018": "Mirai", "les-boxtrolls-2014": "The Boxtrolls", "monsieur-link-2019": "Missing Link", "cherie-j-ai-retreci-les-gosses-1989": "Honey I Shrunk the Kids", "maman-j-ai-encore-rate-l-avion-1992": "Home Alone 2", "le-monde-de-narnia-le-lion-la-sorciere-blanche-et-l-armoire-magique-2005": "The Chronicles of Narnia", "percy-jackson-le-voleur-de-foudre-2010": "Percy Jackson and the Lightning Thief", "l-eleve-ducobu-2011": "Ducobu", "les-profs-2013": "Serial Teachers", "nicky-larson-et-le-parfum-de-cupidon-2019": "City Hunter", "dragons-2025": "How to Train Your Dragon", "zootopie-2-2025": "Zootopia 2", "de-l-autre-cote-du-periph-2012": "On the Other Side of the Tracks", "les-gardiens-de-la-galaxie-2-2017": "Guardians of the Galaxy Vol 2", "les-gardiens-de-la-galaxie-3-2023": "Guardians of the Galaxy Vol 3", "le-livre-de-la-jungle-2016": "The Jungle Book", "cendrillon-2015": "Cinderella", "la-petite-sirene-2023": "The Little Mermaid", "sonic-3-le-film-2024": "Sonic the Hedgehog 3", "la-belle-et-la-bete-2014": "Beauty and the Beast", "le-mepris-1963": "Contempt", "la-mome-2007": "La Vie en Rose", "la-vie-d-adele-chapitres-1-et-2-2013": "Blue Is the Warmest Colour", "la-guerre-des-boutons-1962": "War of the Buttons", "les-choristes-2004": "The Chorus"};
+  /* Les films curatés ont des ids courts (chihiro, spiderverse…) : sans ces
+     alias, « Spirited Away » ne retrouvait pas Le Voyage de Chihiro. */
+  Object.assign(TITLE_ALIASES, {
+    "chihiro":"Spirited Away", "spiderverse":"Spider-Man Into the Spider-Verse",
+    "intouchables":"The Intouchables", "amelie-poulain":"Amelie",
+    "retour-vers-le-futur":"Back to the Future", "jurassic-park":"Jurassic Park",
+    "paddington-2":"Paddington 2", "a-couteaux-tires":"Knives Out",
+    "truman-show":"The Truman Show", "coco":"Coco", "dune":"Dune", "soul":"Soul"
+  });
+  function aliasFor(movie){
+    return movie.searchAlias || TITLE_ALIASES[movie.id] ||
+      TITLE_ALIASES[slugifyTitle(movie.title) + "-" + movie.year] || "";
+  }
   var SEARCH_STOP = { le:1, la:1, les:1, de:1, des:1, du:1, un:1, une:1, et:1, a:1, au:1, aux:1, the:1, of:1, and:1, en:1, l:1, d:1 };
   function searchTokens(text){
     return normalize(text).split(" ").filter(function(w){ return w && !SEARCH_STOP[w]; });
@@ -6561,7 +6720,7 @@
     if (movie._indexed) return;
     movie._indexed = true;
     movie._nt = normalize(movie.title);
-    var aliasText = movie.searchAlias || TITLE_ALIASES[movie.id] || "";
+    var aliasText = aliasFor(movie);
     movie._na = aliasText ? normalize(aliasText.split(" ||| ").join(" ")) : "";
     movie._tt = searchTokens(movie.title);
     if (aliasText) movie._tt = movie._tt.concat(searchTokens(aliasText.split(" ||| ").join(" ")));
@@ -6619,7 +6778,7 @@
   }
   function normalizedAlias(movie){
     if (movie._na === undefined){
-      var aliasText = movie.searchAlias || TITLE_ALIASES[movie.id] || "";
+      var aliasText = aliasFor(movie);
       movie._na = aliasText ? normalize(aliasText.split(" ||| ").join(" ")) : "";
     }
     return movie._na;
@@ -6804,7 +6963,7 @@
     renderPagination(list.length);
     var start = (catalogPage - 1) * CATALOG_PAGE_SIZE;
     setHtml($("movie-grid"), list.slice(start, start + CATALOG_PAGE_SIZE)
-      .map(function(m){ return filmCard(m, { noStatus:true }); }).join(""));
+      .map(function(m, i){ return filmCard(m, { noStatus:true, priority:i < 9 }); }).join(""));
     $("empty").classList.remove("show");
   }
   var catalogListCache = { key:"", list:null };
@@ -6841,9 +7000,18 @@
     if (visible.length){
       notice.hidden = true;
       showGrid(visible);
-      setHtml($("count"), '<span class="n">' + visible.length + "</span> " + (visible.length > 1 ? "films" : "film") +
-        (platformNames ? " sur " + esc(platformNames) : "") +
-        " · page " + catalogPage + " sur " + catalogTotalPages);
+      var accessWording = state.access === "inclus"
+        ? "films inclus dans tes abonnements"
+        : state.access === "payant"
+          ? "films en location / achat seulement"
+          : "films, inclus + location / achat";
+      setHtml($("count"), '<span class="n">' + visible.length.toLocaleString(window.__tnLocale || "fr-FR") + "</span> " +
+        accessWording +
+        (platformNames ? " — " + esc(platformNames) : "") +
+        " (disponibilités indicatives) · page " + catalogPage + "/" + catalogTotalPages +
+        '<span class="count-sub">Catalogue total : ' +
+        movies.length.toLocaleString(window.__tnLocale || "fr-FR") + " films · " +
+        maskedAdultCount + " titres adultes masqués par le filtre qualité</span>");
       $("empty").classList.remove("show");
       return;
     }
@@ -6852,9 +7020,22 @@
     var closest = (!state.query && state.platforms.size) ? closestFilms(false, 24) : [];
     if (closest.length){
       notice.hidden = false;
-      setHtml(notice, "<strong>Aucun film ne coche 100 % de tes critères</strong> sur " + esc(platformNames) +
-        " — ta combinaison est très précise. Voici les " + closest.length +
-        " films les plus proches, avec le ou les critères manquants écrits sous chaque affiche. Relâche un seul critère et tu retombes sur des films exacts.");
+      var ratedCount = 0, ratedEnough = 0;
+      seen.forEach(function(note){
+        if (typeof note === "number"){ ratedCount++; if (note >= state.minRating) ratedEnough++; }
+      });
+      if (state.minRating && !ratedCount)
+        setHtml(notice, "<strong>Tu n’as encore noté aucun film.</strong> Le filtre « Ma note " +
+          ratingLabel() + " » ne peut donc rien afficher pour le moment : note des films avec les étoiles, " +
+          "et ils apparaîtront ici. En attendant, voici les " + closest.length + " films les plus proches de tes autres critères.");
+      else if (state.minRating && !ratedEnough)
+        setHtml(notice, "<strong>Aucun de tes films notés n’atteint " + ratingLabel() + ".</strong> " +
+          "Tu as noté " + ratedCount + (ratedCount > 1 ? " films" : " film") +
+          ", mais aucun assez haut pour ce filtre. Voici les " + closest.length + " films les plus proches de tes autres critères.");
+      else
+        setHtml(notice, "<strong>Aucun film ne coche 100 % de tes critères</strong> sur " + esc(platformNames) +
+          " — ta combinaison est très précise. Voici les " + closest.length +
+          " films les plus proches, avec le ou les critères manquants écrits sous chaque affiche. Relâche un seul critère et tu retombes sur des films exacts.");
       setHtml($("movie-grid"), closest.map(function(entry){
         return filmCard(entry.movie, { missed:entry.missed, noStatus:true });
       }).join(""));
@@ -6889,6 +7070,7 @@
           button.dataset.platform = p.id;
           button.innerHTML = '<span class="plat-dot" style="background:' + PLATFORM_COLORS[p.id] + '"></span><span class="check">✓</span>J’ai ' + esc(p.label);
           button.addEventListener("click", function(){
+            platformsChosen = true;
             if (state.platforms.has(p.id)) state.platforms.delete(p.id); else state.platforms.add(p.id);
             refresh("filters");
           });
@@ -6900,6 +7082,8 @@
           state.platforms.has(button.dataset.platform) ? "true" : "false");
       });
     });
+    var defaultNote = $("platform-default-note");
+    if (defaultNote) defaultNote.hidden = platformsChosen;
   }
   function renderTasteChips(){
     var tasteGenres = GENRES.filter(function(g){ return g.id !== "tous"; });
@@ -7041,12 +7225,13 @@
   }
   function resetFilters(){
     state.platforms = new Set(DEFAULT_PLATFORMS);
-    state.access = "tout"; state.genres = new Set(); state.year = "toutes";
+    platformsChosen = false;
+    state.access = "inclus"; state.genres = new Set(); state.year = "toutes";
     state.duration = "toutes"; state.status = "tous"; state.minRating = 0; state.query = ""; state.sort = "defaut";
     state.vibe = "toutes"; state.context = "tous"; state.attention = "toutes";
     state.public = "tous"; state.origin = "toutes";
     searchInput.value = ""; topSearch.value = ""; $("sort-select").value = "defaut";
-    resetChips("access-chips", "data-access", "tout");
+    resetChips("access-chips", "data-access", "inclus");
     resetChips("year-chips", "data-year", "toutes");
     resetChips("duration-chips", "data-duration", "toutes");
     resetChips("status-chips", "data-status", "tous");
@@ -7057,6 +7242,7 @@
     resetChips("origin-chips", "data-origin", "toutes");
     resetChips("rating-chips", "data-rating", "0");
     refresh("filters");
+    toast("Filtres réinitialisés : plateformes par défaut (Netflix, Prime Video, Canal+) et films inclus seulement.");
   }
   $("reset-btn").addEventListener("click", resetFilters);
   $("empty-reset").addEventListener("click", resetFilters);
@@ -7073,9 +7259,9 @@
       if (!state.platforms.has(pl.id)) return;
       list.push({ label:"J’ai " + pl.label, clear:function(){ state.platforms.delete(pl.id); refresh("filters"); } });
     });
-    if (state.access !== "tout")
-      single(state.access === "inclus" ? "Inclus seulement" : "Location / achat seulement",
-        "access-chips", "data-access", "tout", function(){ state.access = "tout"; });
+    if (state.access !== "inclus")
+      single(state.access === "tout" ? "Inclus + location / achat" : "Location / achat seulement",
+        "access-chips", "data-access", "inclus", function(){ state.access = "inclus"; });
     state.genres.forEach(function(g){
       list.push({ label:"Genre : " + genreLabel[g], clear:function(){ state.genres.delete(g); refresh("filters"); } });
     });
@@ -7186,7 +7372,7 @@
   var answers = {
     emotion:"vibrer", context:"tous", duration:"toutes", attention:"toutes",
     genresInclude:new Set(), genresAvoid:new Set(), decade:"toutes",
-    public:"tous", origin:"toutes", access:"tout", discovery:"tous"
+    public:"tous", origin:"toutes", access:"inclus", discovery:"tous"
   };
   function quizDecadeMatches(movie){
     if (answers.decade === "avant1960") return movie.year < 1960;
@@ -7355,7 +7541,9 @@
       setHtml(live, !state.platforms.size
         ? "Coche au moins une plateforme dans la catégorie 10"
         : count
-          ? "<b>" + count + "</b> film" + (count > 1 ? "s cochent" : " coche") + " 100 % de tes filtres"
+          ? "<b>" + count + "</b> film" + (count > 1 ? "s cochent" : " coche") + " 100 % de tes filtres" +
+            (answers.access === "inclus" ? " (inclus dans tes abonnements)" :
+             answers.access === "payant" ? " (location / achat seulement)" : "")
           : "<b>0</b> film exact — on te montrera le plus proche, critère relâché affiché");
     });
     setHtml($("quiz-recap"), quizCriteriaParts()
@@ -7417,6 +7605,7 @@
     renderAllQuizGenres();
   }
   $("quiz-platforms-all").addEventListener("click", function(){
+    platformsChosen = true;
     PLATFORMS.forEach(function(p){ state.platforms.add(p.id); });
     refresh("filters");
   });
@@ -7424,7 +7613,7 @@
     answers.emotion = "tous"; answers.context = "tous"; answers.duration = "toutes";
     answers.attention = "toutes"; answers.genresInclude.clear(); answers.genresAvoid.clear();
     answers.decade = "toutes"; answers.public = "tous"; answers.origin = "toutes";
-    answers.access = "tout"; answers.discovery = "tous";
+    answers.access = "inclus"; answers.discovery = "tous";
     document.querySelectorAll("[data-question]").forEach(function(group){
       var question = group.getAttribute("data-question");
       group.querySelectorAll(".option").forEach(function(b){
@@ -7434,7 +7623,7 @@
     renderAllQuizGenres();
     renderQuizSummary();
     validateResult();
-    toast("Filtres réinitialisés : tout est en « je m’en fous ».");
+    toast("Filtres réinitialisés : tout est en « je m’en fous », sauf inclus seulement par défaut.");
   });
 
   var result = $("result");
@@ -7750,10 +7939,14 @@
     renderStats();
     var likedText = state.liked.size ? labelList(state.liked) : "aucun genre préféré pour l’instant";
     var bannedText = state.banned.size ? labelList(state.banned) : "rien de banni";
-    var platformText = PLATFORMS.filter(function(p){ return state.platforms.has(p.id); }).map(function(p){ return p.label; }).join(", ") || "aucune plateforme cochée";
+    var platformText = (PLATFORMS.filter(function(p){ return state.platforms.has(p.id); }).map(function(p){ return p.label; }).join(", ") || "aucune plateforme cochée") +
+      (platformsChosen ? "" : " (par défaut, pas encore choisies par toi)");
     var profilePct = dayMovie ? matchPct(dayMovie) : null;
     setText($("profile-match"), profilePct === null ? "—" : profilePct + " %");
     setHtml($("profile-text"),
+      (profilePct === null
+        ? "<strong>Compatibilité pas encore calculée :</strong> marque des films vus, notés ou en favori et ton % apparaîtra ici, sans chiffre inventé. "
+        : "") +
       "<strong>Ton profil :</strong> " + esc(likedText) + ". " +
       "<strong>Jamais proposé :</strong> " + esc(bannedText) + ". " +
       "<strong>Tes plateformes :</strong> " + esc(platformText) + ". Suggestions filtrées sur celles-là, dispos indicatives à vérifier sur JustWatch.");
@@ -7816,6 +8009,11 @@
     scroll.classList.add(step > 0 ? "slide-next" : "slide-prev");
     fillDialog(movie);
     scroll.scrollTop = 0;
+    try {
+      var entry = { tonightPage:currentPage, tonightDepth:historyDepth, tonightDialog:movie.id };
+      history.replaceState(entry, "", "#" + currentPage);
+      lastHistoryKey = historyKey(entry);
+    } catch (error) {}
   }
   function renderDialogToggles(){
     if (!dialogMovie) return;
@@ -7839,7 +8037,7 @@
     setHtml($("dialog-poster-wrap"), posterHtml(movie));
     $("dialog-genres").textContent = movie.genres.join(" · ") + " · " + matchLabel(movie);
     $("dialog-title").innerHTML = esc(movie.title) + ' <span class="year">' + movie.year + "</span>";
-    var originalTitle = movie.originalTitle || TITLE_ALIASES[movie.id] || "";
+    var originalTitle = movie.originalTitle || aliasFor(movie).split(" ||| ")[0] || "";
     var originalEl = $("dialog-original");
     if (originalTitle && normalize(originalTitle) !== normalize(movie.title)){
       originalEl.hidden = false;
@@ -7851,9 +8049,10 @@
     $("dialog-why").textContent = movie.why;
     setHtml($("dialog-offers"), offersHtml(movie.offers));
     var platformNote = $("dialog-platform-note");
-    if (state.platforms.size && !offersOnMyPlatforms(movie).length){
+    var noteText = platformNoteText(movie);
+    if (noteText){
       platformNote.hidden = false;
-      platformNote.textContent = "Pas annoncé sur tes plateformes cochées pour le moment — ci-dessus, celles où il est annoncé à titre indicatif ; vérifie sur JustWatch.";
+      platformNote.textContent = noteText;
     } else platformNote.hidden = true;
     $("dialog-justwatch").href = "https://www.justwatch.com/fr/recherche?q=" +
       encodeURIComponent(movie.title + " " + movie.year);
@@ -7880,19 +8079,57 @@
       });
     }, 600);
   }
-  function openDialog(movie){
-    captureDialogList(movie);
-    fillDialog(movie);
-    $("dialog-scroll").scrollTop = 0;
+  function showDialogElement(){
     if (!dialog.open){
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open","");
     }
   }
-  function closeDialog(){
+  function openDialog(movie){
+    captureDialogList(movie);
+    fillDialog(movie);
+    $("dialog-scroll").scrollTop = 0;
+    var alreadyOpen = dialog.open;
+    showDialogElement();
+    if (!alreadyOpen){
+      try {
+        historyDepth++;
+        var entry = { tonightPage:currentPage, tonightDepth:historyDepth, tonightDialog:movie.id };
+        history.pushState(entry, "", "#" + currentPage);
+        lastHistoryKey = historyKey(entry);
+      } catch (error) {}
+    }
+  }
+  /* Retour / avant navigateur sur une entrée fiche : on rouvre ou on ferme
+     sans toucher à l'historique (c'est lui qui commande). */
+  function openDialogFromHistory(id){
+    var movie = byId[id];
+    if (!movie) return;
+    if (!dialog.open || !dialogMovie || dialogMovie.id !== id){
+      captureDialogList(movie);
+      fillDialog(movie);
+      $("dialog-scroll").scrollTop = 0;
+    }
+    showDialogElement();
+  }
+  function closeDialogFromHistory(){
     if (typeof dialog.close === "function" && dialog.open) dialog.close();
     else dialog.removeAttribute("open");
   }
+  function closeDialog(){
+    /* Fermeture par l'utilisateur (croix, retour, clic à côté, Échap) :
+       on recule dans l'historique, le popstate ferme la fiche et on reste
+       sur l'écran d'avant au lieu de sortir de l'app au prochain retour. */
+    if (dialog.open && history.state && history.state.tonightDialog){
+      history.back();
+      return;
+    }
+    closeDialogFromHistory();
+  }
+  dialog.addEventListener("cancel", function(event){
+    event.preventDefault();
+    closeDialog();
+  });
   $("dialog-close").addEventListener("click", closeDialog);
   $("dialog-back").addEventListener("click", closeDialog);
   $("dialog-review-save").addEventListener("click", function(){
@@ -9222,7 +9459,7 @@
     var rank = movie.catalogRank || 99999, score = 0;
     score += rank < 600 ? 50 : rank < 1600 ? 42 : rank < 3500 ? 30 :
              rank < 6000 ? 20 : rank < 11000 ? 12 : rank < 16000 ? 6 : 0;
-    if (TITLE_ALIASES[movie.id]) score += 35;
+    if (aliasFor(movie)) score += 35;
     if (movie._platIncl) score += 8;
     if (movie._platIncl & PLATFORM_BIT.disney) score += 6;
     if (movie.pitch && movie.pitch.length > 40 && movie.pitch.indexOf("Un film ") !== 0) score += 5;
@@ -9577,7 +9814,7 @@
      (plateformes), 2) pitch, 3) crédits, 4) détails (titre, année,
      genres, durée). */
   function swipeDetailsHtml(movie){
-    var originalTitle = movie.originalTitle || TITLE_ALIASES[movie.id] || "";
+    var originalTitle = movie.originalTitle || aliasFor(movie).split(" ||| ")[0] || "";
     var credits = "";
     if (movie.director)
       credits += "<p><b>Réalisateur :</b> " + esc(movie.director) + "</p>";
@@ -9590,8 +9827,8 @@
           communityRatingInner(movie.id) + "</p>" +
         '<h3 class="swipe-section-title">Où le regarder</h3>' +
         '<div class="offers">' + offersHtml(movie.offers) + "</div>" +
-        (state.platforms.size && !offersOnMyPlatforms(movie).length
-          ? '<p class="swipe-platform-note">Pas annoncé sur tes plateformes cochées pour le moment — ci-dessus, celles où il est annoncé à titre indicatif ; vérifie sur JustWatch.</p>'
+        (platformNoteText(movie)
+          ? '<p class="swipe-platform-note">' + esc(platformNoteText(movie)) + "</p>"
           : "") +
         '<p class="external-note"><a class="offer external" href="https://www.justwatch.com/fr/recherche?q=' +
           encodeURIComponent(movie.title + " " + movie.year) +
@@ -9779,8 +10016,9 @@
     swipeActiveId = last.id;
     if (last.dir !== "skip") syncFilm(last.id);
     toast("Swipe annulé : " + movie.title + " revient dans la pile.");
+    var keepScroll = window.scrollY || 0;
     refresh("film", movie);
-    scrollSwipeTop();
+    window.scrollTo({ top:keepScroll, behavior:"auto" });
   }
   function wireSwipeCard(card){
     if (!card) return;
@@ -10051,6 +10289,56 @@
   /* [français, anglais, espagnol, allemand, italien, portugais]
      "" = repli sur l'anglais (surtout les articles d'actualités). */
   var ROWS = [
+  ["Pas inclus dans tes abonnements cochés : seulement en location / achat indicatif sur","Not included in your ticked subscriptions: only indicatively to rent / buy on","","","",""],
+  ["que tu n’as pas coché.","which you haven't ticked.","","","",""],
+  ["Vérifie sur JustWatch.","Check on JustWatch.","","","",""],
+  ["Pas annoncé sur tes plateformes cochées pour le moment.","Not listed on your ticked platforms for now.","","","",""],
+  ["films cochent 100 % de tes filtres","films match 100% of your filters","","","",""],
+  ["film coche 100 % de tes filtres","film matches 100% of your filters","","","",""],
+  ["inclus dans tes abonnements","included in your subscriptions","","","",""],
+  ["location / achat seulement","rent / buy only","","","",""],
+  ["Paramètres","Settings","","","",""],
+  ["Tout au même endroit : thème, langue, notifications, compte, tes goûts et le support.","Everything in one place: theme, language, notifications, account, your tastes and support.","","","",""],
+  ["Apparence","Appearance","","","",""],
+  ["Langue","Language","","","",""],
+  ["Mes goûts et plateformes","My tastes and platforms","","","",""],
+  ["Appli et données","App and data","","","",""],
+  ["À propos","About","","","",""],
+  ["Un bug ? Une idée ?","A bug? An idea?","","","",""],
+  ["Écris au créateur de ToNight : appli qui bug, pas assez de films, idée d’amélioration… Ton message lui arrive directement.","Write to the creator of ToNight: a buggy app, not enough films, an idea to improve it… Your message goes straight to him.","","","",""],
+  ["Sujet","Subject","","","",""],
+  ["Bug — l’appli bug ou lag","Bug — the app is buggy or laggy","","","",""],
+  ["Pas assez de films","Not enough films","","","",""],
+  ["Idée d’amélioration","Idea to improve the app","","","",""],
+  ["Ton message","Your message","","","",""],
+  ["Explique ce qui ne va pas ou ce que tu aimerais voir dans l’appli…","Explain what's wrong or what you'd like to see in the app…","","","",""],
+  ["Envoyer au créateur","Send to the creator","","","",""],
+  ["Note tes films, garde ta watchlist et trouve ton film du soir selon tes goûts et tes plateformes.","Rate your films, keep your watchlist and find tonight's film based on your tastes and your platforms.","","","",""],
+  ["selon tes goûts et tes plateformes","based on your tastes and your platforms","","","",""],
+  ["selon tes goûts","based on your tastes","","","",""],
+  ["Chercher la bande-annonce","Search for the trailer","","","",""],
+  ["films inclus dans tes abonnements","films included in your subscriptions","","","",""],
+  ["films en location / achat seulement","films to rent / buy only","","","",""],
+  ["films, inclus + location / achat","films, included + rent / buy","","","",""],
+  ["disponibilités indicatives","availability is indicative","","","",""],
+  ["Catalogue total","Full catalogue","","","",""],
+  ["titres adultes masqués par le filtre qualité","adult titles hidden by the quality filter","","","",""],
+  ["Inclus indicatif sur","Indicatively included on","","","",""],
+  ["Location / achat indicatif sur","Indicatively to rent / buy on","","","",""],
+  ["Pas sur tes plateformes","Not on your platforms","","","",""],
+  ["inclus indicatif sur","indicatively included on","","","",""],
+  ["location / achat indicatif","indicatively to rent / buy","","","",""],
+  ["par défaut, pas encore choisies par toi","by default, not chosen by you yet","","","",""],
+  ["Netflix, Prime Video et Canal+ sont cochés par défaut pour démarrer : ce ne sont pas encore tes choix, coche celles que tu as vraiment.","Netflix, Prime Video and Canal+ are ticked by default to get you started: they are not your choices yet, tick the ones you really have.","","","",""],
+  ["Par défaut, seuls les films","By default, only films","","","",""],
+  ["inclus","included","","","",""],
+  ["dans tes abonnements s’affichent. La location / l’achat (payant en plus) n’apparaît que si tu le choisis ici.","in your subscriptions are shown. Rent / buy (extra cost) only appears if you choose it here.","","","",""],
+  ["classement pondéré, encore peu de notes","weighted ranking, still few ratings","","","",""],
+  ["Compatibilité pas encore calculée :","Compatibility not calculated yet:","","","",""],
+  ["marque des films vus, notés ou en favori et ton % apparaîtra ici, sans chiffre inventé.","mark films as seen, rated or favourite and your % will appear here, with no invented number.","","","",""],
+  ["aucun genre préféré pour l’instant","no favourite genre yet","","","",""],
+  ["Tu n’as encore noté aucun film.","You haven't rated any film yet.","","","",""],
+  ["Affiche à venir","Poster coming soon","","","",""],
   ["ton film du soir","your film for tonight","tu película de esta noche","dein Film für heute Abend","il tuo film per stasera","o teu filme para hoje à noite"],
   ["ToNight, accueil","ToNight, home","ToNight, inicio","ToNight, Startseite","ToNight, home","ToNight, início"],
   ["Navigation principale","Main navigation","Navegación principal","Hauptnavigation","Navigazione principale","Navegação principal"],
@@ -11286,6 +11574,14 @@
     "pas encore vus","pas encore vu","déjà vus","déjà vu",
     "films en watchlist","film en watchlist","films vus","film vu",
     "dans la pile","glisse la carte, ou utilise les boutons",
+    "films inclus dans tes abonnements","films en location / achat seulement",
+    "titres adultes masqués par le filtre qualité","Catalogue total",
+    "Inclus indicatif sur","Location / achat indicatif sur","Pas sur tes plateformes",
+    "inclus indicatif sur","disponibilités indicatives","selon tes goûts",
+    "Pas inclus dans tes abonnements cochés : seulement en location / achat indicatif sur",
+    "que tu n’as pas coché.","Vérifie sur JustWatch.",
+    "Pas annoncé sur tes plateformes cochées pour le moment.",
+    "films cochent 100 % de tes filtres","inclus dans tes abonnements",
     "sur tes plateformes cochées","tes plateformes","je m’en fous",
     "100 % de tes filtres","date à confirmer","bonne séance","Bonne séance",
     "sortie le","Sortie le","la veille","le jour J","48 h avant",
