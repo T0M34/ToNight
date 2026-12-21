@@ -6055,6 +6055,13 @@
       return;
     }
     var posterId = img.getAttribute("data-poster-id");
+    /* Un premier échec ne condamne pas l'affiche : on retente une fois
+       en direct avant de passer à l'affiche typographique. */
+    if (posterId && img.src && !img.getAttribute("data-poster-retried")){
+      img.setAttribute("data-poster-retried", "1");
+      img.src = img.src + (img.src.indexOf("?") === -1 ? "?" : "&") + "retry=1";
+      return;
+    }
     if (posterId && byId[posterId]){
       var movie = byId[posterId];
       movie.poster = null;
