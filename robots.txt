@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tonight-two-pi.vercel.app/sitemap.xml
