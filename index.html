@@ -837,7 +837,7 @@
      descendre. Le gros pavé de texte vient après les boutons. */
   .swipe-wrap{
     max-width:560px;
-    max-width:min(560px,max(300px,calc((100dvh - 416px) * 2 / 3)));
+    max-width:min(560px,max(240px,calc((100dvh - 500px) * 2 / 3)));
     margin:0 auto;
   }
   .swipe-legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 12px}
@@ -893,7 +893,7 @@
      dans la langue choisie dans les Paramètres. */
   .swipe-title-under{
     background:var(--panel);color:var(--ink);text-align:center;
-    padding:13px 16px 15px;font-size:1.28rem;font-weight:800;line-height:1.18;
+    padding:11px 14px 12px;font-size:1.18rem;font-weight:800;line-height:1.18;
     letter-spacing:-.01em;border-top:1px solid var(--line);
   }
   .swipe-title-under .year{color:var(--muted);font-size:.72em;font-weight:600;white-space:nowrap}
@@ -982,7 +982,7 @@
     /* Affiche un peu plus petite sur mobile pour que le bouton
        bande-annonce (sous les trois options) tienne aussi à l'écran,
        au-dessus de la barre de navigation du bas. */
-    .swipe-wrap{max-width:min(560px,max(286px,calc((100dvh - 460px) * 2 / 3)))}
+    .swipe-wrap{max-width:min(560px,max(230px,calc((100dvh - 540px) * 2 / 3)))}
     .swipe-btn{font-size:.95rem}
     .swipe-btn-later{font-size:.88rem}
     .swipe-info{padding:19px 18px 22px}
@@ -9837,15 +9837,59 @@
      (Vu / Voir plus tard / Pas vu, visibles sans descendre), puis le
      gros pavé de texte en descendant. Les cartes derrière ne montrent
      que leur affiche, en aperçu de la pile. */
-  /* Titre affiché sous l'affiche Swipe, dans la langue choisie dans
-     les Paramètres : titre français si la langue est le français,
-     sinon le titre original du film (les titres localisés des autres
-     langues ne sont pas dans le catalogue), repli sur le titre
-     français quand le titre original est inconnu. */
+  /* Titre affiché sous l'affiche Swipe, DANS la langue choisie dans
+     les Paramètres (espagnol -> titre espagnol, thaï -> titre thaï,
+     pas le titre original). Les titres localisés des 56 030 films
+     ne sont pas dans le catalogue : ils sont résolus à la demande
+     par /api/title (labels Wikidata, traduction en dernier recours),
+     mis en cache sur l'appareil par film + langue. En attendant la
+     réponse, on affiche un repli immédiat, puis on remplace le texte
+     sans re-rendre la carte (aucun saut d'écran, swipe intact).
+     Repli honnête si aucun titre localisé n'existe pour cette
+     langue : le titre français du catalogue. */
+  var swipeTitleCache = {};
+  function swipeTitleKey(movie, lang){ return movie.id + "|" + lang; }
+  function swipeTitleStored(movie, lang){
+    var key = swipeTitleKey(movie, lang);
+    if (swipeTitleCache[key]) return swipeTitleCache[key];
+    try {
+      var stored = window.localStorage.getItem("tonight-title-v1:" + key);
+      if (stored){ swipeTitleCache[key] = stored; return stored; }
+    } catch (e) { /* stockage bloqué : cache mémoire seulement */ }
+    return "";
+  }
   function swipeTitle(movie){
-    if ((window.__tnLang || "fr") === "fr") return movie.title;
+    var lang = window.__tnLang || "fr";
+    if (lang === "fr") return movie.title;
+    var stored = swipeTitleStored(movie, lang);
+    if (stored) return stored;
     var original = movie.originalTitle || aliasFor(movie).split(" ||| ")[0] || "";
     return original || movie.title;
+  }
+  function resolveSwipeTitle(movie, isTop){
+    var lang = window.__tnLang || "fr";
+    if (!movie || lang === "fr" || swipeTitleStored(movie, lang)) return;
+    var key = swipeTitleKey(movie, lang);
+    if (swipeTitleCache["pending:" + key]) return;
+    swipeTitleCache["pending:" + key] = true;
+    var original = movie.originalTitle || aliasFor(movie).split(" ||| ")[0] || "";
+    var url = "/api/title?lang=" + encodeURIComponent(lang) +
+      "&title=" + encodeURIComponent(movie.title) +
+      "&original=" + encodeURIComponent(original) +
+      "&year=" + encodeURIComponent(movie.year);
+    fetch(url).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        delete swipeTitleCache["pending:" + key];
+        if (!data || !data.title) return;
+        swipeTitleCache[key] = data.title;
+        try { window.localStorage.setItem("tonight-title-v1:" + key, data.title); }
+        catch (e) { /* stockage plein/bloqué : cache mémoire seulement */ }
+        if (!isTop || (window.__tnLang || "fr") !== lang) return;
+        var el = document.querySelector(
+          '[data-swipe-top="' + movie.id + '"] .swipe-title-text');
+        if (el) el.textContent = data.title;
+      })
+      .catch(function(){ delete swipeTitleCache["pending:" + key]; });
   }
   function swipeCardHtml(movie, cls, isTop){
     if (!isTop)
@@ -9860,8 +9904,9 @@
         '<span class="swipe-badge swipe-badge-skip" aria-hidden="true">Pas vu<small>suivant</small></span>' +
         '<span class="swipe-badge swipe-badge-later" aria-hidden="true">Plus tard<small>watchlist</small></span>' +
       "</div>" +
-      '<div class="swipe-title-under" data-no-i18n>' + esc(swipeTitle(movie)) +
-        ' <span class="year">' + movie.year + "</span></div></article>";
+      '<div class="swipe-title-under" data-no-i18n><span class="swipe-title-text">' +
+        esc(swipeTitle(movie)) + '</span> <span class="year">' + movie.year +
+        "</span></div></article>";
   }
   /* Le gros pavé, rendu après les trois options, dans cet ordre strict :
      0) note moyenne des utilisateurs ToNight, 1) où le trouver
@@ -9940,6 +9985,9 @@
         html += swipeCardHtml(visible[i], "behind-" + i, false);
       html += swipeCardHtml(visible[0], "top", true);
       if (setHtml(deck, html)) wireSwipeCard(deck.querySelector("[data-swipe-top]"));
+      /* Titre localisé du film affiché + préchargement du suivant. */
+      resolveSwipeTitle(visible[0], true);
+      if (visible[1]) resolveSwipeTitle(visible[1], false);
       /* Le gros pavé du film du dessus, après les trois options. */
       if (details){
         setHtml(details, swipeDetailsHtml(visible[0]));
