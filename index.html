@@ -335,6 +335,8 @@
   .offer small{color:var(--muted);font-weight:600}
   .offer.inclus{background:rgba(48,209,88,.14)}
   .offer.inclus small{color:var(--green)}
+  .offer.payant{background:rgba(255,179,64,.14)}
+  .offer.payant small{color:#ffb340;font-weight:700}
   .day-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:21px}
   .rate-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:21px;padding-top:17px}
   .rate-row p{font-weight:700;color:var(--ink)}
@@ -2670,7 +2672,8 @@
         <p class="community-rating" id="dialog-community-rating" aria-live="polite"></p>
         <div class="why"><h4>Pourquoi le regarder ?</h4><p id="dialog-why"></p></div>
         <div class="where">
-          <h3>Où le regarder en France (indicatif)</h3>
+          <h3>Où le regarder en France</h3>
+          <p class="external-note">✅ Inclus = gratuit avec l’abonnement. 💶 Payant = location ou achat en plus. Dispos à vérifier sur JustWatch.</p>
           <div class="offers" id="dialog-offers"></div>
           <p class="external-note" id="dialog-platform-note" hidden></p>
         </div>
@@ -3578,9 +3581,9 @@
     return poolCacheSet(key, out);
   }
   function accessLabel(access){
-    if (access === "inclus") return "Inclus indicatif";
-    if (access === "achat") return "Achat indicatif";
-    return "Location indicative";
+    if (access === "inclus") return "✅ Inclus avec l’abonnement";
+    if (access === "achat") return "💶 Payant · achat";
+    return "💶 Payant · location";
   }
   function platformNamesOf(offers){
     var names = [];
@@ -3598,16 +3601,18 @@
     var myIncl = mine.filter(function(o){ return o.access === "inclus"; });
     var myPaid = mine.filter(function(o){ return o.access !== "inclus"; });
     if (myIncl.length)
-      return { kind:"inclus", html:'<span class="inclus">Inclus indicatif sur ' +
+      return { kind:"inclus", html:'<span class="inclus">✅ Inclus avec ' +
         esc(platformNamesOf(myIncl)) + "</span>" };
     if (myPaid.length)
-      return { kind:"payant", html:'<span class="access-paid">Location / achat indicatif sur ' +
-        esc(platformNamesOf(myPaid)) + "</span>" };
+      return { kind:"payant", html:'<span class="access-paid">💶 Payant sur ' +
+        esc(platformNamesOf(myPaid)) + " (location/achat)</span>" };
     var elsewhereIncl = movie.offers.filter(function(o){ return o.access === "inclus"; });
     if (elsewhereIncl.length)
-      return { kind:"ailleurs", html:'<span class="access-elsewhere">Pas sur tes plateformes · inclus indicatif sur ' +
+      return { kind:"ailleurs", html:'<span class="access-elsewhere">Pas sur tes plateformes · ✅ Inclus avec ' +
         esc(platformNamesOf(elsewhereIncl)) + "</span>" };
-    return { kind:"ailleurs", html:'<span class="access-elsewhere">Pas sur tes plateformes · location / achat indicatif</span>' };
+    var elsewherePaid = movie.offers.filter(function(o){ return o.access !== "inclus"; });
+    return { kind:"ailleurs", html:'<span class="access-elsewhere">Pas sur tes plateformes · 💶 Payant sur ' +
+      esc(platformNamesOf(elsewherePaid)) + " (location/achat)</span>" };
   }
   function platformNoteText(movie){
     if (!state.platforms.size) return "";
@@ -3620,12 +3625,12 @@
     });
     var parts = [];
     if (myPaid.length)
-      parts.push("Pas inclus dans tes abonnements cochés : seulement en location / achat indicatif sur " +
-        platformNamesOf(myPaid) + ".");
+      parts.push("💶 Payant sur " + platformNamesOf(myPaid) +
+        " : pas inclus dans tes abonnements cochés, location/achat en plus.");
     else
       parts.push("Pas annoncé sur tes plateformes cochées pour le moment.");
     if (elsewhereIncl.length)
-      parts.push("Inclus indicatif sur " + platformNamesOf(elsewhereIncl) +
+      parts.push("✅ Inclus avec " + platformNamesOf(elsewhereIncl) +
         ", que tu n’as pas coché.");
     parts.push("Vérifie sur JustWatch.");
     return parts.join(" ");
@@ -3635,7 +3640,7 @@
       return (a.access === "inclus" ? 0 : 1) - (b.access === "inclus" ? 0 : 1);
     });
     return offers.map(function(o){
-      return '<span class="offer' + (o.access === "inclus" ? " inclus" : "") + '">' +
+      return '<span class="offer' + (o.access === "inclus" ? " inclus" : " payant") + '">' +
         '<span class="plat-dot" style="background:' + (PLATFORM_COLORS[o.platform] || "#94a3c4") + '"></span>' +
         esc(platformLabel[o.platform]) + " <small>" + accessLabel(o.access) + "</small></span>";
     }).join("");
@@ -6962,7 +6967,7 @@
         notice.hidden = false;
         setHtml(notice, "<strong>Trouvé dans le catalogue.</strong> " +
           (offPlatform === exactList.length
-            ? "Attention : ce film n’est pas annoncé sur tes plateformes cochées — regarde sous l’affiche où il est annoncé (indicatif), ou coche une plateforme de plus."
+            ? "Attention : ce film n’est pas annoncé sur tes plateformes cochées — regarde sous l’affiche où il est dispo, ou coche une plateforme de plus."
             : "Certains résultats ne sont pas sur tes plateformes cochées : vérifie sous chaque affiche où le film est dispo."));
       } else notice.hidden = true;
       showGrid(exactList);
@@ -10529,9 +10534,16 @@
   /* [français, anglais, espagnol, allemand, italien, portugais]
      "" = repli sur l'anglais (surtout les articles d'actualités). */
   var ROWS = [
-  ["Pas inclus dans tes abonnements cochés : seulement en location / achat indicatif sur","Not included in your ticked subscriptions: only indicatively to rent / buy on","","","",""],
-  ["que tu n’as pas coché.","which you haven't ticked.","","","",""],
-  ["Vérifie sur JustWatch.","Check on JustWatch.","","","",""],
+  ["✅ Inclus avec","✅ Included with","✅ Incluido con","✅ In deinem Abo bei","✅ Incluso con","✅ Incluído com"],
+  ["💶 Payant sur","💶 Paid on","💶 De pago en","💶 Kostenpflichtig bei","💶 A pagamento su","💶 Pago em"],
+  ["✅ Inclus avec l’abonnement","✅ Included with your subscription","✅ Incluido con tu suscripción","✅ In deinem Abo enthalten","✅ Incluso nel tuo abbonamento","✅ Incluído na tua subscrição"],
+  ["💶 Payant · location","💶 Paid · rent","💶 De pago · alquiler","💶 Kostenpflichtig · Leihe","💶 A pagamento · noleggio","💶 Pago · aluguer"],
+  ["💶 Payant · achat","💶 Paid · buy","💶 De pago · compra","💶 Kostenpflichtig · Kauf","💶 A pagamento · acquisto","💶 Pago · compra"],
+  ["location/achat","rent/buy","alquiler/compra","Leihe/Kauf","noleggio/acquisto","aluguer/compra"],
+  ["✅ Inclus = gratuit avec l’abonnement. 💶 Payant = location ou achat en plus. Dispos à vérifier sur JustWatch.","✅ Included = free with your subscription. 💶 Paid = rent or buy on top. Check availability on JustWatch.","✅ Incluido = gratis con tu suscripción. 💶 De pago = alquiler o compra aparte. Comprueba la disponibilidad en JustWatch.","✅ Inklusive = kostenlos mit deinem Abo. 💶 Kostenpflichtig = Leihe oder Kauf extra. Verfügbarkeit auf JustWatch prüfen.","✅ Incluso = gratis con il tuo abbonamento. 💶 A pagamento = noleggio o acquisto a parte. Verifica la disponibilità su JustWatch.","✅ Incluído = grátis com a tua subscrição. 💶 Pago = aluguer ou compra à parte. Confirma a disponibilidade no JustWatch."],
+  [": pas inclus dans tes abonnements cochés, location/achat en plus.",": not included in your ticked subscriptions, rent/buy on top.",": no está incluido en tus suscripciones marcadas, alquiler/compra aparte.",": nicht in deinen angehakten Abos enthalten, Leihe/Kauf extra.",": non è incluso nei tuoi abbonamenti spuntati, noleggio/acquisto a parte.",": não está incluído nas tuas subscrições marcadas, aluguer/compra à parte."],
+  ["que tu n’as pas coché.","which you haven't ticked.","que no has marcado.","das du nicht angehakt hast.","che non hai spuntato.","que não marcaste."],
+  ["Vérifie sur JustWatch.","Check on JustWatch.","Compruébalo en JustWatch.","Prüfe auf JustWatch.","Verifica su JustWatch.","Confirma no JustWatch."],
   ["Pas annoncé sur tes plateformes cochées pour le moment.","Not listed on your ticked platforms for now.","","","",""],
   ["films cochent 100 % de tes filtres","films match 100% of your filters","","","",""],
   ["film coche 100 % de tes filtres","film matches 100% of your filters","","","",""],
@@ -10564,11 +10576,7 @@
   ["disponibilités indicatives","availability is indicative","","","",""],
   ["Catalogue total","Full catalogue","","","",""],
   ["titres adultes masqués par le filtre qualité","adult titles hidden by the quality filter","","","",""],
-  ["Inclus indicatif sur","Indicatively included on","","","",""],
-  ["Location / achat indicatif sur","Indicatively to rent / buy on","","","",""],
-  ["Pas sur tes plateformes","Not on your platforms","","","",""],
-  ["inclus indicatif sur","indicatively included on","","","",""],
-  ["location / achat indicatif","indicatively to rent / buy","","","",""],
+  ["Pas sur tes plateformes","Not on your platforms","No está en tus plataformas","Nicht auf deinen Plattformen","Non è sulle tue piattaforme","Não está nas tuas plataformas"],
   ["par défaut, pas encore choisies par toi","by default, not chosen by you yet","","","",""],
   ["Netflix, Prime Video et Canal+ sont cochés par défaut pour démarrer : ce ne sont pas encore tes choix, coche celles que tu as vraiment.","Netflix, Prime Video and Canal+ are ticked by default to get you started: they are not your choices yet, tick the ones you really have.","","","",""],
   ["Par défaut, seuls les films","By default, only films","","","",""],
@@ -10954,7 +10962,7 @@
   ["Ta note :","Your rating:","Tu nota:","Deine Bewertung:","Il tuo voto:","A tua nota:"],
   ["Noter ce film sur 5 étoiles","Rate this film out of 5 stars","Puntuar esta película sobre 5 estrellas","Diesen Film mit 5 Sternen bewerten","Vota questo film su 5 stelle","Avaliar este filme em 5 estrelas"],
   ["Pourquoi le regarder ?","Why watch it?","¿Por qué verla?","Warum ansehen?","Perché guardarlo?","Porquê ver?"],
-  ["Où le regarder en France (indicatif)","Where to watch it in France (indicative)","Dónde verla en Francia (orientativo)","Wo in Frankreich ansehen (Hinweis)","Dove guardarlo in Francia (indicativo)","Onde ver em França (indicativo)"],
+  ["Où le regarder en France","Where to watch it in France","Dónde verla en Francia","Wo in Frankreich ansehen","Dove guardarlo in Francia","Onde ver em França"],
   ["Avis du public et dispos à jour","Audience reviews and up-to-date availability","Opiniones del público y disponibilidad actualizada","Publikumsbewertungen und aktuelle Verfügbarkeit","Recensioni del pubblico e disponibilità aggiornate","Opiniões do público e disponibilidade atualizada"],
   ["Les notes des spectateurs (dans le style d’Allociné) et les disponibilités en France à jour sont sur JustWatch :","Audience ratings (Allociné style) and up-to-date availability in France are on JustWatch:","","","",""],
   ["JustWatch : notes du public et où le regarder ↗","JustWatch: audience ratings and where to watch ↗","JustWatch: notas del público y dónde verla ↗","JustWatch: Publikumsbewertungen und wo ansehen ↗","JustWatch: voti del pubblico e dove guardarlo ↗","JustWatch: notas do público e onde ver ↗"],
@@ -11056,14 +11064,6 @@
   ["Famille et rêveurs","Family and dreamers","Familia y soñadores","Familie und Träumer","Famiglia e sognatori","Família e sonhadores"],
   ["Détente","Chill","Relax","Entspannt","Relax","Descontraído"],
   ["Compliqué / concentré","Complex / focused","Complejo / concentrado","Komplex / konzentriert","Complesso / concentrato","Complexo / concentrado"],
-  ["Inclus indicatif","Included (indicative)","Incluido (orientativo)","Inklusive (Hinweis)","Incluso (indicativo)","Incluído (indicativo)"],
-  ["Achat indicatif","Buy (indicative)","Compra (orientativo)","Kauf (Hinweis)","Acquisto (indicativo)","Compra (indicativo)"],
-  ["Location indicative","Rent (indicative)","Alquiler (orientativo)","Leihe (Hinweis)","Noleggio (indicativo)","Aluguer (indicativo)"],
-  ["inclus indicatif","included (indicative)","incluido (orientativo)","inklusive (Hinweis)","incluso (indicativo)","incluído (indicativo)"],
-  ["achat indicatif","buy (indicative)","compra (orientativo)","kauf (Hinweis)","acquisto (indicativo)","compra (indicativo)"],
-  ["location indicative","rent (indicative)","alquiler (orientativo)","leihe (Hinweis)","noleggio (indicativo)","aluguer (indicativo)"],
-  ["Inclus indicatif dans ton abo","Included in your subscription (indicative)","Incluido en tu suscripción (orientativo)","In deinem Abo enthalten (Hinweis)","Incluso nel tuo abbonamento (indicativo)","Incluído na tua subscrição (indicativo)"],
-  ["Location / achat indicatif","Rent / buy (indicative)","Alquiler / compra (orientativo)","Leihe / Kauf (Hinweis)","Noleggio / acquisto (indicativo)","Aluguer / compra (indicativo)"],
   ["Bande-annonce","Trailer","Tráiler","Trailer","Trailer","Trailer"],
   ["Compatibilité à débloquer","Compatibility to unlock","Compatibilidad por desbloquear","Kompatibilität freischalten","Compatibilità da sbloccare","Compatibilidade por desbloquear"],
   ["Favori","Favourite","Favorito","Favorit","Preferito","Favorito"],
@@ -11120,7 +11120,7 @@
   ["Note-le sur 5 étoiles si tu veux : ta note part dans ton journal et affine tes suggestions. Pas envie de noter ? Ferme avec la petite croix en haut, le film restera juste « vu », sans note.","Rate it out of 5 stars if you like: your rating goes into your diary and sharpens your suggestions. Don't feel like rating? Close with the little cross at the top, the film will just stay “seen”, unrated.","Puntúala sobre 5 estrellas si quieres: tu nota va a tu diario y afina tus sugerencias. ¿Sin ganas de puntuar? Cierra con la cruz de arriba, la película quedará solo como «vista», sin nota.","Bewerte ihn mit 5 Sternen, wenn du willst: Deine Bewertung geht in dein Tagebuch und verfeinert deine Vorschläge. Keine Lust zu bewerten? Schließe mit dem kleinen Kreuz oben, der Film bleibt einfach „gesehen“, ohne Bewertung.","Votalo su 5 stelle se vuoi: il tuo voto va nel diario e affina i suggerimenti. Non hai voglia di votare? Chiudi con la piccola croce in alto, il film resterà solo «visto», senza voto.","Avalia-o em 5 estrelas se quiseres: a tua nota vai para o diário e afina as sugestões. Sem vontade de avaliar? Fecha com a cruz em cima, o filme fica só «visto», sem nota."],
   ["Aucun film avec tes règles actuelles. Élargis tes plateformes dans ton profil.","No film with your current rules. Widen your platforms in your profile.","Ninguna película con tus reglas actuales. Amplía tus plataformas en tu perfil.","Kein Film mit deinen aktuellen Regeln. Erweitere deine Plattformen in deinem Profil.","Nessun film con le tue regole attuali. Allarga le piattaforme nel tuo profilo.","Nenhum filme com as tuas regras atuais. Alarga as plataformas no teu perfil."],
   ["Trouvé dans le catalogue.","Found in the catalogue.","Encontrada en el catálogo.","Im Katalog gefunden.","Trovato nel catalogo.","Encontrado no catálogo."],
-  ["Attention : ce film n’est pas annoncé sur tes plateformes cochées — regarde sous l’affiche où il est annoncé (indicatif), ou coche une plateforme de plus.","Careful: this film isn't listed on your ticked platforms — look under the poster where it is listed (indicative), or tick one more platform.","Atención: esta película no está anunciada en tus plataformas marcadas: mira debajo del póster dónde está (orientativo) o marca una plataforma más.","Achtung: Dieser Film ist nicht auf deinen angehakten Plattformen gelistet — schau unter dem Poster, wo er gelistet ist (Hinweis), oder hake eine Plattform mehr an.","Attenzione: questo film non è presente sulle tue piattaforme spuntate — guarda sotto la locandina dove è presente (indicativo), o spunta una piattaforma in più.","Atenção: este filme não está anunciado nas tuas plataformas marcadas — vê abaixo do cartaz onde está (indicativo) ou marca mais uma plataforma."],
+  ["Attention : ce film n’est pas annoncé sur tes plateformes cochées — regarde sous l’affiche où il est dispo, ou coche une plateforme de plus.","Careful: this film isn't listed on your ticked platforms — look under the poster where it is listed (indicative), or tick one more platform.","Atención: esta película no está anunciada en tus plataformas marcadas: mira debajo del póster dónde está (orientativo) o marca una plataforma más.","Achtung: Dieser Film ist nicht auf deinen angehakten Plattformen gelistet — schau unter dem Poster, wo er gelistet ist (Hinweis), oder hake eine Plattform mehr an.","Attenzione: questo film non è presente sulle tue piattaforme spuntate — guarda sotto la locandina dove è presente (indicativo), o spunta una piattaforma in più.","Atenção: este filme não está anunciado nas tuas plataformas marcadas — vê abaixo do cartaz onde está (indicativo) ou marca mais uma plataforma."],
   ["Certains résultats ne sont pas sur tes plateformes cochées : vérifie sous chaque affiche où le film est dispo.","Some results aren't on your ticked platforms: check under each poster where the film is available.","Algunos resultados no están en tus plataformas marcadas: comprueba debajo de cada póster dónde está la película.","Einige Ergebnisse sind nicht auf deinen angehakten Plattformen: Prüfe unter jedem Poster, wo der Film verfügbar ist.","Alcuni risultati non sono sulle tue piattaforme spuntate: verifica sotto ogni locandina dove il film è disponibile.","Alguns resultados não estão nas tuas plataformas marcadas: confirma abaixo de cada cartaz onde o filme está disponível."],
   ["films trouvés pour ta recherche","films found for your search","películas encontradas para tu búsqueda","Filme für deine Suche gefunden","film trovati per la tua ricerca","filmes encontrados para a tua pesquisa"],
   ["film trouvé pour ta recherche","film found for your search","película encontrada para tu búsqueda","Film für deine Suche gefunden","film trovato per la tua ricerca","filme encontrado para a tua pesquisa"],
@@ -11814,16 +11814,15 @@
     "48 h avant, la veille et le jour J","films les plus proches de tes critères",
     "films trouvés pour ta recherche","film trouvé pour ta recherche",
     "de compatibilité avec tes goûts","de compatibilité",
-    "location / achat indicatif","inclus indicatif dans ton abo","inclus indicatif",
-    "location indicative","achat indicatif","à voir plus tard",
+    "✅ Inclus avec l’abonnement","💶 Payant · location","💶 Payant · achat",
+    "✅ Inclus avec","💶 Payant sur","location/achat","à voir plus tard",
     "pas encore vus","pas encore vu","déjà vus","déjà vu",
     "films en watchlist","film en watchlist","films vus","film vu",
     "dans la pile","glisse la carte, ou utilise les boutons",
     "films inclus dans tes abonnements","films en location / achat seulement",
     "titres adultes masqués par le filtre qualité","Catalogue total",
-    "Inclus indicatif sur","Location / achat indicatif sur","Pas sur tes plateformes",
-    "inclus indicatif sur","disponibilités indicatives","selon tes goûts",
-    "Pas inclus dans tes abonnements cochés : seulement en location / achat indicatif sur",
+    "Pas sur tes plateformes","disponibilités indicatives","selon tes goûts",
+    ": pas inclus dans tes abonnements cochés, location/achat en plus.",
     "que tu n’as pas coché.","Vérifie sur JustWatch.",
     "Pas annoncé sur tes plateformes cochées pour le moment.",
     "films cochent 100 % de tes filtres","inclus dans tes abonnements",
