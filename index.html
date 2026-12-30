@@ -893,7 +893,7 @@
      dans la langue choisie dans les Paramètres. */
   .swipe-title-under{
     background:var(--panel);color:var(--ink);text-align:center;
-    padding:11px 14px 12px;font-size:1.18rem;font-weight:800;line-height:1.18;
+    padding:10px 14px 11px;font-size:1.18rem;font-weight:800;line-height:1.18;
     letter-spacing:-.01em;border-top:1px solid var(--line);
   }
   .swipe-title-under .year{color:var(--muted);font-size:.72em;font-weight:600;white-space:nowrap}
@@ -928,12 +928,12 @@
      lisible. Aucun voile, aucune ombre ni assombrissement qui les
      éteint : ils restent éclairés, juste pas flashy. */
   .swipe-controls{
-    display:grid;grid-template-columns:1fr .8fr 1fr;gap:9px;align-items:center;margin-top:14px;
+    display:grid;grid-template-columns:1fr .8fr 1fr;gap:9px;align-items:center;margin-top:10px;
     position:sticky;z-index:20;
     bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     background:color-mix(in srgb, var(--bg) 82%, transparent);
     backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
-    padding:8px;border-radius:999px;
+    padding:7px;border-radius:999px;
   }
   @media (max-width:860px){
     .swipe-controls{bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
@@ -943,7 +943,7 @@
     #toast.above-swipe{bottom:calc(196px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   }
   .swipe-btn{
-    min-height:58px;border-radius:999px;font-weight:800;font-size:1rem;padding:12px 8px;
+    min-height:54px;border-radius:999px;font-weight:800;font-size:1rem;padding:11px 8px;
     display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.15;
     border:1px solid transparent;text-align:center;opacity:1;filter:none;box-shadow:none;
     transition:transform .12s ease;
@@ -955,7 +955,7 @@
   .swipe-btn-vu:hover{background:#434f68}
   .swipe-btn-later{
     background:#2c4356;border-color:#4d7186;color:#eef6f8;
-    min-height:50px;font-size:.9rem;padding:9px 6px;
+    min-height:47px;font-size:.9rem;padding:8px 6px;
   }
   .swipe-btn-later:hover{background:#355065}
   .swipe-btn-skip{background:#2e323b;border-color:#565e6c;color:#f2f3f6}
@@ -979,18 +979,22 @@
     /* Sur téléphone, la légende ferait descendre les options sous l'écran :
        l'intro juste au-dessus dit déjà les gestes. */
     .swipe-legend{display:none}
-    /* Affiche un peu plus petite sur mobile pour que le bouton
-       bande-annonce (sous les trois options) tienne aussi à l'écran,
+    /* Affiche élargie sur mobile (demande Champion : « un peu skinny »),
+       sans l'aplatir : le ratio 2/3 de .swipe-poster ne change pas,
+       object-fit:contain, aucun côté coupé. La hauteur est récupérée
+       sur l'en-tête Swipe compact ci-dessous, les marges et des boutons
+       un peu moins hauts, pour que le titre sous l'affiche reste
+       entièrement lisible et les trois boutons visibles sans descendre,
        au-dessus de la barre de navigation du bas. */
-    .swipe-wrap{max-width:min(560px,max(230px,calc((100dvh - 540px) * 2 / 3)))}
+    .swipe-wrap{max-width:min(340px,max(200px,calc((100dvh - 370px) * 2 / 3)))}
     .swipe-btn{font-size:.95rem}
     .swipe-btn-later{font-size:.88rem}
     .swipe-info{padding:19px 18px 22px}
   }
-  #page-swipe{padding-top:12px}
-  #page-swipe .page-head{margin-bottom:10px}
-  #page-swipe .page-head h1{font-size:clamp(1.5rem,5vw,2.2rem)}
-  #page-swipe .page-head p{font-size:.93rem;line-height:1.45;margin-top:4px}
+  #page-swipe{padding-top:8px}
+  #page-swipe .page-head{margin-bottom:8px}
+  #page-swipe .page-head h1{font-size:clamp(1.4rem,5vw,2rem)}
+  #page-swipe .page-head p{font-size:.88rem;line-height:1.4;margin-top:3px}
 
   /* ---------- Navigation mobile ---------- */
   .mobile-nav{
@@ -1830,7 +1834,7 @@
   <section class="page" id="page-swipe" aria-labelledby="swipe-title" hidden>
     <div class="page-head">
       <h1 id="swipe-title">Swipe <em>tes films</em></h1>
-      <p><strong>Gauche = Vu</strong> (+ note sur 5 étoiles) · <strong>droite = Pas vu</strong> · <strong>Voir plus tard</strong> (watchlist) : bouton du milieu uniquement. Les options sont juste sous l’affiche, les détails après.</p>
+      <p><strong>Gauche = Vu</strong> (+ note sur 5 étoiles) · <strong>droite = Pas vu</strong> · <strong>Voir plus tard</strong> (watchlist) : bouton du milieu uniquement.</p>
     </div>
     <div class="swipe-wrap">
       <div class="swipe-legend" aria-hidden="true">
@@ -10598,7 +10602,7 @@
   ["(+ note sur 5 étoiles) ·","(+ rate out of 5 stars) ·","(+ puntúa sobre 5 estrellas) ·","(+ Bewertung mit 5 Sternen) ·","(+ voto su 5 stelle) ·","(+ avalia em 5 estrelas) ·"],
   ["droite = Pas vu","right = Not seen","derecha = No vista","rechts = Nicht gesehen","destra = Non visto","direita = Não visto"],
   ["Voir plus tard","Watch later","Ver más tarde","Später ansehen","Guarda più tardi","Ver mais tarde"],
-  ["(watchlist) : bouton du milieu uniquement. Les options sont juste sous l’affiche, les détails après.","(watchlist): middle button only. The options are right under the poster, details after.","(lista): solo el botón del medio. Las opciones están justo debajo del póster, los detalles después.","(Watchlist): nur der mittlere Button. Die Optionen sind direkt unter dem Poster, Details danach.","(watchlist): solo il pulsante centrale. Le opzioni sono subito sotto la locandina, i dettagli dopo.","(watchlist): só o botão do meio. As opções estão logo abaixo do cartaz, os detalhes depois."],
+  ["(watchlist) : bouton du milieu uniquement.","(watchlist): middle button only.","(lista): solo el botón del medio.","(Watchlist): nur der mittlere Button.","(watchlist): solo il pulsante centrale.","(watchlist): só o botão do meio."],
   ["← Gauche :","← Left:","← Izquierda:","← Links:","← Sinistra:","← Esquerda:"],
   ["Vu + note","Seen + rate","Vista + nota","Gesehen + Bewertung","Visto + voto","Visto + nota"],
   ["Bouton :","Button:","Botón:","Button:","Pulsante:","Botão:"],
